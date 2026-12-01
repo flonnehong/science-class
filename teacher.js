@@ -6,8 +6,11 @@ import { connect, ls, day, h, clock, fontControl, signInWithEmailAndPassword, cr
 import { UNITS, LESSONS, HOME } from "./catalog.js";
 import { DATA } from "./data.js";
 const ID = "teacher@science-class.example.com", BRIDGE = "https://script.google.com/macros/s/AKfycbyhtaCm2c_xI7PT_7rsvYYks-WDyg6GFWry774lU-Wkgw5XJGoSRoX5CqwYZ-2jYbMwYw/exec";
-const STEPS = { "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10": 6, "u8-11": 6 };
-const stepsOf = id => DATA[id] ? DATA[id].length : STEPS[id] || 5, titlesOf = id => DATA[id] ? DATA[id].map(s => s.t) : null;
+const STEPS = { "u4-7": 3, "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10": 6, "u8-11": 6 };
+const stepsOf = id => DATA[id] ? DATA[id].length : STEPS[id] || 5, titlesOf = id => DATA[id] ? DATA[id].map(s => s.t) : TITLES[id] || null;
+const TITLES = { "u4-7": ["원소 빙고", "60초 타임어택", "이온 시소 퍼즐"] };
+/* 놀이 차시(l.game)의 랭킹: [저장 이름, 제목, 단위, 작을수록 잘함] */
+const RK = [["quiz_all", "타임어택 · 전체", "점"], ["quiz_el", "타임어택 · 원소기호", "점"], ["quiz_ion", "타임어택 · 이온", "점"], ["quiz_mol", "타임어택 · 분자·화합물", "점"], ["bingo_t", "원소 빙고 최단 시간", "초", 1], ["bingo_it", "이온 빙고 최단 시간", "초", 1], ["puzzle_n", "이온 퍼즐 완성 수", "개"]];
 const noOf = l => /^\d+$/.test(l.no) ? l.no + "차시" : l.no;
 const fb = connect("teacher"), R = p => ref(fb.db, p), $ = h("main", { class: "tp" }); let offs = [], bridge = "";
 const font = fontControl(v => document.documentElement.style.setProperty("--fs", v), "tfont"); document.documentElement.style.setProperty("--fs", font.value);
@@ -80,7 +83,7 @@ function lesson(l) {
 /* ---------- 한 반의 현황 ---------- */
 function board(l, c, U) {
   const { stu, det, bw, N, TT, peekTo } = U, key = `${l.id}_${c}`, subs = [];
-  let live = null, sid = null, req = {}, st = {}, prog = {}, psh = {}, ans = {}, syn = {}, tab = "now", sel = null, sub = [], ap = 0, q = 0, dead = false, lastSync = "", syncing = false;
+  let live = null, sid = null, req = {}, st = {}, prog = {}, psh = {}, ans = {}, syn = {}, tab = l.game ? "rank" : "now", rk = 0, rkBig = false, sel = null, sub = [], ap = 0, q = 0, dead = false, lastSync = "", syncing = false;
   const write = async (f) => { try { await f(); } catch (e) { toast("저장하지 못했어요. 다시 눌러 주세요.", true); } };
   const base = p => `${p}/${key}/${sid}`;
   const newSid = old => { const d = day(); if (!old || old.slice(0, 8) !== d) return d; const x = old[8]; return d + (x ? String.fromCharCode(Math.min(122, x.charCodeAt(0) + 1)) : "b"); };
@@ -103,11 +106,12 @@ function board(l, c, U) {
     if (dead) return; const on_ = isToday(), opened = on_ && live.open, L = list(), okAll = L.filter(x => x.s === "ok"), ok = [...new Set(okAll.map(x => x.n))].map(n => best(okAll.filter(x => x.n === n))), wt = L.filter(x => x.s === "wait"), mode = on_ ? live.mode : "auto";
     if (document.activeElement && stu.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
     bw.classList.toggle("wide", tab !== "now");
-    const head = h("div", { class: "row hd" }, h("h2", {}, `${c}반`), h("span", { class: "chip" + (opened ? " g" : "") }, opened ? "수업 중" : on_ ? "마침" : "자동 대기"), h("div", { class: "tabs" }, [["now", "현황"], ["ans", "답 모아 보기"], ["qr", "QR"]].map(([k, t]) => btn(t, () => { tab = k; ap = 0; draw(); }, tab === k ? "on" : ""))), h("span", { class: "sp" }),
+    const head = h("div", { class: "row hd" }, h("h2", {}, `${c}반`), h("span", { class: "chip" + (opened ? " g" : "") }, opened ? "수업 중" : on_ ? "마침" : "자동 대기"), h("div", { class: "tabs" }, [["now", "현황"], ...(l.game ? [["rank", "랭킹"]] : []), ["ans", "답 모아 보기"], ["qr", "QR"]].map(([k, t]) => btn(t, () => { tab = k; ap = 0; draw(); }, tab === k ? "on" : ""))), h("span", { class: "sp" }),
       h("span", { class: "sy" }, bridge ? lastSync || "시트: 자동 저장" : "시트: 연결 안 됨"), bridge ? btn("시트에 저장", () => sync(true)) : btn("시트 연결하기", pair, "warn"),
       opened ? btn("수업 끝내기", () => { if (confirm("수업을 끝낼까요? 답은 시트에 남아요.")) { setLive({ open: false }); sync(true); } }) : btn(on_ ? "다시 열기" : "수업 열기", () => open(), "pri"), on_ ? btn("새로 시작", fresh) : null);
     stu.textContent = ""; stu.append(head);
     if (tab === "qr") { stu.append(qrBox(l)); return; }
+    if (tab === "rank") { ranking(okAll); return; }
     if (tab === "ans") { answers(okAll); return; }
     const seg = (cur, arr, f) => h("div", { class: "seg" }, arr.map(([v, t]) => btn(t, () => f(v), v === cur ? "on" : "")));
     const ctl = h("div", { class: "ctl" },
@@ -139,6 +143,19 @@ function board(l, c, U) {
     det.append(h("div", { class: "track" }, Array.from({ length: N }, (_, i) => h("span", { class: i < d ? "fin" : i === now ? "now" : "" }, (i < d ? "✓ " : i === now ? "▶ " : "") + stepName(i)))));
     const a = ans[x.u] || {}, ks = Object.keys(a).filter(k => a[k] && a[k].v !== "").sort((m, n) => (a[m].o || 0) - (a[n].o || 0));
     det.append(ks.length ? h("div", { class: "alist2" }, ks.map(k => h("div", {}, h("b", {}, a[k].l || k), h("span", {}, a[k].v)))) : h("p", { class: "empty sm" }, "아직 저장된 답이 없어요."));
+  }
+  function ranking(ok) {
+    const [k, t, u, asc] = RK[rk], top = {};
+    ok.forEach(x => { const v = +(((ans[x.u] || {})[k] || {}).v); if (!(v > 0)) return; if (!(x.n in top) || (asc ? v < top[x.n] : v > top[x.n])) top[x.n] = v; });
+    const rows = Object.entries(top).map(([n, v]) => ({ n: +n, v })).sort((a, b) => (asc ? a.v - b.v : b.v - a.v) || a.n - b.n);
+    rows.forEach((x, i) => { x.r = i && rows[i - 1].v === x.v ? rows[i - 1].r : i + 1; });
+    const joined = new Set(ok.map(x => x.n)).size, rest = rows.filter(x => x.r > 3);
+    const pod = [2, 1, 3].map(p => { const g = rows.filter(x => x.r === p); return h("div", { class: "pd p" + p }, h("i", {}, p + "등"), h("b", {}, g.length ? g.map(x => x.n + "번").join(", ") : "—"), h("span", {}, g.length ? g[0].v + u : "")); });
+    stu.append(h("div", { class: "rk" + (rkBig ? " big" : "") },
+      h("div", { class: "row" }, h("div", { class: "seg" }, RK.map(([, tt], i) => btn(tt, () => { rk = i; draw(); }, i === rk ? "on" : ""))), h("span", { class: "sp" }), h("span", { class: "hint" }, `기록한 학생 ${rows.length}명 · 참여 ${joined}명`), btn(rkBig ? "작게 보기" : "크게 보기", () => { rkBig = !rkBig; draw(); }, "pri")),
+      h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, asc ? " (빠를수록 위)" : " (높을수록 위)")),
+      rows.length ? h("div", { class: "pod" }, pod) : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요."),
+      rest.length ? h("ol", { class: "rkl" }, rest.map(x => h("li", {}, h("i", {}, x.r + "등"), h("b", {}, x.n + "번"), h("span", {}, x.v + u)))) : null));
   }
   function answers(ok) {
     const qs = {}; Object.values(ans).forEach(a => Object.entries(a || {}).forEach(([k, v]) => { if (!qs[k]) qs[k] = { l: v.l || k, o: v.o || 0 }; })); const ks = Object.keys(qs).sort((a, b) => qs[a].o - qs[b].o || (a < b ? -1 : 1));

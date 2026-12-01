@@ -133,7 +133,7 @@ export function run(o) {
   const on = (p, f) => { const off = onValue(ref(fb.db, p), s => f(s.val()), () => f(null)); offs.push(off); };
   const clear = () => { offs.forEach(f => f()); offs = []; };
   function gate(view) {
-    $gate.hidden = false; $gate.textContent = ""; const card = h("div", { class: "sc-card" }, h("small", {}, `${L.unit ? L.unit + "단원 · " : ""}${L.no}차시`.replace("일기차시", "수업 도구").replace("도입차시", "도입").replace("종합차시", "종합")), h("h1", {}, L.title), ...view);
+    $gate.hidden = false; $gate.textContent = ""; const card = h("div", { class: "sc-card" }, h("small", {}, `${L.unit ? L.unit + "단원 · " : ""}${L.no}차시`.replace("일기차시", "수업 도구").replace("도입차시", "도입").replace("종합차시", "종합").replace("놀이차시", "놀이")), h("h1", {}, L.title), ...view);
     $gate.append(h("div", { class: "sc-gtop" }, h("a", { class: "sc-home", href: HOME, "aria-label": "처음 화면으로" }, "⌂"), clock(h("time", { class: "sc-clock" }))), card);
   }
   function form(note) {
