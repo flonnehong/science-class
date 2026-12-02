@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>기관계 스티커북</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class.css">
+<style>
+/* 6단원 정리 놀이: 왼쪽 기관계 / 가운데 인체 / 오른쪽 기관 스티커. 기관계별로 기관 스티커를 인체의 제자리에 붙인다 */
+:root{color-scheme:light;--ink:#3b1236;--soft:#86557c;--line:#f3d3c2;--pinkd:#d92d6f;--mint:#11a27a;--coral:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+body{background:#fff3e8;color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;margin:0}
+.sc-stage{background:#fff3e8}
+#gm button{font:inherit;color:inherit;cursor:pointer}
+#gm>section{font-size:16px;line-height:1.45}
+.bw{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;grid-template-areas:"side body stick";gap:18px;align-items:start}
+.side{grid-area:side;display:flex;flex-direction:column;gap:10px}
+.bodyw{grid-area:body;background:#fff;border:3px solid var(--line);border-radius:28px;padding:6px;position:relative}
+.bodyw svg{display:block;width:100%;height:auto;max-height:560px}
+.stick{grid-area:stick;background:#fffdf9;border:3px dashed #e9b99b;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.host{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ch{width:120px;aspect-ratio:120/132}
+.ch svg{width:100%;height:100%;display:block}
+.hop{animation:hop .5s ease 2}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 12px;width:100%;min-height:5.6em;font-size:15px}
+.bubble::before{content:"";position:absolute;left:50%;top:-10px;width:16px;height:16px;background:#fff;border-left:2px solid var(--line);border-top:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.bubble b{font:400 1.3em/1.2 Jua,sans-serif;color:var(--pinkd)}
+.bubble .ok{color:var(--mint);font-weight:700}
+.bubble .no{color:var(--coral);font-weight:700}
+.bubble .call{display:block;margin-top:3px}
+.systems{display:flex;flex-direction:column;gap:8px}
+#gm .sys{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;text-align:left;border:3px solid transparent;background:#fff;border-radius:18px;padding:8px 12px;box-shadow:inset 6px 0 0 var(--c)}
+#gm .sys b{font:400 22px Jua,sans-serif;color:var(--ink)}
+#gm .sys small{grid-column:1/-1;color:var(--soft);font-weight:700;font-size:13px}
+#gm .sys i{font-style:normal;font-weight:900;color:var(--c);font-size:15px}
+#gm .sys .dot{width:14px;height:14px;border-radius:50%;background:var(--c)}
+#gm .sys[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff)}
+#gm .sys.done i::after{content:" ✓"}
+.stats{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--soft);flex-wrap:wrap}
+.stats b{color:var(--ink);font:400 20px Jua,sans-serif}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#gm .btn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;min-height:40px;font-weight:700;font-size:14px}
+.sth{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sth h2{font:400 24px Jua,sans-serif;margin:0;color:var(--c)}
+.sth span{font-size:13px;font-weight:700;color:var(--soft)}
+.sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#gm .stk{background:#fff;border:2px solid #f0d9cb;border-radius:16px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 #f0d9cb}
+#gm .stk svg{width:48px;height:48px;pointer-events:none}
+#gm .stk span{font-weight:900;font-size:15px;pointer-events:none;white-space:nowrap}
+#gm .stk.sel{border-color:var(--pinkd);box-shadow:0 0 0 3px #ffd0e0}
+#gm .stk.used{visibility:hidden}
+#gm .stk.shake{animation:shake .4s}
+.tip{margin:0;font-size:13px;color:var(--soft);font-weight:700}
+.fin{text-align:center;padding:16px 4px}
+.fin p{margin:6px 0}
+.fin b{font:400 26px Jua,sans-serif;color:var(--c)}
+.slot{animation:pulse 1.4s ease-in-out infinite}
+.drag-clone{position:fixed;z-index:95;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.drag-clone svg{width:70px;height:70px;display:block}
+#party{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(255,243,232,.75);padding:20px}
+#party[hidden]{display:none!important}
+.pbox{background:#fff;border:3px solid #ff8f45;border-radius:32px;padding:24px 28px;text-align:center;max-width:460px;width:100%;animation:pop .45s ease-out;font-family:"Noto Sans KR",sans-serif;color:var(--ink)}
+.pch{width:140px;margin:-76px auto 0;aspect-ratio:120/132;animation:hop .7s ease-in-out infinite}
+.ptitle{font:400 52px/1.05 Jua,sans-serif;color:var(--pinkd);margin:8px 0 4px}
+.psub{margin:0 0 6px;font-size:17px;font-weight:700}
+#pbtn{margin-top:12px;font:400 22px Jua,sans-serif;padding:10px 36px;border:0;border-radius:999px;background:var(--pinkd);color:#fff;cursor:pointer}
+#pbtn[hidden]{display:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+.plus{position:fixed;z-index:70;font:400 26px Jua,sans-serif;color:var(--pinkd);pointer-events:none;animation:rise .8s ease-out forwards}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px) rotate(-3deg)}75%{transform:translateX(7px) rotate(3deg)}}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes rise{to{transform:translateY(-50px);opacity:0}}
+@media(max-width:760px){.bw{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"side side" "body stick";gap:10px}.host{flex-direction:row}.ch{width:70px;flex:none}.bubble{min-height:4.2em;font-size:14px}.bubble::before{left:-10px;top:50%;transform:translateY(-50%) rotate(-45deg)}.systems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#gm .sys{grid-template-columns:1fr;padding:6px;text-align:center;box-shadow:inset 0 5px 0 var(--c)}#gm .sys .dot,#gm .sys small{display:none}#gm .sys b{font-size:17px}.sheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#gm .stk svg{width:34px;height:34px}#gm .stk span{font-size:12px}.stick{padding:6px}.sth span,.tip{display:none}.sth h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="gm">
+  <section id="s-body"><div class="bw" data-keep>
+    <div class="side">
+      <div class="host" id="hostbox"><div class="ch" id="ch"></div><div class="bubble" id="say"></div></div>
+      <div class="systems" id="systems"></div>
+      <div class="stats"><span>시간 <b id="tm">0</b>초</span><span>실수 <b id="ms">0</b></span><span>완성 <b id="cn">0</b>번</span></div>
+      <div class="row"><button class="btn" id="reset">처음부터</button><button class="btn" id="snd">소리 켬</button></div>
+    </div>
+    <div class="bodyw"><svg id="body" viewBox="-10 10 320 450" role="img" aria-label="사람 몸 그림. 기관 스티커를 붙이는 곳"></svg></div>
+    <div class="stick" id="stick"></div>
+  </div></section>
+</main>
+<div id="party" class="celebrate" hidden><div class="pbox"><div class="pch" id="pch"></div><p class="ptitle" id="ptitle"></p><p class="psub" id="psub"></p><button id="pbtn" hidden></button></div></div>
+<canvas id="fx" class="celebrate"></canvas>
+
+<script type="module">
+import { run } from "./core.js";
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28>0};
+const eun=w=>w+(bat(w)?'은':'는'),ya=w=>w+(bat(w)?'이야':'야');
+
+/* ---------- 캐릭터 아토 ---------- */
+function ato(e='smile'){
+  const eyes=e==='joy'?`<path d="M38 70q7-10 14 0M68 70q7-10 14 0" fill="none" stroke="#3b1236" stroke-width="4" stroke-linecap="round"/>`
+    :e==='oops'?`<circle cx="45" cy="69" r="5" fill="#3b1236"/><circle cx="75" cy="69" r="5" fill="#3b1236"/><path d="M99 50q6 9 0 13q-6-4 0-13z" fill="#7cc8ff"/>`
+    :`<ellipse cx="45" cy="68" rx="6" ry="8" fill="#3b1236"/><ellipse cx="75" cy="68" rx="6" ry="8" fill="#3b1236"/><circle cx="47.5" cy="64.5" r="2.6" fill="#fff"/><circle cx="77.5" cy="64.5" r="2.6" fill="#fff"/>`;
+  const mouth=e==='joy'?`<path d="M50 81q10 15 20 0z" fill="#e8326f"/>`:e==='oops'?`<ellipse cx="60" cy="86" rx="4" ry="5" fill="#e8326f"/>`:`<path d="M53 82q7 7 14 0" fill="none" stroke="#3b1236" stroke-width="3" stroke-linecap="round"/>`;
+  const el=RM?'<circle cx="3" cy="58" r="5" fill="#ffd23f" stroke="#fff" stroke-width="1.5"/>':'<circle r="5" fill="#ffd23f" stroke="#fff" stroke-width="1.5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M3,58a57,17 0 1,0 114,0a57,17 0 1,0 -114,0"/></circle>';
+  return `<svg viewBox="0 0 120 132" aria-hidden="true">
+  <path d="M41 100h38l14 30H27z" fill="#ff4f8b"/><path d="M48 100h24l-12 12z" fill="#fff"/>
+  <circle cx="30" cy="112" r="6" fill="#ffe0cf"/><circle cx="92" cy="110" r="6" fill="#ffe0cf"/>
+  <path d="M93 108l10-18" stroke="#8b6cf0" stroke-width="3" stroke-linecap="round"/><path d="M104 76l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd23f"/>
+  <g transform="rotate(-15 60 58)"><ellipse cx="60" cy="58" rx="57" ry="17" fill="none" stroke="#8b6cf0" stroke-width="2.5" stroke-dasharray="5 5"/>${el}</g>
+  <circle cx="30" cy="27" r="15" fill="#5b2a86"/><circle cx="90" cy="27" r="15" fill="#5b2a86"/>
+  <path d="M22 22l-6-6M98 22l6-6" stroke="#ff4f8b" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="60" cy="62" r="44" fill="#5b2a86"/><path d="M17 64q-3 30 10 38l8-30zM103 64q3 30-10 38l-8-30z" fill="#5b2a86"/>
+  <circle cx="60" cy="65" r="38" fill="#ffe0cf"/>
+  <path d="M21 62C19 32 40 20 60 20s41 12 39 42C92 48 80 41 71 45 64 36 53 37 47 45 38 41 27 48 21 62z" fill="#5b2a86"/>
+  <path d="M40 32q8-6 16-4" stroke="#8a5bc0" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="36" cy="80" rx="7" ry="4.5" fill="#ff8fb1" opacity=".75"/><ellipse cx="84" cy="80" rx="7" ry="4.5" fill="#ff8fb1" opacity=".75"/>
+  ${eyes}${mouth}</svg>`;
+}
+let face='',faceT=0;
+function say(html,e='smile'){
+  $('#say').innerHTML=html;
+  const ch=$('#ch');
+  if(face!==e){ch.innerHTML=ato(e);face=e}
+  if(e!=='smile'){ch.classList.remove('hop');void ch.offsetWidth;ch.classList.add('hop');clearTimeout(faceT);faceT=setTimeout(()=>{ch.innerHTML=ato('smile');face='smile'},1500)}
+}
+const PRAISE=['정답!','딩동댕!','반짝반짝 정답!','완벽해!','역시 너야!','화학 천재 등장!','최고야!'];
+
+/* ---------- 소리 ---------- */
+let ac=null,soundOn=true;
+function au(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(fr,at=0,d=.15,type='sine',v=.16){const a=au();if(!a||!soundOn)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+const SFX={
+  tap:()=>tone(700,0,.06,'triangle',.07),
+  ok:(k=0)=>{const b=1+Math.min(k,8)*.06;tone(784*b,0,.12,'triangle');tone(1175*b,.08,.24,'triangle')},
+  no:()=>{tone(260,0,.13,'square',.05);tone(200,.12,.22,'square',.05)},
+  bingo:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.08,.28,'triangle',.15)),
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.32,'triangle',.15));[1047,1319,1568].forEach(f=>tone(f,.6,.8,'sine',.1))}
+};
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)SFX.tap()};
+
+/* ---------- 색종이 ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const COLS=['#ff4f8b','#8b6cf0','#ffd23f','#3fd8a8','#7cc8ff','#ff9f43'];
+function fit(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d}
+fit();addEventListener('resize',fit);
+function add(p){parts.push({r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:7+Math.random()*9,c:pick(COLS),k:rnd(3),life:0,...p});if(!raf)raf=requestAnimationFrame(step)}
+function burst(x,y,n=30){n=RM?Math.min(n,6):n;for(let i=0;i<n;i++)add({x,y,vx:(Math.random()-.5)*13,vy:-Math.random()*11-3,g:.35})}
+function burstAt(el,n){const b=el.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,n)}
+function rain(n=140){n=RM?20:n;for(let i=0;i<n;i++)add({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,g:.04})}
+function shape(p){const s=p.s/2;cx.beginPath();if(p.k===0){cx.rect(-s,-s/2,p.s,s)}else if(p.k===1){cx.moveTo(0,s*.7);cx.bezierCurveTo(-s*1.5,-s*.3,-s*.5,-s*1.4,0,-s*.4);cx.bezierCurveTo(s*.5,-s*1.4,s*1.5,-s*.3,0,s*.7)}else{for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?s*.45:s;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath()}cx.fill()}
+function step(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+40&&p.life<300);for(const p of parts){p.life++;p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;shape(p);cx.restore()}raf=parts.length?requestAnimationFrame(step):0}
+function plus(el,txt){const b=el.getBoundingClientRect(),s=document.createElement('span');s.className='plus celebrate';s.textContent=txt;s.style.left=(b.left+b.width/2-20)+'px';s.style.top=(b.top-6)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),850)}
+
+/* ---------- 축하 화면 ---------- */
+let partyT=0,partyFn=null;
+function party({title,sub='',btn='',onBtn=null,ms=1400}){
+  clearTimeout(partyT);$('#pch').innerHTML=ato('joy');$('#ptitle').textContent=title;$('#psub').innerHTML=sub;
+  const b=$('#pbtn');b.hidden=!btn;b.textContent=btn;partyFn=onBtn;$('#party').hidden=false;
+  if(!btn)partyT=setTimeout(closeParty,ms);
+}
+function closeParty(){clearTimeout(partyT);$('#party').hidden=true;const f=partyFn;partyFn=null;if(f)f()}
+$('#pbtn').onclick=e=>{e.stopPropagation();SFX.tap();closeParty()};
+$('#party').onclick=()=>{if($('#pbtn').hidden)closeParty()};
+
+/* ---------- 기관계와 기관 (비상교육 중학교 과학 2, Ⅵ단원 그림 6-1·6-4·6-8·6-10) ---------- */
+const SYS=[
+  {k:'dig',n:'소화계',c:'#ff8f45',f:'영양소의 소화와 흡수'},
+  {k:'cir',n:'순환계',c:'#e2474b',f:'몸속에서 물질을 운반'},
+  {k:'res',n:'호흡계',c:'#3d9bd9',f:'산소를 받아들이고 이산화 탄소를 내보냄'},
+  {k:'exc',n:'배설계',c:'#d9a400',f:'노폐물을 몸 밖으로 내보냄'}
+];
+const st=(c,w=2)=>`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+// x,y: 그림 위치  sx,sy: 붙이는 자리(없으면 x,y)  s: 스티커 크기  z: 겹침 순서  side: 이름표 쪽
+const O=[
+  {id:'mouth',n:'입',sys:'dig',x:150,y:83,s:15,z:5,side:'r',f:'이로 음식물을 씹어 잘게 부수고, 혀로 침과 골고루 섞어.',a:`<path d="M-12 0Q0-9 12 0Q0 9-12 0z" fill="#e8576b" ${st('#a3283d',1.5)}/><path d="M-11 0h22" ${st('#a3283d',1.5)}/>`},
+  {id:'saliva',n:'침샘',sys:'dig',x:124,y:93,s:12,z:5,side:'l',f:'침을 만들어 입안으로 분비해.',a:`<g fill="#f5d27a" ${st('#c9a04a',1.2)}><circle cx="-4" cy="-3" r="4.5"/><circle cx="4" cy="-4" r="4"/><circle cx="0" cy="3" r="4.5"/><circle cx="6" cy="3" r="3.5"/></g>`},
+  {id:'eso',n:'식도',sys:'dig',x:157,y:150,sx:158,sy:182,s:48,z:2,side:'r',f:'입과 위를 연결하는 관으로, 음식물을 위로 내려 보내.',a:`<path d="M0-44V58Q0 72 12 78" fill="none" ${st('#f3a093',8)}/><path d="M0-44V58Q0 72 12 78" fill="none" ${st('#fff3',2)}/>`},
+  {id:'stom',n:'위',sys:'dig',x:176,y:248,s:26,z:4,side:'r',f:'주머니 모양의 관으로, 음식물을 잠시 저장하며 위액을 분비해.',a:`<path d="M-8-22Q-14-10-6-2Q4 8-14 14Q-6 24 10 18Q26 8 20-10Q14-24-8-22z" fill="#f08f86" ${st('#c55d55',1.8)}/>`},
+  {id:'liver',n:'간',sys:'dig',x:128,y:244,s:30,z:3,side:'l',f:'쓸개즙을 만들어 쓸개로 보내.',a:`<path d="M-30-10Q-12-24 28-14Q24 2 2 12Q-22 18-30-10z" fill="#a8433d" ${st('#6e2622',1.8)}/>`},
+  {id:'gall',n:'쓸개',sys:'dig',x:138,y:262,s:10,z:6,side:'l',f:'간에서 만든 쓸개즙을 저장했다가 작은창자로 분비해.',a:`<path d="M0-8Q7-6 6 2Q4 9 0 9Q-5 8-5 2Q-6-6 0-8z" fill="#6fbf5a" ${st('#3e7d2f',1.2)}/>`},
+  {id:'panc',n:'이자',sys:'dig',x:162,y:266,s:22,z:5,side:'r',f:'이자액을 만들어 작은창자로 분비해.',a:`<path d="M-20 2Q-20-6-10-5Q6-7 20-4Q22 2 14 3Q0 7-12 7Q-20 8-20 2z" fill="#f4c86b" ${st('#b98b2f',1.5)}/>`},
+  {id:'small',n:'작은창자',sys:'dig',x:150,y:294,s:30,z:3,side:'r',f:'음식물을 소화하고, 소화된 영양소와 물을 흡수해.',a:`<path d="M-22-14Q-10-24 0-14T22-14Q30-4 18 0T-6 2T-22 10Q-26 22-8 18T16 16Q26 22 14 26" fill="none" ${st('#f2a3a3',6)}/>`},
+  {id:'large',n:'큰창자',sys:'dig',x:150,y:290,sx:115,sy:292,s:46,z:2,side:'l',f:'영양소가 흡수되고 남은 물질에서 물을 흡수해.',a:`<path d="M-34 30V-26H34V30Q20 34 8 38Q2 40 0 44" fill="none" ${st('#d97b6c',9)}/>`},
+  {id:'anus',n:'항문',sys:'dig',x:150,y:337,s:9,z:6,side:'l',f:'물이 빠져나가고 남은 물질을 몸 밖으로 내보내.',a:`<circle r="5" fill="#f6c1b5" ${st('#c26c5d',2)}/>`},
+  {id:'heart',n:'심장',sys:'cir',x:162,y:190,s:18,z:7,side:'r',f:'수축과 이완을 되풀이해서 혈액이 온몸을 흐르게 해.',a:`<path d="M0 14Q-18 2-15-8Q-12-16-4-13Q0-11 0-7Q0-11 4-13Q12-16 15-8Q18 2 0 14z" fill="#e2474b" ${st('#9c1e24',1.6)}/>`},
+  {id:'artery',n:'동맥',sys:'cir',x:176,y:392,s:58,z:1,side:'r',f:'심장에서 나가는 혈액이 흐르는 혈관이야. 벽이 두껍고 탄력이 커.',a:`<path d="M0-56V56M0-30l9 11M0 6l-8 11M0 34l8 11" fill="none" ${st('#e2474b',5)}/>`},
+  {id:'vein',n:'정맥',sys:'cir',x:124,y:392,s:58,z:1,side:'l',f:'심장으로 들어가는 혈액이 흐르는 혈관이야. 판막이 있어.',a:`<path d="M0-56V56M0-30l-9 11M0 6l8 11M0 34l-8 11" fill="none" ${st('#4a78d6',5)}/>`},
+  {id:'cap',n:'모세혈관',sys:'cir',x:240,y:332,s:16,z:2,side:'r',f:'온몸에 그물처럼 퍼져 있어서 혈액과 세포 사이에 물질 교환이 일어나.',a:`<g fill="none" ${st('#b04a8a',1.4)}><path d="M-12-8Q-4-2 0-10T12-6M-12 0Q-2 6 2-2T12 2M-10 9Q0 4 4 10T12 9M-6-12Q-2 0-6 12M4-12Q8 0 3 12"/></g>`},
+  {id:'nose',n:'코',sys:'res',x:150,y:64,s:14,z:6,side:'l',f:'공기가 들어오는 입구야. 들이쉰 공기는 콧속을 지나 숨관으로 가.',a:`<path d="M0-11Q5 1 8 6Q0 11-8 6Q-5 1 0-11z" fill="#f2b49b" ${st('#c97c63',1.5)}/>`},
+  {id:'trach',n:'숨관',sys:'res',x:144,y:128,s:22,z:4,side:'l',f:'코와 숨관가지 사이를 잇는 공기의 통로야.',a:`<rect x="-5" y="-21" width="10" height="42" rx="4" fill="#b9d9f0" ${st('#5d9cc9',1.5)}/><path d="M-5-13h10M-5-5h10M-5 3h10M-5 11h10" ${st('#5d9cc9',1.2)}/>`},
+  {id:'bron',n:'숨관가지',sys:'res',x:144,y:160,s:24,z:5,side:'l',f:'숨관에서 갈라져 왼쪽·오른쪽 폐로 공기를 보내.',a:`<path d="M0-12V0L-20 16M0 0L20 16M-12 9l-4 8M12 9l4 8" fill="none" ${st('#5d9cc9',5)}/>`},
+  {id:'lung',n:'폐',sys:'res',x:150,y:182,sx:116,sy:186,s:62,z:2,side:'l',f:'수많은 허파꽈리로 이루어져 있어 기체 교환이 잘 일어나.',a:`<path d="M-8-38Q-34-44-54-8Q-62 30-40 40Q-20 44-10 30Q-6 0-8-38zM8-38Q34-44 54-8Q62 30 40 40Q20 44 10 30Q6 0 8-38z" fill="#f7b3c2" ${st('#d98095',2)}/>`},
+  {id:'diaph',n:'가로막',sys:'res',x:150,y:228,s:60,z:3,side:'r',f:'갈비뼈와 함께 움직여 폐의 부피를 바꿔(호흡운동).',a:`<path d="M-58 10Q0-24 58 10" fill="none" ${st('#d26b6b',6)}/>`},
+  {id:'kid',n:'콩팥',sys:'exc',x:150,y:262,sx:121,sy:262,s:40,z:4,side:'l',f:'혈액 속 노폐물을 걸러 오줌을 만들어(네프론).',a:`<path d="M-36-10Q-36-20-26-20Q-16-20-18-8Q-20-2-16 4Q-14 16-26 16Q-38 14-36-10zM36-10Q36-20 26-20Q16-20 18-8Q20-2 16 4Q14 16 26 16Q38 14 36-10z" fill="#b5544c" ${st('#7a2c26',1.6)}/>`},
+  {id:'ureter',n:'오줌관',sys:'exc',x:150,y:292,sx:134,sy:294,s:30,z:3,side:'l',f:'콩팥에서 만든 오줌을 방광으로 보내.',a:`<path d="M-22-18Q-18 6-8 24M22-18Q18 6 8 24" fill="none" ${st('#e0b46a',3.5)}/>`},
+  {id:'blad',n:'방광',sys:'exc',x:150,y:322,s:15,z:4,side:'r',f:'오줌을 모아 두었다가 내보내.',a:`<ellipse rx="14" ry="11" fill="#f1cf6f" ${st('#b08b2a',1.6)}/>`},
+  {id:'ureth',n:'요도',sys:'exc',x:150,y:342,s:10,z:5,side:'r',f:'방광에 모인 오줌을 몸 밖으로 내보내.',a:`<path d="M0-8V9" ${st('#e0b46a',4)}/>`}
+];
+const OBY=Object.fromEntries(O.map(o=>[o.id,o])),sysOf=k=>SYS.find(s=>s.k===k);
+const of=k=>O.filter(o=>o.sys===k);
+const stickerSvg=o=>`<svg viewBox="${-o.s-4} ${-o.s-4} ${2*o.s+8} ${2*o.s+8}" aria-hidden="true">${o.a}</svg>`;
+
+/* ---------- 상태 ---------- */
+const G={act:'dig',placed:new Set(),miss:0,t0:0,tick:0,sel:null,sheet:{}};
+const REC={n:0,t:0,m:null};
+const changed=()=>dispatchEvent(new Event('sc-change'));
+function newRun(){
+  Object.assign(G,{act:'dig',placed:new Set(),miss:0,t0:0,sel:null});clearInterval(G.tick);G.tick=0;
+  SYS.forEach(s=>{const others=shuf(O.filter(o=>o.sys!==s.k)).slice(0,2);G.sheet[s.k]=shuf([...of(s.k),...others]).map(o=>o.id)});
+  $('#tm').textContent=0;$('#ms').textContent=0;draw();
+  say(`<span>오늘은 몸속 탐험이야! 왼쪽에서 기관계를 고르고</span><span class="call">오른쪽 스티커를 <b>제자리</b>에 붙여 줘.</span>`);
+}
+const done=k=>of(k).every(o=>G.placed.has(o.id));
+
+/* ---------- 그리기 ---------- */
+function bodyBase(){
+  const half=`<path d="M150 124Q118 122 92 130Q72 134 67 160L54 300Q49 330 57 346Q66 352 69 334L80 224L88 186L96 300Q93 330 100 342L104 440L111 546Q128 554 142 543L148 344H150Z"/>`;
+  return `<g fill="#ffe3d3" stroke="#e9b9a0" stroke-width="2" stroke-linejoin="round">${half}<g transform="matrix(-1 0 0 1 300 0)">${half}</g><rect x="136" y="92" width="28" height="36" rx="6" stroke="none"/><ellipse cx="150" cy="58" rx="36" ry="42"/></g>
+  <path d="M150 128V342" stroke="#ffe3d3" stroke-width="6"/>
+  <g fill="#ffd9c4"><ellipse cx="114" cy="60" rx="4" ry="8"/><ellipse cx="186" cy="60" rx="4" ry="8"/></g>
+  <path d="M116 34Q150 4 184 34Q176 18 150 16Q124 18 116 34z" fill="#5b3a2e" opacity=".85"/>`;
+}
+function draw(){
+  const act=G.act,S=sysOf(act);
+  // 인체: 붙인 기관 (고른 기관계는 진하게), 빈 자리, 이름표
+  const placed=O.filter(o=>G.placed.has(o.id)).sort((a,b)=>(a.sys===act)-(b.sys===act)||a.z-b.z);
+  const g=placed.map(o=>`<g transform="translate(${o.x} ${o.y})" opacity="${o.sys===act?1:.28}">${o.a}</g>`).join('');
+  const slots=of(act).filter(o=>!G.placed.has(o.id)).map(o=>`<circle class="slot" data-id="${o.id}" cx="${o.sx??o.x}" cy="${o.sy??o.y}" r="11" fill="${S.c}33" stroke="${S.c}" stroke-width="2.5" stroke-dasharray="4 3"/>`).join('');
+  const tags=of(act).filter(o=>G.placed.has(o.id)).map(o=>{const sx=o.sx??o.x,sy=o.sy??o.y,lx=o.side==='l'?-6:306,w=o.n.length*13+14,bx=o.side==='l'?lx:lx-w;
+    return `<path d="M${sx} ${sy}L${o.side==='l'?bx+w:bx} ${sy}" stroke="${S.c}" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="${sx}" cy="${sy}" r="2.5" fill="${S.c}"/><rect x="${bx}" y="${sy-11}" width="${w}" height="22" rx="11" fill="#fff" stroke="${S.c}" stroke-width="2"/><text x="${bx+w/2}" y="${sy+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#3b1236" font-family="Noto Sans KR,sans-serif">${o.n}</text>`}).join('');
+  $('#body').innerHTML=bodyBase()+g+slots+tags;
+  // 왼쪽 기관계
+  $('#systems').innerHTML=SYS.map(s=>`<button class="sys${done(s.k)?' done':''}" style="--c:${s.c}" data-k="${s.k}" aria-pressed="${s.k===act}"><span class="dot"></span><b>${s.n}</b><i>${of(s.k).filter(o=>G.placed.has(o.id)).length}/${of(s.k).length}</i><small>${s.f}</small></button>`).join('');
+  // 오른쪽 스티커
+  const st_=$('#stick');st_.style.setProperty('--c',S.c);
+  if(done(act)){st_.innerHTML=`<div class="sth"><h2>${S.n}</h2><span>완성!</span></div><div class="fin"><p><b>${S.n} 완성!</b></p><p>${S.n}: ${S.f}</p><p class="tip">${of(act).map(o=>o.n).join(' · ')}</p></div>`;return}
+  st_.innerHTML=`<div class="sth"><h2>${S.n}</h2><span>다른 기관계 스티커가 섞여 있어!</span></div>
+    <div class="sheet">${G.sheet[act].map(id=>{const o=OBY[id];return `<button class="stk${G.placed.has(id)?' used':''}${G.sel===id?' sel':''}" data-id="${id}">${stickerSvg(o)}<span>${o.n}</span></button>`}).join('')}</div>
+    <p class="tip">끌어서 인체의 빈 자리에 붙이거나, 누른 다음 빈 자리를 눌러도 돼.</p>`;
+}
+
+/* ---------- 붙이기 ---------- */
+function startClock(){if(G.t0)return;G.t0=Date.now();G.tick=setInterval(()=>{$('#tm').textContent=Math.floor((Date.now()-G.t0)/1000)},500)}
+function slotAt(x,y){let best=null,bd=1e9;$$('#body .slot').forEach(c=>{const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(x-cx,y-cy);if(d<Math.max(30,r.width*1.6)&&d<bd){bd=d;best=c.dataset.id}});return best}
+function overBody(x,y){const r=$('#body').getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
+function attempt(id,slot,el){
+  const o=OBY[id],S=sysOf(G.act);startClock();
+  if(o.sys!==G.act){bad(el,`<span class="no">${eun(o.n)} ${sysOf(o.sys).n} 기관이야!</span><span class="call">${S.n} 스티커만 붙여 줘.</span>`);return}
+  if(slot!==id){bad(el,`<span class="no">${slot?'거기는 다른 기관 자리야.':'빈 자리(점선 동그라미)에 붙여 줘.'}</span><span class="call"><b>${o.n}</b>${bat(o.n)?'은':'는'} 어디쯤 있을까?</span>`);return}
+  G.placed.add(id);G.sel=null;SFX.ok(of(G.act).filter(x=>G.placed.has(x.id)).length);draw();
+  {const sl=$(`#body`).querySelector(`circle[cx]`);const r=$(`#body`).getBoundingClientRect(),k=Math.min(r.width/320,r.height/450),ox=r.left+(r.width-320*k)/2,oy=r.top+(r.height-450*k)/2;burst(ox+((o.sx??o.x)+10)*k,oy+((o.sy??o.y)-10)*k,22)}
+  say(`<span class="ok">${pick(PRAISE)} ${o.n}</span><span class="call">${o.f}</span>`,'joy');
+  if(done(G.act))setTimeout(sysDone,500);
+}
+function bad(el,msg){G.miss++;$('#ms').textContent=G.miss;SFX.no();if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}say(msg,'oops')}
+function sysDone(){
+  const S=sysOf(G.act);SFX.bingo();
+  if(SYS.every(s=>done(s.k))){
+    clearInterval(G.tick);const sec=Math.max(1,Math.round((Date.now()-G.t0)/1000));$('#tm').textContent=sec;
+    REC.n++;REC.t=REC.t?Math.min(REC.t,sec):sec;REC.m=REC.m===null?G.miss:Math.min(REC.m,G.miss);$('#cn').textContent=REC.n;changed();
+    SFX.win();rain(160);draw();
+    say(`<b>인체 완성!</b><span class="call">소화계가 흡수한 영양소와 호흡계가 받아들인 산소를 순환계가 세포로 운반해. 세포호흡으로 생긴 이산화 탄소는 호흡계로, 노폐물은 배설계로 내보내.</span>`,'joy');
+    party({title:'인체 완성!',sub:`네 기관계가 함께 일해서 세포가 에너지를 얻어요.<br>${sec}초 · 실수 ${G.miss}번`,btn:'다시 하기',onBtn:newRun});return;
+  }
+  burstAt($('.bodyw'),50);party({title:`${S.n} 완성!`,sub:`${S.n}: ${S.f}`,ms:1500});
+  const next=SYS.find(s=>!done(s.k));setTimeout(()=>{G.act=next.k;G.sel=null;draw();say(`<span>이번에는 <b>${next.n}</b>!</span><span class="call">${next.n}에 속하는 기관을 찾아 붙여 줘.</span>`)},1600);
+}
+
+/* 끌기 (마우스·터치) 와 누르기 */
+let drag=null;
+$('#stick').addEventListener('pointerdown',e=>{const b=e.target.closest('.stk');if(!b||b.classList.contains('used'))return;e.preventDefault();au();drag={id:b.dataset.id,el:b,x:e.clientX,y:e.clientY,ghost:null};try{b.setPointerCapture(e.pointerId)}catch(x){}});
+$('#stick').addEventListener('pointermove',e=>{if(!drag)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){const g=document.createElement('div');g.className='drag-clone';g.innerHTML=stickerSvg(OBY[drag.id]);document.body.append(g);drag.ghost=g;drag.el.style.opacity=.35}if(drag.ghost){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px'}});
+const endDrag=e=>{if(!drag)return;const d=drag;drag=null;d.el.style.opacity='';
+  if(d.ghost){d.ghost.remove();const s=slotAt(e.clientX,e.clientY);if(s||overBody(e.clientX,e.clientY))attempt(d.id,s,d.el)}
+  else{SFX.tap();G.sel=G.sel===d.id?null:d.id;draw();if(G.sel)say(`<span><b>${OBY[G.sel].n}</b> 스티커를 골랐어.</span><span class="call">인체의 빈 자리를 눌러 줘.</span>`)}};
+$('#stick').addEventListener('pointerup',endDrag);$('#stick').addEventListener('pointercancel',()=>{if(drag){drag.ghost&&drag.ghost.remove();drag.el.style.opacity='';drag=null}});
+$('#body').addEventListener('click',e=>{if(!G.sel)return;const s=slotAt(e.clientX,e.clientY);attempt(G.sel,s,$(`.stk[data-id="${G.sel}"]`))});
+$('#systems').addEventListener('click',e=>{const b=e.target.closest('.sys');if(!b)return;SFX.tap();G.act=b.dataset.k;G.sel=null;draw();const S=sysOf(G.act);say(done(G.act)?`<span><b>${S.n}</b>는 벌써 완성했어!</span><span class="call">${S.n}: ${S.f}</span>`:`<span><b>${S.n}</b>: ${S.f}</span><span class="call">어떤 기관이 ${S.n}일까?</span>`)});
+$('#reset').onclick=()=>{SFX.tap();newRun()};
+
+newRun();
+run({
+  lesson:'u6-10',main:$('#gm'),titles:['기관계 스티커북'],prefix:'body-',
+  done:()=>true,
+  collect:()=>[{k:'body_t',l:'인체 완성 최단 시간(초)',v:REC.t?String(REC.t):''},{k:'body_m',l:'완성할 때 가장 적은 실수',v:REC.m===null?'':String(REC.m)},{k:'body_n',l:'인체 완성 횟수',v:REC.n?String(REC.n):''}],
+  ready:c=>{if(c.demo)return;const n=k=>c.saved(k);REC.t=+n('body_t')||0;REC.n=+n('body_n')||0;const m=n('body_m');REC.m=m===undefined||m===''?null:+m;$('#cn').textContent=REC.n}
+});
+</script>
+</body>
+</html>

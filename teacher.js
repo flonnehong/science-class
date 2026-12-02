@@ -6,12 +6,15 @@ import { connect, ls, day, h, clock, fontControl, signInWithEmailAndPassword, cr
 import { UNITS, LESSONS, HOME } from "./catalog.js";
 import { DATA } from "./data.js";
 const ID = "teacher@science-class.example.com", BRIDGE = "https://script.google.com/macros/s/AKfycbyhtaCm2c_xI7PT_7rsvYYks-WDyg6GFWry774lU-Wkgw5XJGoSRoX5CqwYZ-2jYbMwYw/exec";
-const STEPS = { "u4-7": 3, "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10": 6, "u8-11": 6 };
+const STEPS = { "u4-7": 3, "u6-10": 1, "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10": 6, "u8-11": 6 };
 const stepsOf = id => DATA[id] ? DATA[id].length : STEPS[id] || 5, titlesOf = id => DATA[id] ? DATA[id].map(s => s.t) : TITLES[id] || null;
-const TITLES = { "u4-7": ["원소 빙고", "60초 타임어택", "이온 시소 퍼즐"] };
+const TITLES = { "u4-7": ["원소 빙고", "60초 타임어택", "이온 시소 퍼즐"], "u6-10": ["기관계 스티커북"] };
 /* 놀이 차시(l.game)의 랭킹: [저장 이름, 제목, 단위, 작을수록 잘함] */
 let rk = 0, rkBig = false; // 랭킹 종류·크게 보기 (반을 바꿔도 그대로)
-const RK = [["quiz_all", "타임어택 · 전체", "점"], ["quiz_el", "타임어택 · 원소기호", "점"], ["quiz_ion", "타임어택 · 이온", "점"], ["quiz_mol", "타임어택 · 분자·화합물", "점"], ["bingo_t", "원소 빙고 최단 시간", "초", 1], ["bingo_it", "이온 빙고 최단 시간", "초", 1], ["puzzle_n", "이온 퍼즐 완성 수", "개"]];
+const RKS = {
+  "u4-7": [["quiz_all", "타임어택 · 전체", "점"], ["quiz_el", "타임어택 · 원소기호", "점"], ["quiz_ion", "타임어택 · 이온", "점"], ["quiz_mol", "타임어택 · 분자·화합물", "점"], ["bingo_t", "원소 빙고 최단 시간", "초", 1], ["bingo_it", "이온 빙고 최단 시간", "초", 1], ["puzzle_n", "이온 퍼즐 완성 수", "개"]],
+  "u6-10": [["body_t", "인체 완성 최단 시간", "초", 1], ["body_m", "가장 적은 실수", "회", 1], ["body_n", "인체 완성 횟수", "회"]]
+};
 const noOf = l => /^\d+$/.test(l.no) ? l.no + "차시" : l.no;
 const fb = connect("teacher"), R = p => ref(fb.db, p), $ = h("main", { class: "tp" }); let offs = [], bridge = "";
 const font = fontControl(v => document.documentElement.style.setProperty("--fs", v), "tfont"); document.documentElement.style.setProperty("--fs", font.value);
@@ -152,8 +155,9 @@ function board(l, c, U) {
     det.append(ks.length ? h("div", { class: "alist2" }, ks.map(k => h("div", {}, h("b", {}, a[k].l || k), h("span", {}, a[k].v)))) : h("p", { class: "empty sm" }, "아직 저장된 답이 없어요."));
   }
   function ranking(ok) {
+    const RK = RKS[l.id] || []; if (rk >= RK.length) rk = 0; if (!RK.length) return;
     const [k, t, u, asc] = RK[rk], top = {};
-    ok.forEach(x => { const v = +(((ans[x.u] || {})[k] || {}).v); if (!(v > 0)) return; if (!(x.n in top) || (asc ? v < top[x.n] : v > top[x.n])) top[x.n] = v; });
+    ok.forEach(x => { const raw = ((ans[x.u] || {})[k] || {}).v; if (raw === undefined || raw === "") return; const v = +raw; if (!isFinite(v) || v < 0) return; if (!(x.n in top) || (asc ? v < top[x.n] : v > top[x.n])) top[x.n] = v; });
     const rows = Object.entries(top).map(([n, v]) => ({ n: +n, v })).sort((a, b) => (asc ? a.v - b.v : b.v - a.v) || a.n - b.n);
     rows.forEach((x, i) => { x.r = i && rows[i - 1].v === x.v ? rows[i - 1].r : i + 1; });
     const joined = new Set(ok.map(x => x.n)).size, rest = rows.filter(x => x.r > 3);
