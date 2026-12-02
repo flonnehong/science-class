@@ -40,7 +40,11 @@ function login(first) {
   };
   view(f);
 }
-async function enter() { try { if (!(await get(R("cfg/admins/" + fb.auth.currentUser.uid))).exists()) { await signOut(fb.auth); login(true); return; } bridge = (await get(R("cfg/bridge"))).val() || ""; } catch (e) { login(); return; } lessons(); }
+async function enter() { try { if (!(await get(R("cfg/admins/" + fb.auth.currentUser.uid))).exists()) { await signOut(fb.auth); login(true); return; } bridge = (await get(R("cfg/bridge"))).val() || ""; } catch (e) { login(); return; }
+  // teacher.html?l=u4-7 (&c=반) 으로 열면 그 차시 화면으로 바로 간다
+  const q = new URLSearchParams(location.search), L0 = LESSONS.find(x => x.id === q.get("l"));
+  if (L0) lesson(L0, +q.get("c") || 0); else lessons();
+}
 
 /* ---------- 첫 화면: 단원별 모든 차시 ---------- */
 function lessons() {
@@ -50,7 +54,7 @@ function lessons() {
 }
 
 /* ---------- 차시 화면 ---------- */
-function lesson(l) {
+function lesson(l, c0) {
   clear(); $.className = "tp"; crumb.textContent = l.title;
   const st = {}, N = stepsOf(l.id), TT = titlesOf(l.id); let c = 0, kill = null, picked = false;
   const clsBox = h("div", { class: "cls" }), stu = h("div", { class: "stu" }), det = h("div", { class: "det" });
@@ -78,6 +82,7 @@ function lesson(l) {
   }
   for (let n = 1; n <= 7; n++) on(`live/${l.id}_${n}`, v => { st[n] = v; drawCls(); if (!picked) { const o = Object.keys(st).find(k => st[k] && st[k].open && st[k].sid && st[k].sid.slice(0, 8) === day()); if (o) choose(+o); } });
   drawCls(); stu.append(h("p", { class: "empty" }, "◀ 왼쪽에서 수업하는 반을 골라 주세요.")); det.append(h("p", { class: "empty sm" }, "반을 고르고 학생 번호를 누르면 진행 상황이 여기에 보여요.")); peekTo(0);
+  if (c0 >= 1 && c0 <= 7) choose(c0);
 }
 
 /* ---------- 한 반의 현황 ---------- */
