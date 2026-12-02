@@ -196,7 +196,7 @@ const O=[
   {id:'heart',n:'심장',sys:'cir',x:162,y:190,s:18,z:7,side:'r',f:'수축과 이완을 되풀이해서 혈액이 온몸을 흐르게 해.',a:`<path d="M0 14Q-18 2-15-8Q-12-16-4-13Q0-11 0-7Q0-11 4-13Q12-16 15-8Q18 2 0 14z" fill="#e2474b" ${st('#9c1e24',1.6)}/>`},
   {id:'artery',n:'동맥',sys:'cir',x:176,y:392,s:58,z:1,side:'r',f:'심장에서 나가는 혈액이 흐르는 혈관이야. 벽이 두껍고 탄력이 커.',a:`<path d="M0-56V56M0-30l9 11M0 6l-8 11M0 34l8 11" fill="none" ${st('#e2474b',5)}/>`},
   {id:'vein',n:'정맥',sys:'cir',x:124,y:392,s:58,z:1,side:'l',f:'심장으로 들어가는 혈액이 흐르는 혈관이야. 판막이 있어.',a:`<path d="M0-56V56M0-30l-9 11M0 6l8 11M0 34l-8 11" fill="none" ${st('#4a78d6',5)}/>`},
-  {id:'cap',n:'모세혈관',sys:'cir',x:231,y:334,s:16,z:2,side:'r',f:'온몸에 그물처럼 퍼져 있어서 혈액과 세포 사이에 물질 교환이 일어나.',a:`<g fill="none" ${st('#b04a8a',1.4)}><path d="M-12-8Q-4-2 0-10T12-6M-12 0Q-2 6 2-2T12 2M-10 9Q0 4 4 10T12 9M-6-12Q-2 0-6 12M4-12Q8 0 3 12"/></g>`},
+  {id:'cap',n:'모세혈관',sys:'cir',x:219,y:333,s:16,z:2,side:'r',f:'온몸에 그물처럼 퍼져 있어서 혈액과 세포 사이에 물질 교환이 일어나.',a:`<g fill="none" ${st('#b04a8a',1.4)}><path d="M-12-8Q-4-2 0-10T12-6M-12 0Q-2 6 2-2T12 2M-10 9Q0 4 4 10T12 9M-6-12Q-2 0-6 12M4-12Q8 0 3 12"/></g>`},
   {id:'nose',n:'코',sys:'res',x:150,y:64,s:14,z:6,side:'l',f:'공기가 들어오는 입구야. 들이쉰 공기는 콧속을 지나 숨관으로 가.',a:`<path d="M0-11Q5 1 8 6Q0 11-8 6Q-5 1 0-11z" fill="#f2b49b" ${st('#c97c63',1.5)}/>`},
   {id:'trach',n:'숨관',sys:'res',x:144,y:128,s:22,z:4,side:'l',f:'코와 숨관가지 사이를 잇는 공기의 통로야.',a:`<rect x="-5" y="-21" width="10" height="42" rx="4" fill="#b9d9f0" ${st('#5d9cc9',1.5)}/><path d="M-5-13h10M-5-5h10M-5 3h10M-5 11h10" ${st('#5d9cc9',1.2)}/>`},
   {id:'bron',n:'숨관가지',sys:'res',x:144,y:160,s:24,z:5,side:'l',f:'숨관에서 갈라져 왼쪽·오른쪽 폐로 공기를 보내.',a:`<path d="M0-12V0L-20 16M0 0L20 16M-12 9l-4 8M12 9l4 8" fill="none" ${st('#5d9cc9',5)}/>`},
@@ -224,22 +224,33 @@ function newRun(){
 const done=k=>of(k).every(o=>G.placed.has(o.id));
 
 /* ---------- 그리기 ---------- */
-function bodyBase(){ // 여학생 모습: 어깨까지 오는 머리, 허리선
-  const half=`<path d="M150 124Q122 122 100 132Q80 138 76 162L62 298Q57 328 65 344Q74 350 77 332L88 226L93 194Q98 224 103 252Q96 292 93 320Q92 336 98 344L104 440L111 546Q128 554 142 543L148 344H150Z"/>`;
-  return `<path d="M150 12Q100 12 100 64H200Q200 12 150 12Z" fill="#5b3a2e"/><path d="M101 58Q102 104 94 134Q108 142 117 130Q112 104 115 74ZM199 58Q198 104 206 134Q192 142 183 130Q188 104 185 74Z" fill="#5b3a2e"/>
-  <g fill="#ffe3d3" stroke="#e9b9a0" stroke-width="2" stroke-linejoin="round">${half}<g transform="matrix(-1 0 0 1 300 0)">${half}</g><rect x="137" y="92" width="26" height="36" rx="6" stroke="none"/><ellipse cx="150" cy="58" rx="35" ry="42"/></g>
-  <path d="M150 128V342" stroke="#ffe3d3" stroke-width="6"/>
-  <path d="M114 48Q114 15 150 14Q186 15 186 48Q176 32 162 37Q152 26 140 35Q126 31 114 48Z" fill="#5b3a2e"/><path d="M171 25l11-5 3 6-11 5z" fill="#ff8fb1"/>
-  <path d="M130 45q5-3 10-1M160 44q5-2 10 1" stroke="#5b3a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  <g fill="#3b1236"><ellipse cx="136" cy="53" rx="3" ry="4"/><ellipse cx="164" cy="53" rx="3" ry="4"/></g><g fill="#fff"><circle cx="137" cy="51.5" r="1"/><circle cx="165" cy="51.5" r="1"/></g>
-  <g fill="#ffb7c5" opacity=".75"><ellipse cx="127" cy="71" rx="6" ry="3.5"/><ellipse cx="173" cy="71" rx="6" ry="3.5"/></g>`;
+function bodyBase(){ // 커트머리(단발) 여학생: 큰 얼굴, 동그란 눈, 동글동글한 앞머리
+  const half=`<path d="M150 122Q132 121 118 126Q100 132 94 146Q89 158 88 176L80 250Q76 290 74 322L90 324Q93 290 96 252L100 206Q102 230 107 250Q98 288 99 322Q99 338 104 348L110 470H147L149 350H150Z"/>`;
+  return `<path d="M150 9Q99 9 100 62Q100 86 108 98Q117 104 125 96L175 96Q183 104 192 98Q200 86 200 62Q201 9 150 9Z" fill="#4a2c22"/>
+  <g fill="#ffe6d8" stroke="#f0c2aa" stroke-width="2" stroke-linejoin="round">${half}<g transform="matrix(-1 0 0 1 300 0)">${half}</g>
+  <circle cx="82" cy="332" r="11"/><circle cx="218" cy="332" r="11"/><rect x="140" y="92" width="20" height="34" rx="8" stroke="none"/>
+  <ellipse cx="150" cy="60" rx="40" ry="40"/></g>
+  <path d="M150 124V344" stroke="#ffe6d8" stroke-width="7"/><path d="M84 324q-4 6 0 12M216 324q4 6 0 12" stroke="#f0c2aa" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M108 54Q106 14 150 13Q194 14 192 54Q186 46 178 48Q170 38 160 45Q150 36 140 45Q130 38 122 48Q114 46 108 54Z" fill="#4a2c22"/>
+  <path d="M107 36Q102 78 112 96Q119 100 123 92Q114 72 121 47Q114 42 107 36ZM193 36Q198 78 188 96Q181 100 177 92Q186 72 179 47Q186 42 193 36Z" fill="#4a2c22"/>
+  <path d="M122 28Q134 18 150 18" stroke="#7a4b38" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M168 21q6 2 10 6" stroke="#7a4b38" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+  <g transform="translate(178 38) rotate(-15)"><path d="M0 0Q-9-8-12 0Q-9 8 0 0Q9-8 12 0Q9 8 0 0Z" fill="#ff8fb1" stroke="#e5577f" stroke-width="1.2"/><circle r="2.6" fill="#e5577f"/></g>
+  <path d="M130 52q5-2.5 10 0M160 52q5-2.5 10 0" stroke="#7a4b38" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <g><ellipse cx="136" cy="65" rx="7" ry="8.6" fill="#fff"/><ellipse cx="164" cy="65" rx="7" ry="8.6" fill="#fff"/>
+  <ellipse cx="136" cy="66" rx="5.8" ry="7.4" fill="#7b4a33"/><ellipse cx="164" cy="66" rx="5.8" ry="7.4" fill="#7b4a33"/>
+  <ellipse cx="136" cy="67" rx="3.3" ry="4.4" fill="#2a1410"/><ellipse cx="164" cy="67" rx="3.3" ry="4.4" fill="#2a1410"/>
+  <circle cx="138.4" cy="62.6" r="2.3" fill="#fff"/><circle cx="166.4" cy="62.6" r="2.3" fill="#fff"/><circle cx="134" cy="70" r="1.1" fill="#fff"/><circle cx="162" cy="70" r="1.1" fill="#fff"/>
+  <path d="M128.6 62Q136 55 143.4 61M156.6 61Q164 55 171.4 62" stroke="#2a1410" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M129.2 61.4q-2.4-.6-3.6-2.6M170.8 61.4q2.4-.6 3.6-2.6" stroke="#2a1410" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+  <g fill="#ffa6b8" opacity=".55"><ellipse cx="124" cy="78" rx="7" ry="4.2"/><ellipse cx="176" cy="78" rx="7" ry="4.2"/></g>
+  <path d="M148 74q2 1.4 4 0" stroke="#e0a08c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  <path d="M144.5 83Q150 89 155.5 83Q150 85 144.5 83Z" fill="#e46a7e" stroke="#c4566a" stroke-width="1.2" stroke-linejoin="round"/>`;
 }
 function draw(){
   const act=G.act,S=sysOf(act);
   // 인체: 붙인 기관 (고른 기관계는 진하게), 빈 자리, 이름표
   const placed=O.filter(o=>G.placed.has(o.id)).sort((a,b)=>(a.sys===act)-(b.sys===act)||a.z-b.z);
   const g=placed.map(o=>`<g transform="translate(${o.x} ${o.y})" opacity="${o.sys===act?1:.28}">${o.a}</g>`).join('');
-  const slots=of(act).filter(o=>!G.placed.has(o.id)).map(o=>`<circle class="slot" data-id="${o.id}" cx="${o.sx??o.x}" cy="${o.sy??o.y}" r="11" fill="${S.c}33" stroke="${S.c}" stroke-width="2.5" stroke-dasharray="4 3"/>`).join('');
+  const slots=of(act).filter(o=>!G.placed.has(o.id)).map(o=>`<circle class="slot" data-id="${o.id}" cx="${o.sx??o.x}" cy="${o.sy??o.y}" r="13" fill="${S.c}33" stroke="${S.c}" stroke-width="2.5" stroke-dasharray="4 3"/>`).join('');
   const tags=of(act).filter(o=>G.placed.has(o.id)).map(o=>{const sx=o.sx??o.x,sy=o.sy??o.y,lx=o.side==='l'?-6:306,w=o.n.length*13+14,bx=o.side==='l'?lx:lx-w;
     return `<path d="M${sx} ${sy}L${o.side==='l'?bx+w:bx} ${sy}" stroke="${S.c}" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="${sx}" cy="${sy}" r="2.5" fill="${S.c}"/><rect x="${bx}" y="${sy-11}" width="${w}" height="22" rx="11" fill="#fff" stroke="${S.c}" stroke-width="2"/><text x="${bx+w/2}" y="${sy+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#3b1236" font-family="Noto Sans KR,sans-serif">${o.n}</text>`}).join('');
   $('#body').innerHTML=bodyBase()+g+slots+tags;
@@ -255,6 +266,11 @@ function draw(){
 
 /* ---------- 붙이기 ---------- */
 function startClock(){if(G.t0)return;G.t0=Date.now();G.tick=setInterval(()=>{$('#tm').textContent=Math.floor((Date.now()-G.t0)/1000)},500)}
+/* 비슷한 위치면 맞게: 정답 자리에서 SVG 단위 44 안이고, 다른 빈 자리가 확실히 더 가깝지 않으면 정답 */
+function toSvg(x,y){const sv=$('#body'),p=sv.createSVGPoint();p.x=x;p.y=y;const m=sv.getScreenCTM();return m?p.matrixTransform(m.inverse()):null}
+function nearSlot(id,x,y){const q=toSvg(x,y);if(!q)return null;const open=of(G.act).filter(o=>!G.placed.has(o.id)),d=o=>Math.hypot(q.x-(o.sx??o.x),q.y-(o.sy??o.y));
+  const me=OBY[id];if(me&&me.sys===G.act&&!G.placed.has(id)){const dm=d(me),other=Math.min(1e9,...open.filter(o=>o.id!==id).map(d));if(dm<=44&&(dm<=26||dm<=other+14))return id}
+  let best=null,bd=40;open.forEach(o=>{const v=d(o);if(v<bd){bd=v;best=o.id}});return best}
 function slotAt(x,y){let best=null,bd=1e9;$$('#body .slot').forEach(c=>{const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(x-cx,y-cy);if(d<Math.max(30,r.width*1.6)&&d<bd){bd=d;best=c.dataset.id}});return best}
 function overBody(x,y){const r=$('#body').getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom}
 function attempt(id,slot,el){
@@ -285,10 +301,10 @@ let drag=null;
 $('#stick').addEventListener('pointerdown',e=>{const b=e.target.closest('.stk');if(!b||b.classList.contains('used'))return;e.preventDefault();au();drag={id:b.dataset.id,el:b,x:e.clientX,y:e.clientY,ghost:null};try{b.setPointerCapture(e.pointerId)}catch(x){}});
 $('#stick').addEventListener('pointermove',e=>{if(!drag)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){const g=document.createElement('div');g.className='drag-clone';g.innerHTML=stickerSvg(OBY[drag.id]);document.body.append(g);drag.ghost=g;drag.el.style.opacity=.35}if(drag.ghost){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px'}});
 const endDrag=e=>{if(!drag)return;const d=drag;drag=null;d.el.style.opacity='';
-  if(d.ghost){d.ghost.remove();const s=slotAt(e.clientX,e.clientY);if(s||overBody(e.clientX,e.clientY))attempt(d.id,s,d.el)}
+  if(d.ghost){d.ghost.remove();const s=nearSlot(d.id,e.clientX,e.clientY);if(s||overBody(e.clientX,e.clientY))attempt(d.id,s,d.el)}
   else{SFX.tap();G.sel=G.sel===d.id?null:d.id;draw();if(G.sel)say(`<span><b>${OBY[G.sel].n}</b> 스티커를 골랐어.</span><span class="call">인체의 빈 자리를 눌러 줘.</span>`)}};
 $('#stick').addEventListener('pointerup',endDrag);$('#stick').addEventListener('pointercancel',()=>{if(drag){drag.ghost&&drag.ghost.remove();drag.el.style.opacity='';drag=null}});
-$('#body').addEventListener('click',e=>{if(!G.sel)return;const s=slotAt(e.clientX,e.clientY);attempt(G.sel,s,$(`.stk[data-id="${G.sel}"]`))});
+$('#body').addEventListener('click',e=>{if(!G.sel)return;const s=nearSlot(G.sel,e.clientX,e.clientY);attempt(G.sel,s,$(`.stk[data-id="${G.sel}"]`))});
 $('#systems').addEventListener('click',e=>{const b=e.target.closest('.sys');if(!b)return;SFX.tap();G.act=b.dataset.k;G.sel=null;draw();const S=sysOf(G.act);say(done(G.act)?`<span><b>${S.n}</b>는 벌써 완성했어!</span><span class="call">${S.n}: ${S.f}</span>`:`<span><b>${S.n}</b>: ${S.f}</span><span class="call">어떤 기관이 ${S.n}일까?</span>`)});
 $('#reset').onclick=()=>{SFX.tap();newRun()};
 
