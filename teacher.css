@@ -85,3 +85,7 @@ dialog{border:0;border-radius:28px;padding:24px;max-width:94vw;max-height:94vh;c
 .rkb em{font-style:normal;font-weight:900;font-size:1.1em;color:#232046;min-width:3.5em;text-align:right}
 .rkm{text-align:center}
 .rk.big .rkb{max-width:60em}.rk.big .rkb li{padding:.6em 1em}
+
+/* 이름 명단 창 */
+.rosd form{width:min(460px,86vw)}.rosd textarea{font:inherit;font-size:1rem;border:2px solid #ebe8f7;border-radius:12px;padding:10px;resize:vertical}.rosd .seg{flex-wrap:wrap;justify-content:center}.rosd p{margin:0}
+.rkb li{grid-template-columns:3.2em minmax(4em,auto) minmax(0,1fr) auto}.rkb b{white-space:nowrap}

@@ -15,6 +15,21 @@ const RKS = {
   "u4-7": [["quiz_all", "타임어택 · 전체", "점"], ["quiz_el", "타임어택 · 원소기호", "점"], ["quiz_ion", "타임어택 · 이온", "점"], ["quiz_mol", "타임어택 · 분자·화합물", "점"], ["bingo_t", "원소 빙고 최단 시간", "초", 1], ["bingo_it", "이온 빙고 최단 시간", "초", 1], ["puzzle_n", "이온 퍼즐 완성 수", "개"]],
   "u6-10": [["body_t", "인체 완성 최단 시간", "초", 1], ["body_m", "가장 적은 실수", "회", 1], ["body_n", "인체 완성 횟수", "회"]]
 };
+/* 학생 이름 명단: 이 컴퓨터에만 저장 (Firebase·구글 시트로 보내지 않음) */
+const roster = () => { try { return JSON.parse(ls.get("troster") || "{}"); } catch (e) { return {}; } };
+const nameOn = () => ls.get("tnames") !== "0";
+const nameOf = (c, n) => nameOn() ? ((roster()[c] || {})[n] || "") : "";
+const who = (c, n) => { const m = nameOf(c, n); return m ? `${n}번 ${m}` : n + "번"; };
+function rosterDlg(c0, after) {
+  let c = c0 || 1; const NL = String.fromCharCode(10);
+  const ta = h("textarea", { rows: 14, "aria-label": "번호와 이름 명단", placeholder: ["한 줄에 한 명씩", "1 김가영", "2 이나래", "…", "(엑셀에서 번호·이름 두 칸을 복사해 붙여도 돼요)"].join(NL) }), tabs = h("div", { class: "seg" }), info = h("p", { class: "hint" });
+  const load = () => { const r = roster()[c] || {}; ta.value = Object.keys(r).sort((a, b) => a - b).map(n => n + " " + r[n]).join(NL); tabs.textContent = ""; for (let n = 1; n <= 7; n++) tabs.append(btn(n + "반", () => { save(false); c = n; load(); }, n === c ? "on" : "")); info.textContent = `${c}반 ${Object.keys(r).length}명 저장됨`; };
+  const parse = t => { const o = {}; t.split(/\r?\n/).map(x => x.trim()).filter(Boolean).forEach((x, i) => { const m = /^(\d{1,2})\s*(?:번)?[\s,.]*\s(.+)$|^(\d{1,2})\s*(?:번)?[,.](.+)$/.exec(x); const n = m ? +(m[1] || m[3]) : i + 1, nm = (m ? (m[2] || m[4]) : x).trim().slice(0, 12); if (n >= 1 && n <= 40 && nm) o[n] = nm; }); return o; };
+  const save = (msg) => { const all = roster(), o = parse(ta.value); if (Object.keys(o).length) all[c] = o; else delete all[c]; ls.set("troster", JSON.stringify(all)); if (msg) toast(`${c}반 명단 ${Object.keys(o).length}명을 이 컴퓨터에 저장했어요.`); };
+  const d = h("dialog", { class: "rosd" }, h("form", { method: "dialog" }, h("h2", {}, "학생 이름 명단"), h("p", {}, "명단은 이 컴퓨터의 브라우저에만 저장돼요. 학생 화면, 서버, 구글 시트에는 올라가지 않아요."), tabs, ta, info,
+    h("div", { class: "row" }, btn("저장", () => { save(true); load(); }, "pri"), btn("이 반 명단 지우기", () => { if (confirm(`${c}반 명단을 이 컴퓨터에서 지울까요?`)) { ta.value = ""; save(false); load(); } }), btn("닫기", () => { save(false); d.close(); }))));
+  document.body.append(d); d.onclose = () => { d.remove(); if (after) after(); }; load(); d.showModal();
+}
 const noOf = l => /^\d+$/.test(l.no) ? l.no + "차시" : l.no;
 const fb = connect("teacher"), R = p => ref(fb.db, p), $ = h("main", { class: "tp" }); let offs = [], bridge = "";
 const font = fontControl(v => document.documentElement.style.setProperty("--fs", v), "tfont"); document.documentElement.style.setProperty("--fs", font.value);
@@ -147,7 +162,7 @@ function board(l, c, U) {
     const sa = byN[sel] || [], cur = best(sa.filter(x => x.s === "ok")), sx = sa.filter(x => x === cur || x.s === "wait" || (x.s === "ok" && x.p.on) || (!cur && x.s === "no")).sort((x, y) => (y === cur) - (x === cur));
     if (!sx.length) { det.append(h("div", { class: "row hd" }, h("h2", {}, `${sel}번`), h("span", { class: "chip" }, "아직 로그인하지 않았어요"))); return; }
     const x = sx[0], p = x.p || {}, d = p.done || 0, now = p.step || 0;
-    det.append(h("div", { class: "row hd" }, h("h2", {}, `${sel}번`), h("span", { class: "chip" + (x.s === "ok" && p.on ? " g" : "") }, x.s === "ok" ? (p.on ? "접속 중" : "나감") : x.s === "wait" ? "수락 대기" : "거절됨"), x.s === "ok" ? h("span", {}, `지금 ${now + 1}단계 · 마친 단계 ${Math.min(d, N)}/${N}`) : null, h("span", { class: "sp" }),
+    det.append(h("div", { class: "row hd" }, h("h2", {}, who(c, sel)), h("span", { class: "chip" + (x.s === "ok" && p.on ? " g" : "") }, x.s === "ok" ? (p.on ? "접속 중" : "나감") : x.s === "wait" ? "수락 대기" : "거절됨"), x.s === "ok" ? h("span", {}, `지금 ${now + 1}단계 · 마친 단계 ${Math.min(d, N)}/${N}`) : null, h("span", { class: "sp" }),
       ...sx.slice(0, 2).map(y => [y.s !== "ok" ? btn("수락", () => mark([y.u], "ok"), "pri") : btn("다음 단계 열기", () => write(() => set(R(`${base("push")}/${y.u}`), Math.min(N - 1, Math.max(psh[y.u] || 0, y.p.step || 0) + 1)))), y.s !== "no" ? btn(y.s === "ok" ? "내보내기" : "거절", () => { if (y.s === "wait" || confirm(`${sel}번을 내보낼까요?`)) mark([y.u], "no"); }) : null])),
       sx.length > 1 ? h("p", { class: "warnt" }, "같은 번호가 여러 기기에서 신청했어요") : "");
     if (x.s !== "ok") return;
@@ -163,10 +178,10 @@ function board(l, c, U) {
     rows.forEach((x, i) => { x.r = i && rows[i - 1].v === x.v ? rows[i - 1].r : i + 1; });
     const joined = new Set(ok.map(x => x.n)).size, top5 = rows.filter(x => x.r <= 5), mx = Math.max(1, ...top5.map(x => x.v));
     // 가로 막대: 5등까지, 막대 길이 = 기록 값 (공동 순위는 모두 표시)
-    const bars = h("ol", { class: "rkb", "aria-label": `${c}반 ${t} 5등까지` }, top5.map(x => h("li", { title: `${x.r}등 · ${x.n}번 · ${x.v}${u}` }, h("i", { class: "rr" + (x.r <= 3 ? " m" + x.r : "") }, x.r + "등"), h("b", {}, x.n + "번"), h("span", { class: "bt" }, h("u", { style: `width:${Math.max(2, x.v / mx * 100)}%` })), h("em", {}, x.v + u))));
+    const bars = h("ol", { class: "rkb", "aria-label": `${c}반 ${t} 5등까지` }, top5.map(x => h("li", { title: `${x.r}등 · ${who(c, x.n)} · ${x.v}${u}` }, h("i", { class: "rr" + (x.r <= 3 ? " m" + x.r : "") }, x.r + "등"), h("b", {}, who(c, x.n)), h("span", { class: "bt" }, h("u", { style: `width:${Math.max(2, x.v / mx * 100)}%` })), h("em", {}, x.v + u))));
     stu.append(h("div", { class: "rk" + (rkBig ? " big" : "") },
       h("div", { class: "row" }, h("div", { class: "seg" }, RK.map(([, tt], i) => btn(tt, () => { rk = i; draw(); }, i === rk ? "on" : ""))), h("span", { class: "sp" }), h("span", { class: "hint" }, `기록한 학생 ${rows.length}명 · 참여 ${joined}명`), btn(rkBig ? "작게 보기" : "크게 보기", () => { rkBig = !rkBig; draw(); }, "pri")),
-      h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : ""))),
+      h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : "")), h("span", { class: "sp" }), btn("이름 명단", () => rosterDlg(c, draw)), roster()[c] ? btn(nameOn() ? "이름 가리기" : "이름 보이기", () => { ls.set("tnames", nameOn() ? "0" : "1"); draw(); }) : null),
       h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, asc ? (u === "초" ? " (빠를수록 위)" : " (적을수록 위)") : " (많을수록 위)")),
       rows.length ? bars : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요."),
       rows.length > top5.length ? h("p", { class: "hint rkm" }, `6등부터 ${rows.length - top5.length}명은 줄여서 숨겼어요.`) : null));
