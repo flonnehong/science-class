@@ -56,17 +56,19 @@ dialog{border:0;border-radius:28px;padding:24px;max-width:94vw;max-height:94vh;c
 .rkc{flex:none}.rkc button{min-width:3.6em}
 
 /* 놀이 차시: 왼쪽 = 반 고르기 + 현황·랭킹(+학생 진행), 오른쪽 = 학생 화면 (늘 보임) */
-.bw.gm{grid-template-columns:7.2em minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto minmax(0,1fr)}
+.bw.gm{grid-template-columns:7.2em minmax(0,1fr) minmax(0,.53fr);grid-template-rows:auto minmax(0,1fr)}
 .bw.gm .cls{grid-row:1/3}
 .bw.gm .low,.bw.gm.wide .low{display:contents}
 .bw.gm .stu{grid-column:2;grid-row:1;min-height:0;overflow:auto}
 .bw.gm .det{grid-column:2;grid-row:2}
 .bw.gm.wide .stu{grid-row:1/3}
 .bw.gm.wide .det{display:none}
-.bw.gm .peek{display:flex;grid-column:3;grid-row:1/3}
+.bw.gm .peek{display:flex;grid-column:3;grid-row:1/3;align-self:start}
+.bw.gm .fw{flex:none;aspect-ratio:3/2}
+.bw.gm.bigpeek .fw{flex:1;aspect-ratio:auto}
 .bw.gm .grid{grid-template-columns:repeat(var(--cols,13),minmax(0,1fr))}
 .bw.gm .ph{flex-wrap:wrap;row-gap:.3em}
-.bw.gm.bigpeek .peek{grid-column:1/-1;grid-row:1/-1}
+.bw.gm.bigpeek .peek{grid-column:1/-1;grid-row:1/-1;width:auto;align-self:stretch}
 .gsel button{font-size:.85em;padding:.1em .6em}
 .bw.gm .rk .pod{gap:.4em}
-@media (max-width:900px){.bw.gm{grid-template-columns:6.5em minmax(0,1fr);grid-template-rows:auto auto minmax(24em,1fr)}.bw.gm .peek{grid-column:1/3;grid-row:3}.bw.gm .cls{grid-row:1/3}}
+@media (max-width:900px){.bw.gm{grid-template-columns:6.5em minmax(0,1fr);grid-template-rows:auto auto minmax(24em,1fr)}.bw.gm .peek{grid-column:1/3;grid-row:3;width:67%;justify-self:center}.bw.gm .cls{grid-row:1/3}}
