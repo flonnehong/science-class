@@ -90,8 +90,8 @@ function board(l, c, U) {
   const isToday = () => live && live.sid && live.sid.slice(0, 8) === day();
   subs.push(onValue(R(`live/${key}`), s => {
     const v = s.val(); live = v; const x = isToday() ? v.sid : null;
-    if (x !== sid) { sid = x; sub.forEach(f => f()); sub = []; req = {}; st = {}; prog = {}; psh = {}; ans = {}; syn = {}; sel = null; if (sid) for (const [p, f] of [["req", v => { req = v; auto(); }], ["st", v => { st = v; }], ["prog", v => { prog = v; }], ["push", v => { psh = v; }], ["ans", v => { ans = v; }], ["sync", v => { syn = v; }]]) sub.push(onValue(R(base(p)), y => { f(y.val() || {}); draw(); }, () => {})); }
-    draw();
+    if (x !== sid) { sid = x; sub.forEach(f => f()); sub = []; req = {}; st = {}; prog = {}; psh = {}; ans = {}; syn = {}; sel = null; if (sid) for (const [p, f] of [["req", v => { req = v; auto(); }], ["st", v => { st = v; }], ["prog", v => { prog = v; }], ["push", v => { psh = v; }], ["ans", v => { ans = v; }], ["sync", v => { syn = v; }]]) sub.push(onValue(R(base(p)), y => { f(y.val() || {}); setTimeout(draw); }, () => {})); }
+    setTimeout(draw); // 캐시된 값은 바로 불려서 아래 정의보다 먼저 돌 수 있다
   }, () => {}));
   const timer = setInterval(() => sync(false), 15000);
   const list = () => Object.entries(req).map(([u, r]) => ({ u, n: r.n, s: st[u] || "wait", p: prog[u] || {}, t: r.t })).sort((a, b) => a.n - b.n);
