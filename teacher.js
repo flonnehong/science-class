@@ -10,6 +10,7 @@ const STEPS = { "u4-7": 3, "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10":
 const stepsOf = id => DATA[id] ? DATA[id].length : STEPS[id] || 5, titlesOf = id => DATA[id] ? DATA[id].map(s => s.t) : TITLES[id] || null;
 const TITLES = { "u4-7": ["원소 빙고", "60초 타임어택", "이온 시소 퍼즐"] };
 /* 놀이 차시(l.game)의 랭킹: [저장 이름, 제목, 단위, 작을수록 잘함] */
+let rk = 0, rkBig = false; // 랭킹 종류·크게 보기 (반을 바꿔도 그대로)
 const RK = [["quiz_all", "타임어택 · 전체", "점"], ["quiz_el", "타임어택 · 원소기호", "점"], ["quiz_ion", "타임어택 · 이온", "점"], ["quiz_mol", "타임어택 · 분자·화합물", "점"], ["bingo_t", "원소 빙고 최단 시간", "초", 1], ["bingo_it", "이온 빙고 최단 시간", "초", 1], ["puzzle_n", "이온 퍼즐 완성 수", "개"]];
 const noOf = l => /^\d+$/.test(l.no) ? l.no + "차시" : l.no;
 const fb = connect("teacher"), R = p => ref(fb.db, p), $ = h("main", { class: "tp" }); let offs = [], bridge = "";
@@ -50,6 +51,7 @@ async function enter() { try { if (!(await get(R("cfg/admins/" + fb.auth.current
 function lessons() {
   clear(); $.className = "tp scroll"; crumb.textContent = "차시 선택";
   view(h("div", { class: "pgt" }, h("h1", {}, "오늘 수업할 차시를 골라 주세요"), h("span", { class: "sp" }), btn("QR·주소", qr), btn(bridge ? "시트 연결됨 ✓" : "시트 연결하기", pair, bridge ? "" : "warn"), btn("로그아웃", async () => { clear(); await signOut(fb.auth); login(); })),
+    LESSONS.some(l => l.game) ? h("section", { class: "games" }, h("h2", {}, "놀이 랭킹"), LESSONS.filter(l => l.game).map(l => btn([h("b", {}, "🏆 " + l.title + " 랭킹"), h("small", {}, `${l.unit}단원 놀이 · 반별 순위 보기`)], () => lesson(l), "gbtn"))) : null,
     ...[1, 2, 3, 4, 5, 6, 7, 8, 0].map(n => { const u = UNITS.find(x => x.n === n), ls_ = LESSONS.filter(l => l.unit === n && !l.hidden); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, noOf(l)), h("b", {}, l.title)], () => lesson(l))))); }));
 }
 
@@ -78,7 +80,7 @@ function lesson(l, c0) {
   }
   function choose(n) {
     c = n; picked = true; drawCls(); if (kill) kill();
-    kill = board(l, n, { stu, det, bw, N, TT, peekTo });
+    kill = board(l, n, { stu, det, bw, N, TT, peekTo, choose });
   }
   for (let n = 1; n <= 7; n++) on(`live/${l.id}_${n}`, v => { st[n] = v; drawCls(); if (!picked) { const o = Object.keys(st).find(k => st[k] && st[k].open && st[k].sid && st[k].sid.slice(0, 8) === day()); if (o) choose(+o); } });
   drawCls(); stu.append(h("p", { class: "empty" }, "◀ 왼쪽에서 수업하는 반을 골라 주세요.")); det.append(h("p", { class: "empty sm" }, "반을 고르고 학생 번호를 누르면 진행 상황이 여기에 보여요.")); peekTo(0);
@@ -87,8 +89,8 @@ function lesson(l, c0) {
 
 /* ---------- 한 반의 현황 ---------- */
 function board(l, c, U) {
-  const { stu, det, bw, N, TT, peekTo } = U, key = `${l.id}_${c}`, subs = [];
-  let live = null, sid = null, req = {}, st = {}, prog = {}, psh = {}, ans = {}, syn = {}, tab = l.game ? "rank" : "now", rk = 0, rkBig = false, sel = null, sub = [], ap = 0, q = 0, dead = false, lastSync = "", syncing = false;
+  const { stu, det, bw, N, TT, peekTo, choose } = U, key = `${l.id}_${c}`, subs = [];
+  let live = null, sid = null, req = {}, st = {}, prog = {}, psh = {}, ans = {}, syn = {}, tab = l.game ? "rank" : "now", sel = null, sub = [], ap = 0, q = 0, dead = false, lastSync = "", syncing = false;
   const write = async (f) => { try { await f(); } catch (e) { toast("저장하지 못했어요. 다시 눌러 주세요.", true); } };
   const base = p => `${p}/${key}/${sid}`;
   const newSid = old => { const d = day(); if (!old || old.slice(0, 8) !== d) return d; const x = old[8]; return d + (x ? String.fromCharCode(Math.min(122, x.charCodeAt(0) + 1)) : "b"); };
@@ -158,6 +160,7 @@ function board(l, c, U) {
     const pod = [2, 1, 3].map(p => { const g = rows.filter(x => x.r === p); return h("div", { class: "pd p" + p }, h("i", {}, p + "등"), h("b", {}, g.length ? g.map(x => x.n + "번").join(", ") : "—"), h("span", {}, g.length ? g[0].v + u : "")); });
     stu.append(h("div", { class: "rk" + (rkBig ? " big" : "") },
       h("div", { class: "row" }, h("div", { class: "seg" }, RK.map(([, tt], i) => btn(tt, () => { rk = i; draw(); }, i === rk ? "on" : ""))), h("span", { class: "sp" }), h("span", { class: "hint" }, `기록한 학생 ${rows.length}명 · 참여 ${joined}명`), btn(rkBig ? "작게 보기" : "크게 보기", () => { rkBig = !rkBig; draw(); }, "pri")),
+      h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : ""))),
       h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, asc ? " (빠를수록 위)" : " (높을수록 위)")),
       rows.length ? h("div", { class: "pod" }, pod) : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요."),
       rest.length ? h("ol", { class: "rkl" }, rest.map(x => h("li", {}, h("i", {}, x.r + "등"), h("b", {}, x.n + "번"), h("span", {}, x.v + u)))) : null));
