@@ -65,17 +65,18 @@ function lesson(l, c0) {
   const clsBox = h("div", { class: "cls" }), stu = h("div", { class: "stu" }), det = h("div", { class: "det" });
   const frame = h("iframe", { title: "학생 화면 미리 보기", tabindex: "-1" }), fw = h("div", { class: "fw" }, frame), pinfo = h("span", { class: "pinfo" });
   const bigBtn = btn("크게 보기", () => { bw.classList.toggle("bigpeek"); bigBtn.textContent = bw.classList.contains("bigpeek") ? "작게 보기" : "크게 보기"; fitFrame(); });
-  const peek = h("div", { class: "peek" }, h("div", { class: "ph" }, h("b", {}, "학생 화면"), pinfo, h("span", { class: "sp" }), bigBtn, btn("닫기", () => setPeek(false))), fw);
-  const low = h("div", { class: "low" }, det, peek), bw = h("div", { class: "bw" }, clsBox, stu, low);
+  const gm = !!l.game, gsel = gm && TT && TT.length > 1 ? h("div", { class: "seg gsel" }) : null; // 놀이: 어떤 놀이 화면을 볼지 고르는 단추
+  const peek = h("div", { class: "peek" }, h("div", { class: "ph" }, h("b", {}, "학생 화면"), gsel, pinfo, h("span", { class: "sp" }), bigBtn, gm ? null : btn("닫기", () => setPeek(false))), fw);
+  const low = h("div", { class: "low" }, det, peek), bw = h("div", { class: "bw" + (gm ? " gm" : "") }, clsBox, stu, low);
   const peekBtn = btn("", () => setPeek(!bw.classList.contains("pk")), "pri");
-  view(h("div", { class: "pgt" }, btn("◀ 차시 선택", lessons), h("span", { class: "chip" }, `${l.unit ? l.unit + "단원 " : ""}${noOf(l)}`), h("h1", {}, l.title), h("span", { class: "sp" }), peekBtn), bw);
+  view(h("div", { class: "pgt" }, btn("◀ 차시 선택", lessons), h("span", { class: "chip" }, `${l.unit ? l.unit + "단원 " : ""}${noOf(l)}`), h("h1", {}, l.title), h("span", { class: "sp" }), gm ? null : peekBtn), bw);
   // 학생 화면: 너비 1200px 화면을 줄여서 보여 준다 (미리 보기라 저장되지 않음)
   let src = "", want = 0, who0 = "";
   function fitFrame() { const w = fw.clientWidth, hh = fw.clientHeight; if (!w || !hh) return; const VW = 1200, VH = Math.round(Math.max(640, Math.min(900, VW * hh / w))), k = Math.min(w / VW, hh / VH); frame.style.width = VW + "px"; frame.style.height = VH + "px"; frame.style.transform = `translate(${(w - VW * k) / 2}px,${(hh - VH * k) / 2}px) scale(${k})`; }
   new ResizeObserver(fitFrame).observe(fw);
-  function peekTo(step, who) { want = step; who0 = who || ""; pinfo.textContent = who ? `${who} 화면 · ${step + 1}단계${TT ? " " + TT[step] : ""} (미리 보기, 답은 저장되지 않아요)` : `${step + 1}단계${TT ? " " + TT[step] : ""} (미리 보기, 답은 저장되지 않아요)`; if (!bw.classList.contains("pk")) return; const u = l.url + (l.url.includes("?") ? "&" : "?") + "demo=1" + (step ? "&step=" + step : ""); if (u !== src) { src = u; frame.src = u; } }
-  function setPeek(v) { bw.classList.toggle("pk", v); ls.set("tpeek", v ? "1" : "0"); peekBtn.textContent = v ? "학생 화면 닫기" : "👀 학생 화면 보기"; if (!v) { bw.classList.remove("bigpeek"); bigBtn.textContent = "크게 보기"; } else peekTo(want, who0); setTimeout(fitFrame, 30); }
-  setPeek(ls.get("tpeek") === "1");
+  function peekTo(step, who) { want = step; who0 = who || ""; if (gsel) { gsel.textContent = ""; gsel.append(...TT.map((t, i) => btn(t, () => peekTo(i, ""), i === step ? "on" : ""))); } pinfo.textContent = gm ? (who ? `${who}이 하는 놀이 · 미리 보기라 기록되지 않아요` : "미리 보기라 기록되지 않아요") : who ? `${who} 화면 · ${step + 1}단계${TT ? " " + TT[step] : ""} (미리 보기, 답은 저장되지 않아요)` : `${step + 1}단계${TT ? " " + TT[step] : ""} (미리 보기, 답은 저장되지 않아요)`; if (!bw.classList.contains("pk")) return; const u = l.url + (l.url.includes("?") ? "&" : "?") + "demo=1" + (step ? "&step=" + step : ""); if (u !== src) { src = u; frame.src = u; } }
+  function setPeek(v) { bw.classList.toggle("pk", v); if (!gm) ls.set("tpeek", v ? "1" : "0"); peekBtn.textContent = v ? "학생 화면 닫기" : "👀 학생 화면 보기"; if (!v) { bw.classList.remove("bigpeek"); bigBtn.textContent = "크게 보기"; } else peekTo(want, who0); setTimeout(fitFrame, 30); }
+  setPeek(gm || ls.get("tpeek") === "1");
   offs.push(() => { if (kill) kill(); });
   function drawCls() {
     clsBox.textContent = ""; clsBox.append(h("b", { class: "cap" }, "수업하는 반"));
