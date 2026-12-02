@@ -196,7 +196,7 @@ const O=[
   {id:'heart',n:'심장',sys:'cir',x:162,y:190,s:18,z:7,side:'r',f:'수축과 이완을 되풀이해서 혈액이 온몸을 흐르게 해.',a:`<path d="M0 14Q-18 2-15-8Q-12-16-4-13Q0-11 0-7Q0-11 4-13Q12-16 15-8Q18 2 0 14z" fill="#e2474b" ${st('#9c1e24',1.6)}/>`},
   {id:'artery',n:'동맥',sys:'cir',x:176,y:392,s:58,z:1,side:'r',f:'심장에서 나가는 혈액이 흐르는 혈관이야. 벽이 두껍고 탄력이 커.',a:`<path d="M0-56V56M0-30l9 11M0 6l-8 11M0 34l8 11" fill="none" ${st('#e2474b',5)}/>`},
   {id:'vein',n:'정맥',sys:'cir',x:124,y:392,s:58,z:1,side:'l',f:'심장으로 들어가는 혈액이 흐르는 혈관이야. 판막이 있어.',a:`<path d="M0-56V56M0-30l-9 11M0 6l8 11M0 34l-8 11" fill="none" ${st('#4a78d6',5)}/>`},
-  {id:'cap',n:'모세혈관',sys:'cir',x:240,y:332,s:16,z:2,side:'r',f:'온몸에 그물처럼 퍼져 있어서 혈액과 세포 사이에 물질 교환이 일어나.',a:`<g fill="none" ${st('#b04a8a',1.4)}><path d="M-12-8Q-4-2 0-10T12-6M-12 0Q-2 6 2-2T12 2M-10 9Q0 4 4 10T12 9M-6-12Q-2 0-6 12M4-12Q8 0 3 12"/></g>`},
+  {id:'cap',n:'모세혈관',sys:'cir',x:231,y:334,s:16,z:2,side:'r',f:'온몸에 그물처럼 퍼져 있어서 혈액과 세포 사이에 물질 교환이 일어나.',a:`<g fill="none" ${st('#b04a8a',1.4)}><path d="M-12-8Q-4-2 0-10T12-6M-12 0Q-2 6 2-2T12 2M-10 9Q0 4 4 10T12 9M-6-12Q-2 0-6 12M4-12Q8 0 3 12"/></g>`},
   {id:'nose',n:'코',sys:'res',x:150,y:64,s:14,z:6,side:'l',f:'공기가 들어오는 입구야. 들이쉰 공기는 콧속을 지나 숨관으로 가.',a:`<path d="M0-11Q5 1 8 6Q0 11-8 6Q-5 1 0-11z" fill="#f2b49b" ${st('#c97c63',1.5)}/>`},
   {id:'trach',n:'숨관',sys:'res',x:144,y:128,s:22,z:4,side:'l',f:'코와 숨관가지 사이를 잇는 공기의 통로야.',a:`<rect x="-5" y="-21" width="10" height="42" rx="4" fill="#b9d9f0" ${st('#5d9cc9',1.5)}/><path d="M-5-13h10M-5-5h10M-5 3h10M-5 11h10" ${st('#5d9cc9',1.2)}/>`},
   {id:'bron',n:'숨관가지',sys:'res',x:144,y:160,s:24,z:5,side:'l',f:'숨관에서 갈라져 왼쪽·오른쪽 폐로 공기를 보내.',a:`<path d="M0-12V0L-20 16M0 0L20 16M-12 9l-4 8M12 9l4 8" fill="none" ${st('#5d9cc9',5)}/>`},
@@ -224,12 +224,15 @@ function newRun(){
 const done=k=>of(k).every(o=>G.placed.has(o.id));
 
 /* ---------- 그리기 ---------- */
-function bodyBase(){
-  const half=`<path d="M150 124Q118 122 92 130Q72 134 67 160L54 300Q49 330 57 346Q66 352 69 334L80 224L88 186L96 300Q93 330 100 342L104 440L111 546Q128 554 142 543L148 344H150Z"/>`;
-  return `<g fill="#ffe3d3" stroke="#e9b9a0" stroke-width="2" stroke-linejoin="round">${half}<g transform="matrix(-1 0 0 1 300 0)">${half}</g><rect x="136" y="92" width="28" height="36" rx="6" stroke="none"/><ellipse cx="150" cy="58" rx="36" ry="42"/></g>
+function bodyBase(){ // 여학생 모습: 어깨까지 오는 머리, 허리선
+  const half=`<path d="M150 124Q122 122 100 132Q80 138 76 162L62 298Q57 328 65 344Q74 350 77 332L88 226L93 194Q98 224 103 252Q96 292 93 320Q92 336 98 344L104 440L111 546Q128 554 142 543L148 344H150Z"/>`;
+  return `<path d="M150 12Q100 12 100 64H200Q200 12 150 12Z" fill="#5b3a2e"/><path d="M101 58Q102 104 94 134Q108 142 117 130Q112 104 115 74ZM199 58Q198 104 206 134Q192 142 183 130Q188 104 185 74Z" fill="#5b3a2e"/>
+  <g fill="#ffe3d3" stroke="#e9b9a0" stroke-width="2" stroke-linejoin="round">${half}<g transform="matrix(-1 0 0 1 300 0)">${half}</g><rect x="137" y="92" width="26" height="36" rx="6" stroke="none"/><ellipse cx="150" cy="58" rx="35" ry="42"/></g>
   <path d="M150 128V342" stroke="#ffe3d3" stroke-width="6"/>
-  <g fill="#ffd9c4"><ellipse cx="114" cy="60" rx="4" ry="8"/><ellipse cx="186" cy="60" rx="4" ry="8"/></g>
-  <path d="M116 34Q150 4 184 34Q176 18 150 16Q124 18 116 34z" fill="#5b3a2e" opacity=".85"/>`;
+  <path d="M114 48Q114 15 150 14Q186 15 186 48Q176 32 162 37Q152 26 140 35Q126 31 114 48Z" fill="#5b3a2e"/><path d="M171 25l11-5 3 6-11 5z" fill="#ff8fb1"/>
+  <path d="M130 45q5-3 10-1M160 44q5-2 10 1" stroke="#5b3a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <g fill="#3b1236"><ellipse cx="136" cy="53" rx="3" ry="4"/><ellipse cx="164" cy="53" rx="3" ry="4"/></g><g fill="#fff"><circle cx="137" cy="51.5" r="1"/><circle cx="165" cy="51.5" r="1"/></g>
+  <g fill="#ffb7c5" opacity=".75"><ellipse cx="127" cy="71" rx="6" ry="3.5"/><ellipse cx="173" cy="71" rx="6" ry="3.5"/></g>`;
 }
 function draw(){
   const act=G.act,S=sysOf(act);
