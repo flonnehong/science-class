@@ -165,7 +165,7 @@ function board(l, c, U) {
     stu.append(h("div", { class: "rk" + (rkBig ? " big" : "") },
       h("div", { class: "row" }, h("div", { class: "seg" }, RK.map(([, tt], i) => btn(tt, () => { rk = i; draw(); }, i === rk ? "on" : ""))), h("span", { class: "sp" }), h("span", { class: "hint" }, `기록한 학생 ${rows.length}명 · 참여 ${joined}명`), btn(rkBig ? "작게 보기" : "크게 보기", () => { rkBig = !rkBig; draw(); }, "pri")),
       h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : ""))),
-      h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, asc ? " (빠를수록 위)" : " (높을수록 위)")),
+      h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, asc ? (u === "초" ? " (빠를수록 위)" : " (적을수록 위)") : " (많을수록 위)")),
       rows.length ? h("div", { class: "pod" }, pod) : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요."),
       rest.length ? h("ol", { class: "rkl" }, rest.map(x => h("li", {}, h("i", {}, x.r + "등"), h("b", {}, x.n + "번"), h("span", {}, x.v + u)))) : null));
   }
