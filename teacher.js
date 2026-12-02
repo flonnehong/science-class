@@ -161,14 +161,15 @@ function board(l, c, U) {
     ok.forEach(x => { const raw = ((ans[x.u] || {})[k] || {}).v; if (raw === undefined || raw === "") return; const v = +raw; if (!isFinite(v) || v < 0) return; if (!(x.n in top) || (asc ? v < top[x.n] : v > top[x.n])) top[x.n] = v; });
     const rows = Object.entries(top).map(([n, v]) => ({ n: +n, v })).sort((a, b) => (asc ? a.v - b.v : b.v - a.v) || a.n - b.n);
     rows.forEach((x, i) => { x.r = i && rows[i - 1].v === x.v ? rows[i - 1].r : i + 1; });
-    const joined = new Set(ok.map(x => x.n)).size, rest = rows.filter(x => x.r > 3);
-    const pod = [2, 1, 3].map(p => { const g = rows.filter(x => x.r === p); return h("div", { class: "pd p" + p }, h("i", {}, p + "등"), h("b", {}, g.length ? g.map(x => x.n + "번").join(", ") : "—"), h("span", {}, g.length ? g[0].v + u : "")); });
+    const joined = new Set(ok.map(x => x.n)).size, top5 = rows.filter(x => x.r <= 5), mx = Math.max(1, ...top5.map(x => x.v));
+    // 가로 막대: 5등까지, 막대 길이 = 기록 값 (공동 순위는 모두 표시)
+    const bars = h("ol", { class: "rkb", "aria-label": `${c}반 ${t} 5등까지` }, top5.map(x => h("li", { title: `${x.r}등 · ${x.n}번 · ${x.v}${u}` }, h("i", { class: "rr" + (x.r <= 3 ? " m" + x.r : "") }, x.r + "등"), h("b", {}, x.n + "번"), h("span", { class: "bt" }, h("u", { style: `width:${Math.max(2, x.v / mx * 100)}%` })), h("em", {}, x.v + u))));
     stu.append(h("div", { class: "rk" + (rkBig ? " big" : "") },
       h("div", { class: "row" }, h("div", { class: "seg" }, RK.map(([, tt], i) => btn(tt, () => { rk = i; draw(); }, i === rk ? "on" : ""))), h("span", { class: "sp" }), h("span", { class: "hint" }, `기록한 학생 ${rows.length}명 · 참여 ${joined}명`), btn(rkBig ? "작게 보기" : "크게 보기", () => { rkBig = !rkBig; draw(); }, "pri")),
       h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : ""))),
       h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, asc ? (u === "초" ? " (빠를수록 위)" : " (적을수록 위)") : " (많을수록 위)")),
-      rows.length ? h("div", { class: "pod" }, pod) : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요."),
-      rest.length ? h("ol", { class: "rkl" }, rest.map(x => h("li", {}, h("i", {}, x.r + "등"), h("b", {}, x.n + "번"), h("span", {}, x.v + u)))) : null));
+      rows.length ? bars : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요."),
+      rows.length > top5.length ? h("p", { class: "hint rkm" }, `6등부터 ${rows.length - top5.length}명은 줄여서 숨겼어요.`) : null));
   }
   function answers(ok) {
     const qs = {}; Object.values(ans).forEach(a => Object.entries(a || {}).forEach(([k, v]) => { if (!qs[k]) qs[k] = { l: v.l || k, o: v.o || 0 }; })); const ks = Object.keys(qs).sort((a, b) => qs[a].o - qs[b].o || (a < b ? -1 : 1));

@@ -72,3 +72,16 @@ dialog{border:0;border-radius:28px;padding:24px;max-width:94vw;max-height:94vh;c
 .gsel button{font-size:.85em;padding:.1em .6em}
 .bw.gm .rk .pod{gap:.4em}
 @media (max-width:900px){.bw.gm{grid-template-columns:6.5em minmax(0,1fr);grid-template-rows:auto auto minmax(24em,1fr)}.bw.gm .peek{grid-column:1/3;grid-row:3;width:67%;justify-self:center}.bw.gm .cls{grid-row:1/3}}
+
+/* 랭킹 가로 막대 (5등까지) */
+.rkb{list-style:none;margin:0 auto;padding:0;display:flex;flex-direction:column;gap:.5em;width:100%;max-width:46em;flex:none}
+.rkb li{display:grid;grid-template-columns:3.2em 3.6em minmax(0,1fr) auto;align-items:center;gap:.6em;background:#fff;border:2px solid #ebe8f7;border-radius:.8em;padding:.45em .8em}
+.rkb li:hover{border-color:#7a5cff}
+.rkb .rr{font-style:normal;font-weight:900;text-align:center;border-radius:999px;background:#f1effa;color:#232046;padding:.1em 0}
+.rkb .rr.m1{background:#ffd23f}.rkb .rr.m2{background:#e3e6ef}.rkb .rr.m3{background:#f6c89a}
+.rkb b{font-size:1.15em}
+.rkb .bt{height:1.3em;display:block}
+.rkb .bt u{display:block;height:100%;background:#7a5cff;border-radius:0 4px 4px 0;min-width:4px;transition:width .4s}
+.rkb em{font-style:normal;font-weight:900;font-size:1.1em;color:#232046;min-width:3.5em;text-align:right}
+.rkm{text-align:center}
+.rk.big .rkb{max-width:60em}.rk.big .rkb li{padding:.6em 1em}
