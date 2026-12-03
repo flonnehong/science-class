@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4f2"/><stop offset="1" stop-color="#ffe3e0"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e53935"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e63c8"/></marker>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <!-- 사람 몸 -->
+  <g fill="#ffd9c7" stroke="#e8a98e" stroke-width="4">
+    <circle cx="400" cy="92" r="52"/>
+    <path d="M340 150 Q400 136 460 150 L500 170 Q520 180 524 210 L540 360 Q542 378 524 380 Q508 382 506 364 L488 236 L480 330 L486 560 L430 560 L412 380 L388 380 L370 560 L314 560 L320 330 L312 236 L294 364 Q292 382 276 380 Q258 378 260 360 L276 210 Q280 180 300 170 Z"/>
+  </g>
+  <!-- 온몸으로 가는 혈관 (빨강) -->
+  <g fill="none" stroke-width="9" stroke-linecap="round">
+    <path d="M412 228 Q470 210 486 300 Q492 420 470 520" stroke="#e53935" marker-end="url(#ar)"/>
+    <path d="M404 214 Q404 160 400 120" stroke="#e53935" marker-end="url(#ar)"/>
+    <path d="M330 520 Q308 420 314 300 Q326 214 384 240" stroke="#1e63c8" marker-end="url(#ab)"/>
+  </g>
+  <!-- 심장 -->
+  <path d="M400 268 C360 240 360 200 384 196 C396 194 400 204 400 210 C400 204 404 194 416 196 C440 200 440 240 400 268 Z" fill="#d32f2f" stroke="#a31515" stroke-width="3"/>
+  <!-- 초시계 -->
+  <g transform="translate(140 300)">
+    <rect x="-12" y="-104" width="24" height="18" rx="5" fill="#555"/>
+    <circle r="88" fill="#fff" stroke="#555" stroke-width="10"/>
+    <path d="M0 0 L0 -70 A70 70 0 1 1 -66 -24 Z" fill="#ffcdd2"/>
+    <line x1="0" y1="0" x2="0" y2="-62" stroke="#333" stroke-width="6" stroke-linecap="round"/>
+    <circle r="8" fill="#333"/>
+    <text y="128" text-anchor="middle" font-size="30" font-weight="700" fill="#b71c1c">한 바퀴 약 1분</text>
+  </g>
+  <!-- 오른쪽 사실 카드 -->
+  <g font-size="26" font-weight="700" text-anchor="middle">
+    <rect x="566" y="150" width="200" height="86" rx="18" fill="#fff" stroke="#f3b2ad" stroke-width="3"/>
+    <text x="666" y="186" fill="#b71c1c">혈액 약 5 L</text>
+    <text x="666" y="218" font-size="19" font-weight="400" fill="#555">(어른 몸속)</text>
+    <rect x="566" y="258" width="200" height="86" rx="18" fill="#fff" stroke="#f3b2ad" stroke-width="3"/>
+    <text x="666" y="294" fill="#b71c1c">심장 박동</text>
+    <text x="666" y="326" font-size="19" font-weight="400" fill="#555">1분에 약 70번</text>
+    <rect x="566" y="366" width="200" height="86" rx="18" fill="#fff" stroke="#f3b2ad" stroke-width="3"/>
+    <text x="666" y="402" fill="#b71c1c">하루 약 7000 L</text>
+    <text x="666" y="434" font-size="19" font-weight="400" fill="#555">심장이 내보내는 양</text>
+  </g>
+</svg>
