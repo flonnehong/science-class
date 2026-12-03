@@ -4,101 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>암석의 여행</title>
+<title>암석 분류 상자</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="class.css">
 <style>
-/* 2단원 정리 놀이: 과정 카드를 골라 출발 암석을 목표 암석까지 여행시킨다 (암석의 순환) */
-:root{color-scheme:light;--ink:#3a2a1c;--soft:#86705b;--line:#ecd9c2;--brown:#b0763a;--pink:#e8577f;--mint:#11a27a;--coral:#ff6b5e}
+/* 2단원 정리 놀이: 암석 카드를 화성암·퇴적암·변성암 상자에 나누어 담는다 */
+:root{color-scheme:light;--ink:#3a2a1c;--soft:#86705b;--line:#ecd9c2;--brown:#b0763a;--pink:#e8577f;--mint:#11a27a;--coral:#ff6b5e;--ign:#e2574b;--sed:#c48a2c;--met:#7b5cc4}
 *{box-sizing:border-box;min-width:0}
 body{background:#fbf3e8;color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;margin:0}
 .sc-stage{background:#fbf3e8}
 #gm button{font:inherit;color:inherit;cursor:pointer}
 #gm>section{font-size:16px;line-height:1.45}
-.rw{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.rw{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
 .side{display:flex;flex-direction:column;gap:10px}
 .host{display:flex;flex-direction:column;align-items:center;gap:8px}
-.ch{width:100px;aspect-ratio:120/120}
+.ch{width:100px;aspect-ratio:1}
 .ch svg{width:100%;height:100%;display:block}
 .hop{animation:hop .5s ease 2}
-.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 12px;width:100%;min-height:7em;font-size:15px}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 12px;width:100%;min-height:6.5em;font-size:15px}
 .bubble::before{content:"";position:absolute;left:50%;top:-10px;width:16px;height:16px;background:#fff;border-left:2px solid var(--line);border-top:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
 .bubble b{font:400 1.2em/1.2 Jua,sans-serif;color:var(--brown)}
 .bubble .ok{color:var(--mint);font-weight:700}
 .bubble .no{color:var(--coral);font-weight:700}
 .bubble .call{display:block;margin-top:3px}
-.lvcard{background:#fff;border-radius:18px;padding:9px 12px;box-shadow:inset 6px 0 0 #d9a86c}
-.lvcard b{font:400 21px Jua,sans-serif;display:block}
-.lvcard .trip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-weight:900}
-.lvcard .trip span{background:#f6ead9;border-radius:999px;padding:2px 10px}
-.lvcard .trip .g{background:#ffe3ec;color:#c2185b}
-.lvcard small{display:block;color:var(--soft);font-weight:700;font-size:13px;margin-top:4px}
-.stats{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--soft);flex-wrap:wrap}
-.stats b{color:var(--ink);font:400 20px Jua,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.stats span{background:#fff;border-radius:14px;padding:4px 0;font-weight:700;color:var(--soft);font-size:13px}
+.stats b{display:block;color:var(--ink);font:400 24px/1.1 Jua,sans-serif}
 .row{display:flex;gap:7px;flex-wrap:wrap}
 #gm .btn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;min-height:40px;font-weight:700;font-size:14px}
-.done{background:#fff;border:3px solid #ffd23f;border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;text-align:center}
-.done[hidden]{display:none}
-.done .dst{font-size:28px;letter-spacing:3px;color:#f0b400;line-height:1}
-.done .dst .e,.lv i .e{color:#e8dccb}
-.done small{color:var(--soft);font-weight:700;font-size:13px}
-#gm .nx{border:0;border-radius:16px;background:var(--pink);color:#fff;font:400 22px Jua,sans-serif;padding:8px 0;min-height:48px;box-shadow:0 4px 0 #b83a5e}
-#gm .again{border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
-.mainw{display:flex;flex-direction:column;gap:8px}
-.lvs{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px}
-#gm .lv{border:2px solid var(--line);background:#fff;border-radius:12px;padding:3px 0 2px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
-#gm .lv b{font:400 19px Jua,sans-serif}
-#gm .lv i{font-style:normal;font-size:10px;letter-spacing:-1px;color:#f0b400;white-space:nowrap}
-#gm .lv[aria-current=true]{background:#b0763a;border-color:#b0763a;color:#fff}
-#gm .lv[aria-current=true] i .e{color:#d6b38c}
-.mapw{background:#fffaf2;border:3px solid var(--line);border-radius:24px;padding:4px}
-#map{display:block;width:100%;height:auto;max-height:440px}
-.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
-#gm .card{border:0;border-radius:16px;background:#fff;padding:6px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 0 0 2px var(--c) inset,0 4px 0 var(--c);line-height:1.15}
-#gm .card svg{width:40px;height:40px}
-#gm .card b{font:400 17px Jua,sans-serif;color:var(--ink)}
-#gm .card small{font-size:11.5px;font-weight:700;color:var(--soft)}
-#gm .card:active{transform:translateY(3px);box-shadow:0 0 0 2px var(--c) inset,0 1px 0 var(--c)}
-#gm .card{position:relative}
-#gm .card.hintc,#gm .pk.hintc{background:#fff3c4;outline:4px solid #f0b400}
-#gm .card.hintc::after,#gm .pk.hintc::after{content:"👆";position:absolute;left:50%;bottom:-30px;font-size:30px;transform:translateX(-50%);animation:poke .8s ease-in-out infinite;pointer-events:none;z-index:5}
-#gm .card.off{opacity:.38;filter:grayscale(.8);box-shadow:0 0 0 2px #e3d5c1 inset,0 4px 0 #e3d5c1}
-#gm .pk{position:relative}
-#gm .pk small{font-size:12px;color:var(--soft);font-weight:700}
-.guide{margin:0;background:#fff;border-radius:14px;padding:7px 12px;font-weight:700;font-size:15px;border:2px solid #f0d27a}
-.guide b{color:#c2185b}
-#how{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:rgba(251,243,232,.8);padding:16px}
+.mainw{display:flex;flex-direction:column;gap:12px}
+.mainw[hidden],.home[hidden],.result[hidden],.prog[hidden],.timer[hidden],.tag[hidden]{display:none}
+/* 처음 화면 */
+.home{background:#fff;border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.home h2{margin:0;font:400 34px Jua,sans-serif;color:var(--brown)}
+.home p{margin:0;font-weight:700;color:var(--soft)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:560px}
+#gm .mode{border:0;border-radius:22px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+#gm .mode b{font:400 28px Jua,sans-serif}
+#gm .mode small{font-size:14px;font-weight:700;opacity:.95}
+#gm .mode.p{background:#11a27a}
+#gm .mode.c{background:var(--pink)}
+#gm .mode:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.best{font-weight:700;color:var(--soft)}
+.best b{color:var(--pink);font:400 22px Jua,sans-serif}
+/* 놀이 화면 */
+.bar{display:flex;align-items:center;gap:10px;font-weight:700}
+.bar .tag{background:#fff;border-radius:999px;padding:3px 12px;font:400 18px Jua,sans-serif;white-space:nowrap}
+.timer{flex:1;height:16px;background:#fff;border-radius:999px;overflow:hidden;border:2px solid var(--line)}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff8f45,#ffd23f);transition:width .25s linear}
+.timer.low i{background:var(--coral)}
+.prog{flex:1;display:flex;gap:4px}
+.prog i{flex:1;height:12px;border-radius:999px;background:#fff;border:2px solid var(--line)}
+.prog i.ok{background:var(--mint);border-color:var(--mint)}
+.prog i.re{background:#ffd23f;border-color:#f0b400}
+.deck{display:grid;place-items:center;min-height:228px;position:relative}
+.card{width:min(340px,100%);background:#fff;border-radius:24px;padding:12px 16px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 0 0 3px var(--line) inset,0 6px 0 #e3cdb0;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative;z-index:3}
+.card.drag{cursor:grabbing;box-shadow:0 0 0 3px #d9a86c inset,0 16px 30px rgba(80,50,20,.25);transition:none}
+.card.back{transition:transform .25s ease}
+.card .pic{width:150px;height:96px}
+.card .pic svg{width:100%;height:100%;display:block}
+.card .nm{font:400 32px/1.1 Jua,sans-serif}
+.card .nm.cc{font-size:22px;color:var(--soft)}
+.card .cl{font-weight:900;font-size:18px;line-height:1.35}
+.card .tip{font-size:12.5px;color:var(--soft);font-weight:700}
+.card.shake{animation:shake .4s}
+.card.fly{transition:transform .45s ease,opacity .45s ease;opacity:0}
+.card.pop{animation:pop .3s ease}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#gm .box{border:0;border-radius:22px 22px 26px 26px;background:#fff;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 0 0 4px var(--c) inset,0 6px 0 var(--c);position:relative;min-height:150px}
+#gm .box .lid{position:absolute;inset:0 0 auto 0;height:14px;border-radius:22px 22px 0 0;background:var(--c)}
+#gm .box b{font:400 30px/1.1 Jua,sans-serif;color:var(--c);margin-top:10px}
+#gm .box .key{font-size:13px;font-weight:900;line-height:1.35;color:var(--ink)}
+#gm .box .key em{font-style:normal;color:var(--c);font-weight:900}
+#gm .box .cnt{font:400 18px Jua,sans-serif;color:var(--soft)}
+#gm .box .num{position:absolute;left:8px;top:18px;width:24px;height:24px;border-radius:50%;background:var(--bg);color:var(--c);font:400 15px/24px Jua,sans-serif}
+#gm .box.over{transform:translateY(-4px) scale(1.04);background:var(--bg)}
+#gm .box.right{animation:glow 1s ease-in-out infinite;background:var(--bg)}
+#gm .box.wrong{animation:shake .4s;background:#ffe5e2}
+#gm .box.good{animation:pop .35s ease}
+#gm .box:active{transform:translateY(3px)}
+#gm .box.ign{--c:var(--ign);--bg:#ffe6e2}
+#gm .box.sed{--c:var(--sed);--bg:#fbeed3}
+#gm .box.met{--c:var(--met);--bg:#ece5fb}
+.boxes[aria-disabled=true] .box{pointer-events:none}
+.hint{margin:0;text-align:center;font-weight:700;color:var(--soft);font-size:14px}
+/* 결과 */
+.result{background:#fff;border:3px solid #ffd23f;border-radius:26px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.result h2{margin:0;font:400 32px Jua,sans-serif;color:var(--pink)}
+.result .big{font:400 54px/1 Jua,sans-serif;color:var(--brown)}
+.result .sub{font-weight:700;color:var(--soft)}
+.miss{width:100%;max-width:560px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.miss h3{margin:0;font:400 20px Jua,sans-serif}
+.miss div{background:#fbf3e8;border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700}
+.miss div i{font-style:normal;border-radius:999px;padding:0 8px;color:#fff;margin-left:4px}
+.result .row{justify-content:center}
+#gm .go{border:0;border-radius:999px;padding:10px 26px;font:400 22px Jua,sans-serif;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+#gm .go.p{background:#11a27a}
+#gm .go.c{background:var(--pink)}
+#gm .go.h{background:#b0763a}
+/* 놀이 방법 */
+#how{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:rgba(251,243,232,.82);padding:16px}
 #how[hidden]{display:none!important}
-.hbox{background:#fff;border:3px solid #d9a86c;border-radius:28px;padding:18px 22px;max-width:640px;width:100%;font-family:"Noto Sans KR",sans-serif;color:#3a2a1c;text-align:center}
+.hbox{background:#fff;border:3px solid #d9a86c;border-radius:28px;padding:18px 22px;max-width:660px;width:100%;font-family:"Noto Sans KR",sans-serif;color:#3a2a1c;text-align:center}
 .hbox h2{font:400 34px Jua,sans-serif;margin:0 0 10px;color:#b0763a}
-.hsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:left}
-.hstep{background:#fbf3e8;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:700;font-size:15px;line-height:1.4}
+.hsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hstep{background:#fbf3e8;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:15px;line-height:1.4}
 .hstep i{font:400 26px Jua,sans-serif;font-style:normal;color:#fff;background:#e8577f;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
-.hstep svg{width:92px;height:70px}
+.hstep svg{width:110px;height:70px}
 #howgo{margin-top:14px;font:400 24px Jua,sans-serif;padding:10px 40px;border:0;border-radius:999px;background:#e8577f;color:#fff;cursor:pointer}
-@keyframes poke{50%{transform:translate(-50%,-8px)}}
-@media(max-width:600px){.hsteps{grid-template-columns:1fr}.hstep{flex-direction:row;text-align:left}.hstep svg{width:70px;height:54px;flex:none}}
-#gm .card.shake{animation:shake .4s}
-.cards[aria-disabled=true]{opacity:.55;pointer-events:none}
-.pickw{grid-column:1/-1;background:#fff;border:3px dashed #c98f55;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px}
-.pickw p{margin:0;font-weight:900;text-align:center}
-.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px}
-#gm .pk{border:2px solid var(--line);background:#fffaf2;border-radius:14px;padding:4px;display:flex;flex-direction:column;align-items:center;font-weight:900}
-#gm .pk svg{width:54px;height:30px}
-#gm .pk.hintc{animation:pulse 1s ease-in-out infinite;background:#fff3c4}
-.log{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-weight:700;font-size:14px;min-height:30px}
-.log .st{background:#fff;border:2px solid var(--line);border-radius:999px;padding:1px 10px}
-.log .ar{color:var(--soft);font-size:12px}
-.log .ar i{font-style:normal;color:var(--c);font-weight:900}
-#party{display:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-@keyframes pulse{50%{opacity:.45}}
-@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px) rotate(-3deg)}75%{transform:translateX(7px) rotate(3deg)}}
-@media(max-width:760px){.rw{grid-template-columns:1fr;gap:8px}.host{flex-direction:row}.ch{width:60px;flex:none}.bubble{min-height:4.6em;font-size:14px}.bubble::before{left:-10px;top:50%;transform:translateY(-50%) rotate(-45deg)}.side{display:grid;grid-template-columns:1fr 1fr;gap:6px}.host{grid-column:1/-1}.lvs{grid-template-columns:repeat(6,minmax(0,1fr))}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px) rotate(-3deg)}75%{transform:translateX(8px) rotate(3deg)}}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes glow{50%{box-shadow:0 0 0 4px var(--c) inset,0 6px 0 var(--c),0 0 0 8px #ffd23f}}
+@media(max-width:760px){.rw{grid-template-columns:1fr;gap:8px}.host{flex-direction:row}.ch{width:60px;flex:none}.bubble{min-height:4.6em;font-size:14px}.bubble::before{left:-10px;top:50%;transform:translateY(-50%) rotate(-45deg)}.deck{min-height:200px}.card .pic{height:76px}.card .nm{font-size:28px}#gm .box .num{display:none}#gm .box{min-height:130px}#gm .box b{font-size:24px}#gm .box .key{font-size:12px}}
+@media(max-width:600px){.hsteps{grid-template-columns:1fr}.hstep{flex-direction:row;text-align:left}.hstep svg{width:80px;height:54px;flex:none}.modes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -107,27 +130,33 @@ body{background:#fbf3e8;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
   <section id="s-rock"><div class="rw" data-keep>
     <div class="side">
       <div class="host"><div class="ch" id="ch"></div><div class="bubble" id="say" aria-live="polite"></div></div>
-      <div class="lvcard"><b id="lvname"></b><div class="trip" id="trip"></div><small id="lvgoal"></small></div>
-      <div class="done" id="done" hidden><div class="dst" id="dst"></div><small id="dinfo"></small><button class="nx" id="nx"></button><button class="again" id="again">이 단계 다시 하기</button></div>
-      <div class="stats"><span>여행 <b id="mv">0</b>번</span><span>별 <b id="st">0</b>/33</span></div>
-      <div class="row"><button class="btn" id="howbtn">놀이 방법</button><button class="btn" id="hint">힌트</button><button class="btn" id="reset">처음부터</button><button class="btn" id="snd">소리 켬</button></div>
+      <div class="stats"><span>점수<b id="sc">0</b></span><span>맞힘<b id="ok">0</b></span><span>연속<b id="cb">0</b></span></div>
+      <div class="row"><button class="btn" id="howbtn">놀이 방법</button><button class="btn" id="homebtn">처음 화면</button><button class="btn" id="snd">소리 켬</button></div>
     </div>
-    <div class="mainw">
-      <div class="lvs" id="lvs" aria-label="단계 고르기"></div>
-      <div class="mapw"><svg id="map" viewBox="0 0 800 480" role="img" aria-label="암석의 순환 지도: 마그마, 화성암, 퇴적물, 퇴적암, 변성암"></svg></div>
-      <p class="guide" id="guide" aria-live="polite"></p>
-      <div class="cards" id="cards" aria-label="과정 카드"></div>
-      <div class="log" id="log" aria-label="여행 일지"></div>
+    <div class="home" id="home">
+      <h2>암석 분류 상자</h2>
+      <p>암석 카드를 읽고 알맞은 상자에 넣어요!</p>
+      <div class="modes">
+        <button class="mode p" id="mp"><b>연습하기</b><small>시간 제한 없음 · 카드 12장<br>틀리면 알려 줘요</small></button>
+        <button class="mode c" id="mc"><b>60초 도전</b><small>60초 동안 최대한 많이!<br>연속으로 맞히면 보너스</small></button>
+      </div>
+      <div class="best" id="best"></div>
     </div>
+    <div class="mainw" id="play" hidden>
+      <div class="bar"><span class="tag" id="mtag"></span><div class="timer" id="timer"><i id="tbar"></i></div><div class="prog" id="prog"></div><span class="tag" id="left"></span></div>
+      <div class="deck" id="deck"></div>
+      <p class="hint" id="hint">카드를 알맞은 상자로 끌어다 놓거나, 상자를 눌러요.</p>
+      <div class="boxes" id="boxes" aria-label="암석 상자"></div>
+    </div>
+    <div class="result" id="result" hidden></div>
   </div></section>
 </main>
 <div id="how" class="celebrate" hidden><div class="hbox" role="dialog" aria-labelledby="howt"><h2 id="howt">놀이 방법</h2><div class="hsteps">
-  <div class="hstep"><i>1</i><svg viewBox="0 0 92 70" aria-hidden="true"><circle cx="46" cy="35" r="30" fill="#fff3c4" stroke="#f0b400" stroke-width="4"/><path d="M46 14C60 14 66 24 65 37C64 50 56 55 46 55C36 55 28 50 27 37C26 24 32 14 46 14Z" fill="#b9b2ab" stroke="#857c73" stroke-width="2.5"/><ellipse cx="40" cy="33" rx="3" ry="4" fill="#3a2a1c"/><ellipse cx="52" cy="33" rx="3" ry="4" fill="#3a2a1c"/><path d="M42 41q4 4 8 0" fill="none" stroke="#3a2a1c" stroke-width="2" stroke-linecap="round"/></svg><span><b>몽이</b>가 지금 있는 곳을 찾아요.<br>(노란 동그라미)</span></div>
-  <div class="hstep"><i>2</i><svg viewBox="0 0 92 70" aria-hidden="true"><rect x="18" y="6" width="56" height="50" rx="10" fill="#fff" stroke="#4aa3df" stroke-width="3"/><path d="M30 26a6 6 0 0 1 6-6 8 8 0 0 1 15 2 5 5 0 0 1-1 10H32a5 5 0 0 1-2-6z" fill="#cfe6f7" stroke="#4aa3df" stroke-width="2"/><text x="46" y="48" text-anchor="middle" font-size="10" font-weight="900" fill="#3a2a1c">풍화·침식</text><text x="62" y="70" font-size="22">👆</text></svg><span><b>밝은 카드</b>를 누르면 몽이가 화살표를 따라 움직여요.</span></div>
-  <div class="hstep"><i>3</i><svg viewBox="0 0 92 70" aria-hidden="true"><circle cx="46" cy="40" r="24" fill="#fff" stroke="#e8577f" stroke-width="4" stroke-dasharray="7 5"/><rect x="10" y="2" width="72" height="22" rx="11" fill="#e8577f"/><text x="46" y="18" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">목표: 편마암</text><path d="M36 46l7 7 14-16" fill="none" stroke="#11a27a" stroke-width="5" stroke-linecap="round"/></svg><span>분홍색 <b>목표</b> 암석에 도착하면 성공! 적게 움직일수록 별이 많아요.</span></div>
-</div><button id="howgo">시작하기!</button></div></div>
+  <div class="hstep"><i>1</i><svg viewBox="0 0 110 70" aria-hidden="true"><rect x="25" y="4" width="60" height="62" rx="10" fill="#fff" stroke="#d9a86c" stroke-width="3"/><path d="M38 32l8-10 12-2 12 6 2 12-10 6H42z" fill="#c9c3bd" stroke="#7d746b" stroke-width="2"/><g fill="#3a2a1c"><circle cx="50" cy="30" r="2"/><circle cx="60" cy="34" r="2"/></g><rect x="36" y="50" width="38" height="6" rx="3" fill="#e3cdb0"/></svg><span><b>암석 카드</b>의 이름과 설명을 읽어요.</span></div>
+  <div class="hstep"><i>2</i><svg viewBox="0 0 110 70" aria-hidden="true"><g stroke-width="3"><rect x="4" y="24" width="30" height="40" rx="6" fill="#fff" stroke="#e2574b"/><rect x="40" y="24" width="30" height="40" rx="6" fill="#fbeed3" stroke="#c48a2c"/><rect x="76" y="24" width="30" height="40" rx="6" fill="#fff" stroke="#7b5cc4"/></g><text x="19" y="48" text-anchor="middle" font-size="9" font-weight="900" fill="#e2574b">화성암</text><text x="55" y="48" text-anchor="middle" font-size="9" font-weight="900" fill="#c48a2c">퇴적암</text><text x="91" y="48" text-anchor="middle" font-size="9" font-weight="900" fill="#7b5cc4">변성암</text><text x="50" y="22" font-size="22">👆</text></svg><span>알맞은 <b>상자</b>를 누르거나 카드를 끌어다 넣어요.</span></div>
+  <div class="hstep"><i>3</i><svg viewBox="0 0 110 70" aria-hidden="true"><circle cx="55" cy="36" r="26" fill="#e6f7f1" stroke="#11a27a" stroke-width="4"/><path d="M42 36l9 9 17-18" fill="none" stroke="#11a27a" stroke-width="6" stroke-linecap="round"/></svg><span>맞히면 <b>점수</b>! 틀리면 몽이가 까닭을 알려 줘요.</span></div>
+</div><p style="margin:12px 0 0;font-weight:700;color:#86705b">상자마다 적힌 <b style="color:#3a2a1c">힌트</b>를 보면 쉽게 맞힐 수 있어요.</p><button id="howgo">알겠어요!</button></div></div>
 <canvas id="fx" class="celebrate"></canvas>
-
 <script type="module">
 import { run } from "./core.js";
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -190,222 +219,201 @@ function rain(n=140){n=RM?20:n;for(let i=0;i<n;i++)add({x:Math.random()*innerWid
 function shape(p){const s=p.s/2;cx.beginPath();if(p.k===0){cx.rect(-s,-s/2,p.s,s)}else if(p.k===1){cx.arc(0,0,s*.6,0,6.3)}else{for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?s*.45:s;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath()}cx.fill()}
 function step(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+40&&p.life<300);for(const p of parts){p.life++;p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;shape(p);cx.restore()}raf=parts.length?requestAnimationFrame(step):0}
 
-/* ---------- 암석의 순환 (비상교육 중학교 과학 2, Ⅱ단원 화성암·퇴적암·변성암·암석의 순환) ----------
-   상태: 마그마, 퇴적물, 암석(화성암 2, 퇴적암 4, 변성암 4+이름 없는 변성암) */
-const CAT={mag:'마그마',ign:'화성암',sdm:'퇴적물',sed:'퇴적암',met:'변성암'};
-const ROCK={'화강암':'ign','현무암':'ign','역암':'sed','사암':'sed','이암':'sed','석회암':'sed','편마암':'met','규암':'met','편암':'met','대리암':'met','변성암':'met','마그마':'mag','퇴적물':'sdm'};
-const META={'화강암':'편마암','사암':'규암','이암':'편암','석회암':'대리암'};
-const SEDI=[{k:'gravel',n:'자갈',r:'역암'},{k:'sand',n:'모래',r:'사암'},{k:'mud',n:'진흙',r:'이암'},{k:'lime',n:'석회 물질',r:'석회암'}];
-const FACT={'화강암':'밝은색, 결정이 큰 심성암','현무암':'어두운색, 결정이 작은 화산암','역암':'자갈이 굳은 퇴적암','사암':'모래가 굳은 퇴적암','이암':'진흙이 굳은 퇴적암','석회암':'묽은 염산에 거품이 나는 퇴적암','편마암':'줄무늬(엽리)가 있는 변성암','규암':'단단하고 치밀한 변성암','편암':'엽리가 있는 변성암','대리암':'염산에 거품이 나는 변성암','변성암':'열과 압력으로 성질이 변한 암석'};
-const CARD=[
-  {k:'wea',n:'풍화·침식',d:'부서져서 쌓여요',c:'#4aa3df'},
-  {k:'com',n:'다져지고 굳어짐',d:'꾹꾹 눌려 단단해져요',c:'#b0763a'},
-  {k:'met',n:'높은 열과 압력',d:'땅속에서 뜨겁게 눌려요',c:'#8a63c9'},
-  {k:'melt',n:'녹음',d:'아주 뜨거워 녹아요',c:'#e2474b'},
-  {k:'slow',n:'천천히 식음',d:'땅속 깊이에서 천천히',c:'#e08a1e'},
-  {k:'fast',n:'빨리 식음',d:'땅 위에서 빨리',c:'#f2b01e'}
-];
-const CBY=Object.fromEntries(CARD.map(c=>[c.k,c]));
-// 한 과정: 됐으면 {to}, 안 되면 {no:'까닭'}
-function apply(s,k,sed){
-  const c=ROCK[s],rock=c==='ign'||c==='sed'||c==='met';
-  if(k==='wea')return rock?{to:'퇴적물'}:{no:c==='mag'?'마그마는 아직 암석이 아니야. 먼저 식어서 굳어야 해!':'퇴적물은 이미 잘게 부서져 있어.'};
-  if(k==='com')return c==='sdm'?(sed?{to:SEDI.find(x=>x.k===sed).r}:{choose:true}):{no:'다져지고 굳어지는 건 <b>퇴적물</b>일 때야.'};
-  if(k==='met'){if(c==='ign'||c==='sed')return {to:META[s]||'변성암'};return {no:c==='met'?'이미 변성암이야. 더 뜨거워지면 녹아서 마그마가 돼.':c==='mag'?'마그마는 아직 암석이 아니야.':'퇴적물은 먼저 다져지고 굳어져야 해.'}}
-  if(k==='melt')return rock?{to:'마그마'}:{no:c==='mag'?'이미 녹아 있는 마그마야!':'퇴적물은 먼저 다져지고 굳어져 퇴적암이 돼야 해.'};
-  if(k==='slow'||k==='fast')return c==='mag'?{to:k==='slow'?'화강암':'현무암'}:{no:'식어서 굳는 건 <b>마그마</b>일 때야.'};
-}
-function story(s,k,to,sed){
-  if(k==='wea')return `${ga(s)} 물·바람 등에 의해 잘게 부서지고(풍화) 깎이고 운반되어(침식) <b>퇴적물</b>로 쌓였어.`;
-  if(k==='com'){const x=SEDI.find(x=>x.k===sed);return `${ga(x.n)} 위에 쌓인 퇴적물의 무게로 다져지고 굳어져 <b>${to}</b>${bat(to)?'이':'가'} 됐어. (${FACT[to]})`}
-  if(k==='met')return `${ga(s)} 지하 깊은 곳에서 높은 열과 압력을 받아 성질이 변해 <b>${to}</b>${bat(to)?'이':'가'} 됐어. (${FACT[to]})`;
-  if(k==='melt')return `${ga(s)} 아주 높은 열을 받아 녹아서 <b>마그마</b>가 됐어.`;
-  if(k==='slow')return `마그마가 지하 깊은 곳에서 천천히 식어 결정이 큰 <b>화강암</b>이 됐어. (심성암)`;
-  if(k==='fast')return `마그마가 지표 부근에서 빨리 식어 결정이 작은 <b>현무암</b>이 됐어. (화산암)`;
-}
-
-/* ---------- 단계 (풀이 프로그램으로 가장 짧은 여행 횟수 확인: min) ---------- */
-const LV=[
-{name:'줄무늬가 생겼어',from:'화강암',to:'편마암',min:1,hi:'화강암이 땅속 깊이 들어갔어. 어떤 과정을 거치면 편마암이 될까?'},
-{name:'화산 폭발!',from:'마그마',to:'현무암',min:1,hi:'마그마가 화산으로 분출했어. 제주도에 많은 현무암이 되려면?'},
-{name:'바닷가 모래',from:'현무암',to:'사암',min:2,hi:'현무암이 부서져 모래가 되면… 어떤 퇴적암이 될까?'},
-{name:'반짝이는 대리석',from:'석회암',to:'대리암',min:1,hi:'석회암을 대리암으로 바꿔 봐.'},
-{name:'다시 태어난 화강암',from:'대리암',to:'화강암',min:2,hi:'변성암이 화성암이 될 수도 있을까?'},
-{name:'편마암 조각이 든 역암',from:'편마암',to:'역암',min:2,hi:'편마암 조각이 자갈과 함께 쌓여서 역암이 되는 여행이야.'},
-{name:'진흙의 변신',from:'화강암',to:'편암',min:3,hi:'화강암에서 출발해 편암까지! 편암은 어떤 퇴적암이 변한 걸까?'},
-{name:'단단한 규암',from:'현무암',to:'규암',min:3,hi:'규암은 어떤 퇴적암이 변성된 암석일까?'},
-{name:'조개껍데기의 꿈',from:'규암',to:'대리암',min:3,hi:'석회 물질이 쌓여야 석회암이 되고, 석회암이 변해야 대리암이야.'},
-{name:'땅속 깊은 곳으로',from:'이암',to:'편마암',min:3,hi:'이암에서 편마암까지. 이암이 변하면 편암이 되니 다른 길을 찾아야 해!'},
-{name:'한 바퀴 여행',from:'화강암',to:'화강암',all:true,min:5,hi:'화강암에서 출발해 퇴적물·퇴적암·변성암·마그마를 모두 거쳐 다시 화강암으로!'}
-];
-
-/* ---------- 상태 ---------- */
-const G={lv:0,s:'',path:[],miss:0,hint:false,won:false,picking:false,seen:new Set(),busy:false};
-const REC={best:LV.map(()=>0)};
-const changed=()=>dispatchEvent(new Event('sc-change'));
-const starTxt=n=>'★'.repeat(n)+`<span class="e">${'★'.repeat(3-n)}</span>`;
-const total=()=>REC.best.reduce((s,v)=>s+v,0);
-const skinOf=s=>ROCK[s];
-const goalMet=L=>G.s===L.to&&(!L.all||['ign','sdm','sed','met','mag'].every(c=>G.seen.has(c)));
-function starsFor(L){const n=G.path.length;if(!G.hint&&n===L.min)return 3;if(n<=L.min+2)return 2;return 1}
-const TUT=2; // 1·2단계는 누를 카드를 손가락으로 알려 준다 (별 감점 없음)
-function tutHint(){if(G.lv>=TUT||G.won)return null;const p=solve(LV[G.lv]);return p&&p[0]}
-let next=null;
-function load(i){
-  const L=LV[i];Object.assign(G,{lv:i,s:L.from,path:[],miss:0,hint:false,won:false,picking:false,busy:false,seen:new Set([ROCK[L.from]])});
-  $('#done').hidden=true;$('#lvname').textContent=`${i+1}단계 · ${L.name}`;
-  $('#trip').innerHTML=`<span>${L.from}</span>➜<span class="g">${L.to}</span>`;
-  $('#lvgoal').textContent=L.all?'다섯 가지 상태를 모두 거쳐야 해요':`가장 짧게는 ${L.min}번 만에 갈 수 있어요`;
-  curSkin=skinOf(L.from);draw();strip();const th=tutHint();cards(th&&th.k,th&&th.sed);say(`<span>${L.hi}</span>`+(th?`<span class="call">👆 손가락이 가리키는 카드를 눌러 봐!</span>`:''));
-}
-function strip(){$('#lvs').innerHTML=LV.map((L,i)=>`<button class="lv" data-i="${i}" aria-current="${i===G.lv}" aria-label="${i+1}단계 ${L.name}, 별 ${REC.best[i]}개"><b>${i+1}</b><i>${starTxt(REC.best[i])}</i></button>`).join('');$('#st').textContent=total()}
-
-/* ---------- 지도 ---------- */
-const NODE={sdm:{x:400,y:98},ign:{x:135,y:228},sed:{x:665,y:228},mag:{x:245,y:398},met:{x:555,y:398}};
-// 화살표: [출발, 도착, 카드, 휘는 정도]
-const EDGE=[['ign','sdm','wea',-30],['sdm','sed','com',-30],['sed','met','met',-24],['met','mag','melt',30],['mag','ign','cool',-24],
-  ['sed','sdm','wea',-34,.55],['met','sdm','wea',-22,.62],['ign','met','met',22,.3],['sed','mag','melt',-22,.3],['ign','mag','melt',22]];
-const ecol=k=>k==='cool'?'#e08a1e':CBY[k].c,elab=k=>k==='cool'?'식음':CBY[k].n;
-function curve(a,b,bend,t=.5,r1=56,r2=60){
-  const A=NODE[a],B=NODE[b],dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,mx=(A.x+B.x)/2-uy*bend,my=(A.y+B.y)/2+ux*bend;
-  const p1={x:A.x+ux*r1-uy*bend*.25,y:A.y+uy*r1+ux*bend*.25},p2={x:B.x-ux*r2-uy*bend*.25,y:B.y-uy*r2+ux*bend*.25};
-  const q=(u,v,w)=>(1-t)*(1-t)*u+2*(1-t)*t*v+t*t*w;
-  return {d:`M${p1.x.toFixed(1)} ${p1.y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,lx:q(p1.x,mx,p2.x),ly:q(p1.y,my,p2.y)};
-}
-function icon(c){
-  if(c==='mag')return `<path d="M-30 14Q-30-8-12-12Q-6-30 10-22Q30-20 30 4Q32 22 0 24Q-30 26-30 14Z" fill="#ff7a3d" stroke="#d1401b" stroke-width="3"/><path d="M-18 6q8-8 14 0t14 0 14 0" fill="none" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"/><circle cx="-10" cy="-6" r="3" fill="#ffd23f"/>`;
-  if(c==='ign')return `<path d="M-30 18L-24-10L-6-24L18-18L30 4L24 22Z" fill="#c9c3bd" stroke="#7d746b" stroke-width="3" stroke-linejoin="round"/><g fill="#5b524a"><circle cx="-12" cy="-4" r="3.5"/><circle cx="8" cy="8" r="3"/><circle cx="14" cy="-8" r="2.5"/></g><g fill="#f3b3c4"><circle cx="-2" cy="12" r="3"/><circle cx="-16" cy="10" r="2.5"/></g>`;
-  if(c==='sdm')return `<path d="M-32 22H32" stroke="#b9965a" stroke-width="3"/><g fill="#d9b77c" stroke="#a5824a" stroke-width="1.5"><ellipse cx="-16" cy="12" rx="9" ry="7"/><ellipse cx="6" cy="14" rx="7" ry="6"/><ellipse cx="20" cy="10" rx="8" ry="7"/><ellipse cx="-4" cy="2" rx="7" ry="5"/></g><g fill="#a5824a"><circle cx="-24" cy="18" r="1.6"/><circle cx="28" cy="19" r="1.6"/><circle cx="12" cy="0" r="1.4"/><circle cx="-14" cy="-4" r="1.4"/></g>`;
-  if(c==='sed')return `<rect x="-30" y="-20" width="60" height="42" rx="6" fill="#e2c08d" stroke="#a57a3f" stroke-width="3"/><path d="M-28-6H28M-28 8H28" stroke="#a9b8c9" stroke-width="5"/><path d="M-28 1H28" stroke="#c99a5a" stroke-width="3"/>`;
-  return `<path d="M-30 18L-26-14L0-24L26-14L30 18Z" fill="#a99bc4" stroke="#6a5a8c" stroke-width="3" stroke-linejoin="round"/><g fill="none" stroke="#51436e" stroke-width="3" stroke-linecap="round"><path d="M-24-4q8-6 16 0t16 0 16 0"/><path d="M-24 8q8-6 16 0t16 0 16 0"/></g>`;
-}
-function draw(){
-  const L=LV[G.lv],gc=ROCK[L.to],cc=ROCK[G.s];
-  let s=`<defs>${['wea','com','met','melt','cool'].map(k=>`<marker id="ar-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${ecol(k)}"/></marker>`).join('')}<marker id="ar-off" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d8c8b2"/></marker></defs>`;
-  // 지나온 화살표 (번호)
-  const used=new Map();G.path.forEach((p,i)=>{const key=p.ef+'>'+p.et;used.set(key,[...(used.get(key)||[]),i+1])});
-  EDGE.forEach(([a,b,k,bend,t])=>{const c=curve(a,b,bend,t),on=used.get(a+'>'+b),col=ecol(k);
-    const can=!on&&!G.won&&!G.busy&&a===cc; // 지금 갈 수 있는 길
-    s+=`<path d="${c.d}" fill="none" stroke="${on||can?col:'#e3d5c1'}" stroke-width="${on?7:can?5:4}" stroke-linecap="round" marker-end="url(#ar-${on||can?k:'off'})" ${on?'':can?'stroke-dasharray="10 8" opacity=".75"':'stroke-dasharray="2 9"'}/>`;
-    s+=`<text x="${c.lx.toFixed(1)}" y="${(c.ly+5).toFixed(1)}" text-anchor="middle" font-size="${can?16:14}" font-weight="900" fill="${on||can?col:'#b3a089'}" paint-order="stroke" stroke="#fffaf2" stroke-width="5">${elab(k)}</text>`;
-    if(on)s+=on.map((n,j)=>`<g transform="translate(${(c.lx+(j-(on.length-1)/2)*24).toFixed(1)} ${(c.ly-17).toFixed(1)})"><circle r="10" fill="${col}"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">${n}</text></g>`).join('');
-  });
-  // 상태 동그라미
-  Object.entries(NODE).forEach(([k,n])=>{const here=k===cc,goal=k===gc,seen=G.seen.has(k);
-    s+=`<g transform="translate(${n.x} ${n.y})"><circle r="52" fill="${here?'#fff3c4':'#fff'}" stroke="${here?'#f0b400':goal?'#e8577f':'#e3d5c1'}" stroke-width="${here||goal?5:3}" ${goal&&!here?'stroke-dasharray="9 6"':''}/>${icon(k)}
-      <text y="${k==='sdm'?-62:72}" text-anchor="middle" font-family="Jua,sans-serif" font-size="22" fill="#3a2a1c" paint-order="stroke" stroke="#fffaf2" stroke-width="6">${CAT[k]}</text>
-      ${L.all&&seen?`<g transform="translate(40 -40)"><circle r="12" fill="#11a27a"/><path d="M-5 0l3.5 4 6.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`:''}
-      ${goal?`<g transform="translate(${k==='sdm'?96:0} ${k==='sdm'?-6:-74})"><rect x="-52" y="-15" width="104" height="30" rx="15" fill="#e8577f"/><text y="6" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">목표: ${L.to}</text></g>`:''}</g>`});
-  // 몽이 (지금 상태)
-  const n=NODE[cc];
-  s+=`<g id="tok" transform="translate(${n.x} ${n.y})"><g transform="translate(0 -4)">${mong(G.won?'joy':'smile',skinOf(G.s),true)}</g><g transform="translate(0 40)"><rect x="-38" y="-13" width="76" height="26" rx="13" fill="#3a2a1c"/><text y="5.5" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${G.s}</text></g></g>`;
-  $('#map').innerHTML=s;
-  // 일지
-  $('#log').innerHTML=`<span class="st">${L.from}</span>`+G.path.map(p=>`<span class="ar" style="--c:${ecol(p.k==='slow'||p.k==='fast'?'cool':p.k)}">─<i>${p.label}</i>➜</span><span class="st">${p.to}</span>`).join('');
-  $('#mv').textContent=G.path.length;guide();
-}
-const cardIcon={
-  wea:'<path d="M8 18a8 8 0 0 1 8-8 10 10 0 0 1 19 2 6 6 0 0 1-1 12H10a6 6 0 0 1-2-6z" fill="#cfe6f7" stroke="#4aa3df" stroke-width="2"/><path d="M14 28l-2 5M22 28l-2 5M30 28l-2 5" stroke="#4aa3df" stroke-width="2.4" stroke-linecap="round"/><g fill="#b9b2ab"><circle cx="12" cy="37" r="2"/><circle cx="20" cy="38" r="1.6"/></g>',
-  com:'<path d="M20 4v10M14 9l6 6 6-6" fill="none" stroke="#b0763a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="19" width="28" height="6" fill="#e2c08d"/><rect x="6" y="25" width="28" height="5" fill="#c9d4df"/><rect x="6" y="30" width="28" height="6" fill="#d9b77c"/>',
-  met:'<path d="M8 4v8M4 8l4 4 4-4M32 4v8M28 8l4 4 4-4" fill="none" stroke="#8a63c9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="16" width="28" height="14" rx="3" fill="#a99bc4"/><path d="M8 21q4-3 8 0t8 0 8 0" fill="none" stroke="#51436e" stroke-width="2"/><path d="M12 38q-3-5 2-8 0 4 3 4 0-4 4-6 1 6 4 6 2-2 1-5 5 4 2 9z" fill="#ff7a3d"/>',
-  melt:'<path d="M20 4C26 14 32 18 32 26a12 12 0 0 1-24 0c0-6 4-8 6-14 2 4 2 6 4 7 0-6 0-10 2-15z" fill="#ff7a3d" stroke="#e2474b" stroke-width="2"/><path d="M20 22c3 4 6 6 6 9a6 6 0 0 1-12 0c0-3 3-5 6-9z" fill="#ffd23f"/>',
-  slow:'<path d="M4 14H36" stroke="#7cc576" stroke-width="3"/><rect x="4" y="15" width="32" height="22" fill="#d9c3a5"/><path d="M14 28Q14 20 20 20Q27 20 26 28Q26 34 20 34Q14 34 14 28Z" fill="#c9c3bd" stroke="#7d746b" stroke-width="2"/><g fill="#5b524a"><circle cx="18" cy="26" r="2.4"/><circle cx="22" cy="30" r="2"/></g><path d="M30 4a4 4 0 1 0 6 3" fill="none" stroke="#e08a1e" stroke-width="2"/>',
-  fast:'<path d="M6 36L16 14H24L34 36Z" fill="#a08a78" stroke="#6b5a4c" stroke-width="2"/><path d="M16 14Q14 6 20 4Q26 6 24 14" fill="#ff7a3d"/><path d="M10 6l3 3M30 6l-3 3M20 0v3" stroke="#f2b01e" stroke-width="2.4" stroke-linecap="round"/>'
+/* ---------- 암석 카드 (비상교육 중학교 과학 2, Ⅱ단원 화성암·퇴적암·변성암) ---------- */
+const CAT={ign:'화성암',sed:'퇴적암',met:'변성암'};
+const KEYS=['ign','sed','met'];
+const KEYTXT={
+  ign:'<em>마그마</em>가 식어서 생겨요<br><em>결정</em> 크기·색으로 나눠요',
+  sed:'퇴적물이 <em>쌓이고 굳어서</em> 생겨요<br><em>층리</em>·화석이 보여요',
+  met:'<em>열과 압력</em>을 받아 변해요<br><em>엽리</em>(줄무늬)가 보여요'
 };
-function cards(hintK,hintS){
-  const box=$('#cards');
-  guide();
-  if(G.picking){box.innerHTML=`<div class="pickw"><p>어떤 알갱이가 쌓여서 굳었을까?</p><div class="picks">${SEDI.map(x=>`<button class="pk${hintS===x.k?' hintc':''}" data-s="${x.k}"><svg viewBox="0 0 54 30" aria-hidden="true">${sediIcon(x.k)}</svg>${x.n}<small>→ ${x.r}</small></button>`).join('')}<button class="btn" data-s="">취소</button></div></div>`;return}
-  box.innerHTML=CARD.map(c=>{const off=!!apply(G.s,c.k,null).no;return `<button class="card${hintK===c.k?' hintc':''}${off?' off':''}" data-k="${c.k}" style="--c:${c.c}"${off?' aria-label="'+c.n+', 지금은 못 써요"':''}><svg viewBox="0 0 40 40" aria-hidden="true">${cardIcon[c.k]}</svg><b>${c.n}</b><small>${off?'지금은 못 써요':c.d}</small></button>`}).join('');
-  box.setAttribute('aria-disabled',G.won||G.busy?'true':'false');
+const CARDS=[
+  {n:'화강암',t:'ign',p:'granite',c:'밝은색이고 결정(알갱이)이 커요',w:'마그마가 땅속 깊은 곳에서 천천히 식어 결정이 큰 화성암이에요.'},
+  {n:'반려암',t:'ign',p:'gabbro',c:'어두운색이고 결정(알갱이)이 커요',w:'마그마가 땅속 깊은 곳에서 천천히 식어 결정이 큰 화성암이에요.'},
+  {n:'현무암',t:'ign',p:'basalt',c:'어두운색이고 결정이 아주 작아요',w:'마그마가 지표 부근에서 빨리 식어 결정이 작은 화성암이에요.'},
+  {n:'유문암',t:'ign',p:'rhyolite',c:'밝은색이고 결정이 아주 작아요',w:'마그마가 지표 부근에서 빨리 식어 결정이 작은 화성암이에요.'},
+  {n:'역암',t:'sed',p:'congl',c:'자갈이 쌓이고 굳어서 생겼어요',w:'자갈이 쌓여 다져지고 굳은 퇴적암이에요.'},
+  {n:'사암',t:'sed',p:'sand',c:'모래가 쌓이고 굳어서 생겼어요',w:'모래가 쌓여 다져지고 굳은 퇴적암이에요.'},
+  {n:'이암',t:'sed',p:'mud',c:'진흙이 쌓이고 굳어서 생겼어요',w:'진흙이 쌓여 다져지고 굳은 퇴적암이에요.'},
+  {n:'석회암',t:'sed',p:'lime',c:'석회 물질이 쌓이고 굳어서 생겼어요',w:'석회 물질이 쌓여 다져지고 굳은 퇴적암이에요.'},
+  {n:'편마암',t:'met',p:'gneiss',c:'화강암이 높은 열과 압력을 받아 변했어요',w:'화강암이 열과 압력을 받아 변한 변성암이에요. 줄무늬(엽리)가 있어요.'},
+  {n:'편암',t:'met',p:'schist',c:'이암이 높은 열과 압력을 받아 변했어요',w:'이암이 열과 압력을 받아 변한 변성암이에요. 엽리가 있어요.'},
+  {n:'규암',t:'met',p:'quartz',c:'사암이 열과 압력을 받아 단단해졌어요',w:'사암이 열과 압력을 받아 변한 변성암이에요.'},
+  {n:'대리암',t:'met',p:'marble',c:'석회암이 열과 압력을 받아 변했어요',w:'석회암이 열과 압력을 받아 변한 변성암이에요.'},
+  {t:'ign',p:'cool',c:'마그마가 식어서 굳은 암석',w:'마그마가 식어서 굳으면 화성암이 돼요.'},
+  {t:'ign',p:'xtal',c:'천천히 식을수록 결정이 커요',w:'화성암은 마그마가 식는 빠르기에 따라 결정 크기가 달라요.'},
+  {t:'sed',p:'layer',c:'층리(나란한 층)가 나타나요',w:'퇴적물이 층층이 쌓여서 생긴 층리는 퇴적암의 특징이에요.'},
+  {t:'sed',p:'fossil',c:'화석이 발견되기도 해요',w:'생물의 흔적이 퇴적물과 함께 쌓여서 퇴적암에서 화석이 발견돼요.'},
+  {t:'met',p:'band',c:'엽리(줄무늬)가 나타나요',w:'압력을 받아 광물이 줄지어 늘어선 엽리는 변성암의 특징이에요.'},
+  {t:'met',p:'press',c:'땅속에서 높은 열과 압력을 받아 성질이 변한 암석',w:'열과 압력을 받아 성질이 변한 암석은 변성암이에요.'}
+];
+
+/* ---------- 암석 그림 ---------- */
+const BLOB='M12 54L22 26L52 10L96 9L128 22L142 50L130 78L90 90L40 88L18 76Z';
+function seeded(s){return()=>(s=(s*9301+49297)%233280)/233280}
+function rockPic(k){
+  const r=seeded(k.length*97+k.charCodeAt(0)*13);let g='',base='#ccc',edge='#777';
+  const dots=(n,cols,a,b)=>{let o='';for(let i=0;i<n;i++){const x=10+r()*132,y=8+r()*82,s=a+r()*(b-a);o+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s.toFixed(1)}" height="${(s*(.6+r()*.6)).toFixed(1)}" rx="${(s/4).toFixed(1)}" transform="rotate(${(r()*90).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})" fill="${cols[i%cols.length]}"/>`}return o};
+  const wav=(y,amp,w,col,sw)=>`<path d="M0 ${y}${[...Array(8)].map((_,i)=>` Q${i*20+10} ${y+(i%2?amp:-amp)} ${i*20+20} ${y}`).join('')}" fill="none" stroke="${col}" stroke-width="${sw}"/>`;
+  if(k==='granite'){base='#eadfd7';edge='#9a8a80';g=dots(46,['#2f2b2a','#f2a9a0','#ffffff','#b8aaa2'],6,11)}
+  else if(k==='gabbro'){base='#4c4946';edge='#2b2826';g=dots(40,['#dcdcd4','#1d1c1b','#7d8a6e','#9c9a94'],6,11)}
+  else if(k==='basalt'){base='#55545a';edge='#2f2e33';g=dots(70,['#3c3b40','#6e6d73'],1.5,3);for(let i=0;i<7;i++){const x=24+r()*100,y=22+r()*56;g+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(3+r()*4).toFixed(1)}" ry="${(2+r()*3).toFixed(1)}" fill="#2a292d" stroke="#77767c" stroke-width="1"/>`}}
+  else if(k==='rhyolite'){base='#e9cfc4';edge='#a78678';g=dots(80,['#c9aa9c','#f6e6df','#a98d83'],1.4,2.8)}
+  else if(k==='congl'){base='#cdb894';edge='#8f7853';for(let i=0;i<16;i++){const x=16+r()*118,y=16+r()*66;g+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(6+r()*8).toFixed(1)}" ry="${(5+r()*5).toFixed(1)}" fill="${['#9a9187','#d9d2c6','#7e6e60','#bfa37c','#e8e2d6'][i%5]}" stroke="#6c5c4c" stroke-width="1.4"/>`}}
+  else if(k==='sand'){base='#e3c48f';edge='#a7854c';g=dots(120,['#c9a768','#f3dfb6','#b8955a'],1.2,2.2)+`<path d="M0 40H150M0 64H150" stroke="#d1ad70" stroke-width="3" opacity=".7"/>`}
+  else if(k==='mud'){base='#7c6b5d';edge='#4c4037';g=[22,34,46,58,70,82].map((y,i)=>`<path d="M0 ${y}H150" stroke="${i%2?'#6a5a4d':'#8f7e70'}" stroke-width="2"/>`).join('')}
+  else if(k==='lime'){base='#dedad0';edge='#9b968a';g=dots(30,['#cbc6ba','#eeebe4'],2,4)+`<g transform="translate(78 50)" fill="none" stroke="#8d8576" stroke-width="2.4"><path d="M0 0a4 4 0 0 1 8 0a8 8 0 0 1-16 0a12 12 0 0 1 24 0a16 16 0 0 1-32 0"/></g>`}
+  else if(k==='gneiss'){base='#e4ddd6';edge='#7f746b';g=[16,34,52,70,88].map((y,i)=>wav(y,5,0,i%2?'#3a3634':'#cfc4bb',9)).join('')+dots(14,['#f0a99e'],3,5)}
+  else if(k==='schist'){base='#8d9088';edge='#545750';g=[14,22,30,38,46,54,62,70,78,86].map((y,i)=>wav(y,3,0,i%3?'#c6d0c2':'#6a6e66',2)).join('')}
+  else if(k==='quartz'){base='#f3eee6';edge='#a89f92';for(let i=0;i<14;i++){const x=14+r()*120,y=14+r()*66,s=9+r()*8;g+=`<path d="M${x.toFixed(0)} ${(y-s).toFixed(0)}L${(x+s).toFixed(0)} ${y.toFixed(0)}L${x.toFixed(0)} ${(y+s*.8).toFixed(0)}L${(x-s*.9).toFixed(0)} ${y.toFixed(0)}Z" fill="${i%2?'#fbf8f3':'#e6dfd3'}" stroke="#d2c8b8" stroke-width="1"/>`}}
+  else if(k==='marble'){base='#f7f5f1';edge='#a9a39a';g=`<g fill="none" stroke="#9c9a96" stroke-width="1.6" opacity=".8"><path d="M10 30Q50 44 70 30T142 50"/><path d="M30 86Q60 60 90 66T140 36"/><path d="M60 10Q70 40 54 70"/></g>`+dots(24,['#e8e4dc'],3,6)}
+  else return conceptPic(k);
+  return `<svg viewBox="0 0 150 96" aria-hidden="true"><defs><clipPath id="rk"><path d="${BLOB}"/></clipPath></defs><path d="${BLOB}" fill="${base}"/><g clip-path="url(#rk)">${g}</g><path d="${BLOB}" fill="none" stroke="${edge}" stroke-width="3" stroke-linejoin="round"/><path d="M30 30Q40 20 56 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/></svg>`;
 }
-function guide(){
-  const L=LV[G.lv],g=$('#guide');if(!g)return;
-  if(G.won){g.innerHTML='🎉 도착! 왼쪽의 <b>다음 단계</b> 단추를 눌러요.';return}
-  if(G.picking){g.innerHTML='어떤 알갱이가 쌓였는지 골라요. 알갱이마다 만들어지는 퇴적암이 달라요.';return}
-  const left=L.all?['sdm','sed','met','mag','ign'].filter(c=>!G.seen.has(c)).map(c=>CAT[c]):[];
-  g.innerHTML=`몽이는 지금 <b>${G.s}</b>에 있어요. 밝은 카드를 눌러 ${L.all?(left.length?'<b>'+left.join('·')+'</b>을 거쳐 ':'')+'<b>'+L.to+'</b>':'<b>'+L.to+'</b>'}까지 가 봐요!`;
-}
-function sediIcon(k){
-  if(k==='gravel')return `<g fill="#bdb2a6" stroke="#857c73" stroke-width="1.5"><ellipse cx="12" cy="18" rx="9" ry="7"/><ellipse cx="29" cy="16" rx="8" ry="7"/><ellipse cx="44" cy="19" rx="7" ry="6"/></g>`;
-  if(k==='sand')return `<path d="M2 26Q27 6 52 26Z" fill="#ecd2a1"/><g fill="#b9965a">${Array.from({length:14},(_,i)=>`<circle cx="${8+i*3}" cy="${22-((i*7)%9)}" r="1.1"/>`).join('')}</g>`;
-  if(k==='mud')return `<path d="M2 26Q14 12 27 18T52 22V28H2Z" fill="#9b7a5a"/><path d="M10 22q4-2 8 0M30 22q4-2 8 0" stroke="#7a5c40" stroke-width="1.5" fill="none"/>`;
-  return `<path d="M10 22Q14 8 22 10Q28 12 24 22Z" fill="#f4efe6" stroke="#c9bfae" stroke-width="1.5"/><path d="M30 24Q34 12 44 14Q50 18 42 26Z" fill="#f4efe6" stroke="#c9bfae" stroke-width="1.5"/><path d="M14 20l6-8M36 22l8-6" stroke="#c9bfae" stroke-width="1"/>`;
+function conceptPic(k){
+  const S=c=>`<svg viewBox="0 0 150 96" aria-hidden="true">${c}</svg>`;
+  if(k==='cool')return S(`<path d="M18 72Q18 40 40 36Q50 20 62 36Q74 44 66 72Z" fill="#ff7a3d" stroke="#d1401b" stroke-width="3"/><path d="M28 60q8-6 16 0t16 0" fill="none" stroke="#ffd23f" stroke-width="3"/><path d="M76 54H98" stroke="#4aa3df" stroke-width="5" stroke-linecap="round"/><path d="M92 46l9 8-9 8" fill="none" stroke="#4aa3df" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 74L112 46L126 38L140 46L142 74Z" fill="#c9c3bd" stroke="#7d746b" stroke-width="3"/><g fill="#3a2a1c"><circle cx="120" cy="56" r="2.5"/><circle cx="132" cy="64" r="2.5"/><circle cx="124" cy="68" r="2"/></g><text x="102" y="30" font-size="16">❄</text>`);
+  if(k==='xtal')return S(`<g stroke-width="2.5"><rect x="12" y="20" width="56" height="56" rx="8" fill="#eadfd7" stroke="#9a8a80"/><rect x="82" y="20" width="56" height="56" rx="8" fill="#eadfd7" stroke="#9a8a80"/></g><g fill="#2f2b2a"><rect x="20" y="28" width="14" height="10"/><rect x="44" y="50" width="16" height="12"/><rect x="24" y="56" width="10" height="12"/></g><g fill="#f2a9a0"><rect x="44" y="28" width="12" height="12"/></g><g fill="#2f2b2a">${[...Array(30)].map((_,i)=>`<circle cx="${88+(i*7)%46}" cy="${26+Math.floor(i/6)*10+(i%2)*3}" r="1.6"/>`).join('')}</g><text x="40" y="92" text-anchor="middle" font-size="12" font-weight="900" fill="#3a2a1c">천천히</text><text x="110" y="92" text-anchor="middle" font-size="12" font-weight="900" fill="#3a2a1c">빨리</text>`);
+  if(k==='layer')return S(`<path d="M10 20H140V82H10Z" fill="#e2c08d"/>${['#c99a5a','#a9b8c9','#e9d3a8','#9c8268','#d6b77e'].map((c,i)=>`<rect x="10" y="${20+i*12.4}" width="130" height="12.4" fill="${c}"/>`).join('')}<path d="M10 20H140V82H10Z" fill="none" stroke="#8f7853" stroke-width="3"/>`);
+  if(k==='fossil')return S(`${['#e2c08d','#cdb894','#e9d3a8','#c4a878'].map((c,i)=>`<rect x="10" y="${16+i*17}" width="130" height="17" fill="${c}"/>`).join('')}<g transform="translate(75 50)" fill="#f4ead8" stroke="#6c5c4c" stroke-width="2"><path d="M-20 10Q-22-14 0-18Q22-14 20 10Z"/><path d="M-12 8L-8-14M-4 9L-2-17M4 9L2-17M12 8L8-14" fill="none"/></g><path d="M10 16H140V84H10Z" fill="none" stroke="#8f7853" stroke-width="3"/>`);
+  if(k==='band')return S(`<path d="M10 16H140V84H10Z" fill="#e4ddd6"/>${[22,38,54,70].map((y,i)=>`<path d="M10 ${y}Q40 ${y-8} 75 ${y}T140 ${y}" fill="none" stroke="${i%2?'#3a3634':'#a99bc4'}" stroke-width="8"/>`).join('')}<path d="M10 16H140V84H10Z" fill="none" stroke="#6a5a8c" stroke-width="3"/>`);
+  if(k==='press')return S(`<rect x="48" y="28" width="54" height="40" rx="6" fill="#a99bc4" stroke="#6a5a8c" stroke-width="3"/><path d="M54 40q12-6 24 0t20 0M54 54q12-6 24 0t20 0" fill="none" stroke="#51436e" stroke-width="3"/><g fill="#e2574b"><path d="M75 4v14h-8l8 9 8-9h-8z"/><path d="M75 92V78h-8l8-9 8 9h-8z"/><path d="M14 48h18v-8l10 8-10 8v-8z"/><path d="M136 48h-18v-8l-10 8 10 8v-8z"/></g><text x="10" y="22" font-size="18">🔥</text>`);
+  return S('');
 }
 
-/* ---------- 여행하기 ---------- */
-function moveTok(from,to,done){
-  const tok=$('#tok');if(RM||!tok){done();return}
-  const A=NODE[from],B=NODE[to];if(from===to){done();return}
-  const t0=performance.now(),D=650;
-  (function f(t){const p=Math.min(1,(t-t0)/D),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,x=A.x+(B.x-A.x)*e,y=A.y+(B.y-A.y)*e-Math.sin(Math.PI*p)*40;tok.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);if(p<1)requestAnimationFrame(f);else done()})(t0);
+/* ---------- 기록 ---------- */
+const REC={s:0,n:0};
+const changed=()=>dispatchEvent(new Event('sc-change'));
+function showBest(){$('#best').innerHTML=REC.s?`60초 도전 최고 기록: <b>${REC.s}점</b> (${REC.n}개 맞힘)`:'처음이라면 <b style="font-size:18px;color:#11a27a">연습하기</b>부터 해 봐요!'}
+
+/* ---------- 놀이 ---------- */
+const G={mode:'',deck:[],i:0,cur:null,score:0,ok:0,combo:0,maxc:0,first:0,miss:[],wrong:false,busy:false,t:60,tick:0,res:[]};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function practiceDeck(){
+  /* 상자마다 4장: 암석 카드 3장 + 특징 카드 1장 (특징 카드는 두 장 중 하나) */
+  const d=[];for(const t of KEYS){const rocks=shuffle(CARDS.filter(c=>c.t===t&&c.n)).slice(0,3),con=pick(CARDS.filter(c=>c.t===t&&!c.n));d.push(...rocks,con)}
+  return shuffle(d);
 }
-function act(k,sed,el){
-  if(G.won||G.busy)return;au();
-  const r=apply(G.s,k,sed);
-  if(r.choose){SFX.tap();G.picking=true;const th=tutHint();cards(null,G.hintS||(th&&th.sed));say(`<span>퇴적물이 위에 쌓인 무게로 다져지고 굳어질 거야.</span><span class="call">어떤 퇴적물인지 골라 줘! <b>${LV[G.lv].to}</b>${LV[G.lv].all?'':'의 재료는?'}</span>`);return}
-  if(r.no){SFX.no();if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}say(`<span class="no">${eun(G.s)} 지금 ${CAT[ROCK[G.s]]} 상태야.</span><span class="call">${r.no}</span>`,'oops');return}
-  const from=G.s,ef=ROCK[from],et=ROCK[r.to],label=k==='com'?`${SEDI.find(x=>x.k===sed).n} 굳음`:CBY[k].n;
-  G.picking=false;G.busy=true;G.hintK=null;G.hintS=null;cards();SFX.go();
-  G.path.push({k,sed,from,to:r.to,ef,et,label});
-  const msg=story(from,k,r.to,sed);
-  // 화살표를 먼저 밝히고 몽이가 이동
-  G.s=from;draw();G.s=r.to;
-  moveTok(ef,et,()=>{G.busy=false;G.seen.add(et);curSkin=skinOf(r.to);draw();{const th=tutHint();cards(th&&th.k,th&&th.sed)}
-    const L=LV[G.lv];
-    if(goalMet(L)){win(msg);return}
-    say(`<span>${msg}</span>`+(L.all?`<span class="call">남은 상태: ${['sdm','sed','met','mag','ign'].filter(c=>!G.seen.has(c)).map(c=>CAT[c]).join(', ')||'없음 → 이제 '+L.to+'로!'}</span>`:''));
+function screen(w){$('#home').hidden=w!=='home';$('#play').hidden=w!=='play';$('#result').hidden=w!=='result'}
+function stats(){$('#sc').textContent=G.score;$('#ok').textContent=G.ok;$('#cb').textContent=G.combo}
+function boxes(){
+  $('#boxes').innerHTML=KEYS.map((t,i)=>`<button class="box ${t}" data-t="${t}" aria-label="${CAT[t]} 상자"><span class="lid"></span><span class="num">${i+1}</span><b>${CAT[t]}</b><span class="key">${KEYTXT[t]}</span><span class="cnt" id="n-${t}">0장</span></button>`).join('');
+}
+const cnt={ign:0,sed:0,met:0};
+function start(mode){
+  clearInterval(G.tick);
+  Object.assign(G,{mode,i:0,score:0,ok:0,combo:0,maxc:0,first:0,miss:[],wrong:false,busy:false,t:60,res:[]});
+  G.deck=mode==='p'?practiceDeck():shuffle(CARDS);
+  KEYS.forEach(k=>cnt[k]=0);curSkin='rock';
+  boxes();screen('play');stats();
+  $('#mtag').textContent=mode==='p'?'연습':'60초 도전';
+  $('#timer').hidden=mode==='p';$('#prog').hidden=mode!=='p';$('#left').hidden=mode!=='c';
+  if(mode==='p'){$('#prog').innerHTML=G.deck.map(()=>'<i></i>').join('')}
+  else{$('#left').textContent='60초';$('#tbar').style.width='100%';$('#timer').classList.remove('low');
+    G.tick=setInterval(()=>{if(!$('#how').hidden||document.hidden)return;G.t-=.25;$('#tbar').style.width=Math.max(0,G.t/60*100)+'%';$('#left').textContent=Math.ceil(Math.max(0,G.t))+'초';$('#timer').classList.toggle('low',G.t<=10);if(G.t<=10&&Math.abs(G.t-Math.round(G.t))<.01&&G.t>0)SFX.tap();if(G.t<=0)finish()},250)}
+  say(mode==='p'?`<span>카드를 읽고 <b>알맞은 상자</b>를 눌러 봐!</span><span class="call">상자에 적힌 힌트를 보면 쉬워.</span>`:`<span><b>60초 도전</b> 시작!</span><span class="call">연속 3개째부터는 보너스 +5점!</span>`);
+  deal();
+}
+function deal(){
+  if(G.mode==='p'&&G.i>=G.deck.length){finish();return}
+  if(G.mode==='c'&&G.i>=G.deck.length){G.deck=shuffle(CARDS);G.i=0}
+  const c=G.cur=G.deck[G.i];G.wrong=false;G.busy=false;
+  $('#deck').innerHTML=`<div class="card pop" id="card" role="group" aria-label="${c.n?c.n+', ':''}${c.c}">
+    <div class="pic">${rockPic(c.p)}</div>
+    ${c.n?`<div class="nm">${c.n}</div>`:`<div class="nm cc">이런 암석은?</div>`}
+    <div class="cl">${c.c}</div>
+    <div class="tip">어느 상자에 넣을까요?</div></div>`;
+  $('#boxes').setAttribute('aria-disabled','false');
+  $$('.box').forEach(b=>b.classList.remove('right','wrong','good','over'));
+  drag($('#card'));
+}
+function subj(c){return c.n?eun(c.n):'이 특징은'}
+function answer(t){
+  if(G.busy||!G.cur)return;const c=G.cur,box=$(`.box.${t}`),card=$('#card');
+  if(t===c.t){
+    G.busy=true;$('#boxes').setAttribute('aria-disabled','true');
+    let gain=0,bonus=0;
+    if(!G.wrong){G.ok++;G.combo++;G.maxc=Math.max(G.maxc,G.combo);gain=10;if(G.mode==='c'&&G.combo>=3){bonus=5}G.score+=gain+bonus;if(G.mode==='p')G.first++}
+    if(G.mode==='p'){const d=$$('#prog i')[G.i];if(d)d.className=G.wrong?'re':'ok'}
+    cnt[t]++;$(`#n-${t}`).textContent=cnt[t]+'장';
+    box.classList.remove('right');box.classList.add('good');SFX.go();stats();
+    curSkin=t;
+    const head=G.wrong?`<span class="ok">그렇지! 이번엔 맞았어.</span>`:`<span class="ok">${pick(PRAISE)}${gain?` +${gain}점`:''}${bonus?` <b>보너스 +${bonus}</b>`:''}</span>`;
+    say(`${head}<span class="call">${c.n?`<b>${c.n}</b>: `:''}${c.w}</span>`,'joy');
+    if(G.combo&&G.combo%5===0&&!G.wrong)rain(40);
+    const br=box.getBoundingClientRect(),cr=card.getBoundingClientRect();
+    card.classList.remove('pop','drag','back');card.classList.add('fly');
+    card.style.transform=`translate(${br.left+br.width/2-(cr.left+cr.width/2)}px,${br.top+br.height/2-(cr.top+cr.height/2)}px) scale(.25)`;
+    G.i++;setTimeout(deal,G.mode==='p'?650:420);
+    return;
+  }
+  /* 틀림 */
+  SFX.no();box.classList.remove('wrong');void box.offsetWidth;box.classList.add('wrong');
+  if(card){card.classList.remove('shake','pop');void card.offsetWidth;card.classList.add('shake');card.style.transform=''}
+  if(G.wrong)return;
+  G.wrong=true;G.combo=0;stats();if(!G.miss.includes(c))G.miss.push(c);
+  $(`.box.${c.t}`).classList.add('right');
+  say(`<span class="no">아쉬워! ${subj(c)} ${CAT[t]}이 아니라 <b>${CAT[c.t]}</b>이야.</span><span class="call">${c.w}${G.mode==='p'?' 반짝이는 상자를 눌러 봐!':''}</span>`,'oops');
+  if(G.mode==='c'){G.busy=true;$('#boxes').setAttribute('aria-disabled','true');setTimeout(()=>{if(G.mode!=='c'||G.cur!==c||$('#play').hidden)return;G.busy=false;answer(c.t)},1600)}
+}
+function finish(){
+  clearInterval(G.tick);G.busy=true;G.cur=null;$('#boxes').setAttribute('aria-disabled','true');
+  let rec=false;
+  if(G.mode==='c'&&(G.score>REC.s||(G.score===REC.s&&G.ok>REC.n))){REC.s=G.score;REC.n=G.ok;rec=G.score>0;changed()}
+  showBest();SFX.win();rain(rec?160:90);curSkin='rock';
+  const miss=G.miss.length?`<div class="miss"><h3>다시 보면 좋은 카드</h3>${G.miss.map(c=>`<div>${c.n?`<b>${c.n}</b> · `:''}${c.c} → <i style="background:var(--${c.t})">${CAT[c.t]}</i></div>`).join('')}</div>`:'';
+  if(G.mode==='p'){
+    const all=G.first===G.deck.length;
+    $('#result').innerHTML=`<h2>연습 끝!</h2><div class="big">${G.first} / ${G.deck.length}</div><div class="sub">한 번에 맞힌 카드 수예요.</div>${miss}<div class="row"><button class="go c" data-go="c">60초 도전하기</button><button class="go p" data-go="p">한 번 더 연습</button><button class="go h" data-go="h">처음 화면</button></div>`;
+    say(all?`<span class="ok">모두 한 번에 맞혔어! 대단해!</span><span class="call">이제 <b>60초 도전</b>을 해 볼까?</span>`:`<span>잘했어! 틀린 카드를 한 번 더 읽어 봐.</span><span class="call">준비되면 <b>60초 도전</b>!</span>`,'joy');
+  }else{
+    $('#result').innerHTML=`<h2>${rec?'최고 기록!':'시간 끝!'}</h2><div class="big">${G.score}점</div><div class="sub">맞힌 카드 ${G.ok}장 · 최고 연속 ${G.maxc}번${REC.s?` · 내 최고 ${REC.s}점`:''}</div>${miss}<div class="row"><button class="go c" data-go="c">다시 도전</button><button class="go p" data-go="p">연습하기</button><button class="go h" data-go="h">처음 화면</button></div>`;
+    say(rec?`<span class="ok">새 최고 기록이야!</span><span class="call">${G.score}점을 기록했어.</span>`:`<span>수고했어!</span><span class="call">틀린 카드를 읽고 다시 도전해 봐.</span>`,'joy');
+  }
+  screen('result');
+}
+
+/* ---------- 끌어다 놓기 ---------- */
+function boxAt(x,y){return $$('.box').find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})}
+function drag(card){
+  let st=null,on=false;
+  card.addEventListener('pointerdown',e=>{if(G.busy)return;st={x:e.clientX,y:e.clientY,id:e.pointerId};on=false;card.setPointerCapture(e.pointerId)});
+  card.addEventListener('pointermove',e=>{
+    if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(!on&&Math.hypot(dx,dy)>8){on=true;card.classList.remove('pop','shake','back');card.classList.add('drag')}
+    if(!on)return;card.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/30}deg)`;
+    const b=boxAt(e.clientX,e.clientY);$$('.box').forEach(x=>x.classList.toggle('over',x===b));
   });
+  const up=e=>{
+    if(!st||e.pointerId!==st.id)return;const was=on;st=null;on=false;card.classList.remove('drag');$$('.box').forEach(x=>x.classList.remove('over'));
+    if(!was){say(`<span>카드를 <b>상자로 끌어다 놓거나</b>,</span><span class="call">아래 상자를 눌러 봐!</span>`);return}
+    const b=e.type==='pointerup'?boxAt(e.clientX,e.clientY):null;
+    if(b){card.classList.add('back');answer(b.dataset.t)}else{card.classList.add('back');card.style.transform=''}
+  };
+  card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);
 }
-function win(msg){
-  const L=LV[G.lv],n=starsFor(L);G.won=true;draw();cards();
-  if(n>REC.best[G.lv]){REC.best[G.lv]=n;changed()}strip();SFX.win();rain(150);
-  say(`<span class="ok">${pick(PRAISE)}</span><span class="call">${msg}</span>`,'joy');
-  const last=G.lv===LV.length-1;
-  $('#done').hidden=false;$('#dst').innerHTML=starTxt(n);
-  $('#dinfo').textContent=`${last?'모두 통과!':(G.lv+1)+'단계 성공!'} 여행 ${G.path.length}번 (가장 짧게는 ${L.min}번)${G.hint?' · 힌트 사용':''}`;
-  $('#nx').textContent=last?'1단계로 ▶':'다음 단계 ▶';
-}
-$('#nx').onclick=()=>{SFX.tap();load(G.lv===LV.length-1?0:G.lv+1)};
-$('#again').onclick=()=>{SFX.tap();load(G.lv)};
-$('#cards').addEventListener('click',e=>{
-  const pk=e.target.closest('[data-s]');if(pk){if(!pk.dataset.s){SFX.tap();G.picking=false;cards();say(`<span>다른 과정을 골라도 돼.</span>`);return}act('com',pk.dataset.s,pk);return}
-  const c=e.target.closest('.card');if(c)act(c.dataset.k,null,c);
-});
-$('#lvs').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;SFX.tap();load(+b.dataset.i)});
-$('#reset').onclick=()=>{SFX.tap();load(G.lv)};
-const how=on=>{$('#how').hidden=!on;if(on)$('#howgo').focus()};
+
+/* ---------- 단추 ---------- */
+$('#boxes').addEventListener('click',e=>{const b=e.target.closest('.box');if(b)answer(b.dataset.t)});
+addEventListener('keydown',e=>{if($('#play').hidden||!$('#how').hidden)return;const i='123'.indexOf(e.key);if(i>=0)answer(KEYS[i])});
+$('#mp').onclick=()=>{au();SFX.tap();start('p')};
+$('#mc').onclick=()=>{au();SFX.tap();start('c')};
+$('#result').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.tap();const g=b.dataset.go;if(g==='h')home();else start(g)});
+function home(){clearInterval(G.tick);G.cur=null;G.mode='';screen('home');showBest();curSkin='rock';say(`<span>나는 <b>몽이</b>야!</span><span class="call">암석 카드를 화성암·퇴적암·변성암 상자에 나누어 담아 줘.</span>`)}
+$('#homebtn').onclick=()=>{SFX.tap();home()};
+function how(o){$('#how').hidden=!o;if(o)$('#howgo').focus()}
 $('#howbtn').onclick=()=>{SFX.tap();how(true)};
 $('#howgo').onclick=e=>{e.stopPropagation();au();SFX.tap();how(false)};
-$('#how').onclick=e=>{if(e.target.id==='how')how(false)};
-
-/* 가장 짧은 길 (힌트·풀이 확인용) */
-function solve(L,s0=G.s,seen0=G.seen){
-  const key=(s,m)=>s+'|'+m,mask=set=>['ign','sdm','sed','met','mag'].map(c=>set.has(c)?1:0).join('');
-  const st={s:s0,m:mask(seen0),p:[]},q=[st],vis=new Set([key(st.s,st.m)]);
-  const ok=(s,m)=>s===L.to&&(!L.all||m==='11111');
-  if(ok(st.s,st.m))return [];
-  while(q.length){const u=q.shift();
-    for(const c of CARD)for(const sed of c.k==='com'?['sand','mud','lime','gravel']:[null]){const r=apply(u.s,c.k,sed);if(!r||!r.to)continue;
-      const idx=['ign','sdm','sed','met','mag'].indexOf(ROCK[r.to]),m=u.m.slice(0,idx)+'1'+u.m.slice(idx+1),kk=key(r.to,m);if(vis.has(kk))continue;vis.add(kk);
-      const p=[...u.p,{k:c.k,sed}];if(ok(r.to,m))return p;q.push({s:r.to,m,p})}}
-  return null;
-}
-$('#hint').onclick=()=>{
-  if(G.won||G.busy)return;SFX.tap();const p=solve(LV[G.lv]);if(!p||!p.length)return;
-  G.hint=true;const h=p[0];
-  if(G.picking&&h.k==='com'){cards(null,h.sed);say(`<span>반짝이는 퇴적물을 골라 봐!</span><span class="call">(힌트를 쓰면 별은 2개까지)</span>`);return}
-  G.picking=false;G.hintS=h.sed;cards(h.k);say(`<span>반짝이는 카드를 골라 봐!</span><span class="call">(힌트를 쓰면 별은 2개까지)</span>`);
-};
-window.__rock={LV,solve,G};
+$('#how').addEventListener('click',e=>{if(e.target.id==='how')how(false)});
+window.__rock={CARDS,G,answer,start};
 
 /* ---------- 시작 ---------- */
-load(0);how(true);
+home();how(true);
 run({
-  lesson:'u2-12',main:$('#gm'),titles:['암석의 여행'],prefix:'rock-',
+  lesson:'u2-12',main:$('#gm'),titles:['암석 분류 상자'],prefix:'rock-',
   done:()=>true,
-  collect:()=>[{k:'rock_s',l:'모은 별 (33개 중)',v:total()?String(total()):''},{k:'rock_n',l:'깬 단계 수 (11단계 중)',v:REC.best.some(v=>v)?String(REC.best.filter(v=>v).length):''},{k:'rock_p',l:'단계별 별',v:REC.best.some(v=>v)?REC.best.join(''):''}],
-  ready:c=>{if(c.demo)return;const p=c.saved('rock_p');if(p&&/^[0-3]{11}$/.test(p)){REC.best=[...p].map(Number);const nx=REC.best.findIndex(v=>!v);load(nx<0?0:nx)}}
+  collect:()=>[{k:'rock2_s',l:'60초 도전 최고 점수',v:REC.s?String(REC.s):''},{k:'rock2_n',l:'60초 도전 최고 맞힌 개수',v:REC.s?String(REC.n):''}],
+  ready:c=>{if(c.demo)return;const s=+c.saved('rock2_s')||0,n=+c.saved('rock2_n')||0;if(s>REC.s){REC.s=s;REC.n=n;showBest()}}
 });
 </script>
 </body>
