@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>과학 방탈출: 사라진 보석</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class.css">
+<style>
+/* 2·3단원 정리 놀이: 방 6개의 자물쇠를 풀어 비밀번호 6자리를 모아 탈출한다 */
+:root{color-scheme:light;--ink:#2a2140;--soft:#6f668c;--line:#e2dcf3;--pink:#e8577f;--mint:#11a27a;--coral:#ff6b5e;--u2:#c48a2c;--u3:#3f7fe0}
+*{box-sizing:border-box;min-width:0}
+body{background:#f3f0fb;color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;margin:0}
+.sc-stage{background:#f3f0fb}
+#gm button{font:inherit;color:inherit;cursor:pointer}
+#gm>section{font-size:16px;line-height:1.45}
+.rw{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
+.side{display:flex;flex-direction:column;gap:10px}
+.host{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ch{width:96px;aspect-ratio:1}
+.ch svg{width:100%;height:100%;display:block}
+.hop{animation:hop .5s ease 2}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 12px;width:100%;min-height:6em;font-size:15px}
+.bubble::before{content:"";position:absolute;left:50%;top:-10px;width:16px;height:16px;background:#fff;border-left:2px solid var(--line);border-top:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.bubble b{font:400 1.2em/1.2 Jua,sans-serif;color:#7b5cc4}
+.bubble .ok{color:var(--mint);font-weight:700}
+.bubble .no{color:var(--coral);font-weight:700}
+.bubble .call{display:block;margin-top:3px}
+.inv{background:#2a2140;color:#fff;border-radius:18px;padding:8px 10px;text-align:center}
+.inv small{font-weight:700;opacity:.8;font-size:12px}
+.digits{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px}
+.digits span{background:#3d3360;border-radius:8px;font:400 24px/1.5 Jua,sans-serif;color:#ffd23f}
+.digits span.e{color:#6f668c}
+.stats{display:flex;justify-content:space-between;font-weight:700;color:var(--soft)}
+.stats b{color:var(--ink);font:400 22px Jua,sans-serif}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+#gm .btn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;min-height:40px;font-weight:700;font-size:14px}
+#gm .btn:disabled{opacity:.45}
+.view[hidden]{display:none}
+.card0{background:#fff;border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card0 h2{margin:0;font:400 32px Jua,sans-serif;color:#7b5cc4}
+.card0 .lead{margin:0;font-weight:700;color:var(--soft)}
+#gm .go{border:0;border-radius:999px;padding:10px 30px;font:400 24px Jua,sans-serif;color:#fff;background:var(--pink);box-shadow:0 4px 0 #b83a5e;align-self:center}
+#gm .go:disabled{background:#c9c4dc;box-shadow:none}
+/* 문 지도 */
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#gm .door{border:0;border-radius:22px 22px 10px 10px;background:linear-gradient(#fff,#f6f3ff);padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 0 0 3px var(--c) inset,0 5px 0 var(--c);position:relative}
+#gm .door .ic{font-size:34px;line-height:1.2}
+#gm .door b{font:400 22px Jua,sans-serif}
+#gm .door small{font-size:12.5px;font-weight:700;color:var(--soft)}
+#gm .door .no{position:absolute;left:10px;top:8px;font:400 18px Jua,sans-serif;color:var(--c)}
+#gm .door .lk{position:absolute;right:10px;top:6px;font-size:20px}
+#gm .door.u2{--c:var(--u2)}
+#gm .door.u3{--c:var(--u3)}
+#gm .door.done{background:#e6f7f1;box-shadow:0 0 0 3px var(--mint) inset,0 5px 0 var(--mint)}
+#gm .door.done .dg{font:400 26px Jua,sans-serif;color:var(--mint)}
+#gm .final{border:0;border-radius:22px;background:#2a2140;color:#fff;padding:14px;font:400 26px Jua,sans-serif;box-shadow:0 5px 0 #150f24;display:flex;align-items:center;justify-content:center;gap:10px}
+#gm .final:disabled{opacity:.5}
+/* 방 */
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rhead .tag{border-radius:999px;padding:2px 12px;font-weight:900;color:#fff;font-size:13px}
+.rhead h2{margin:0;font:400 30px Jua,sans-serif;flex:1}
+.story{margin:0;background:#f6f3ff;border-radius:14px;padding:8px 12px;font-weight:700}
+.puz{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:10px;background:#faf9ff;border:2px solid var(--line);border-radius:16px;padding:8px 10px;flex-wrap:wrap}
+.item>b{font-size:17px;min-width:150px}
+.item .ems{font-size:26px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+#gm .op{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:15px;min-height:40px}
+#gm .op.on{background:#7b5cc4;border-color:#7b5cc4;color:#fff}
+.item.bad{border-color:var(--coral);background:#fff1ef}
+.item.good{border-color:var(--mint);background:#e9f8f2}
+.chk{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
+#gm .okb{border:0;border-radius:999px;padding:8px 30px;font:400 22px Jua,sans-serif;color:#fff;background:#7b5cc4;box-shadow:0 4px 0 #563d9c}
+.msg{margin:0;text-align:center;font-weight:700;min-height:1.4em}
+.msg.no{color:var(--coral)}.msg.yes{color:var(--mint)}
+.multi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gm .mc{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px;text-align:left;font-weight:700;font-size:15px}
+#gm .mc.on{border-color:#7b5cc4;background:#f0ebff;box-shadow:0 0 0 2px #7b5cc4 inset}
+#gm .mc.bad{border-color:var(--coral);background:#fff1ef}
+.svgbox{background:#14122a;border-radius:18px;padding:6px}
+.svgbox svg{display:block;width:100%;height:auto;max-height:330px}
+.lights{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#gm .lt{border:3px solid var(--c);background:#fff;border-radius:999px;padding:6px 16px;font-weight:900;color:var(--c);min-height:44px}
+#gm .lt.on{background:var(--c);color:#fff}
+.target{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:18px}
+.target i{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #2a2140;display:inline-block}
+.waves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wv{background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.wv svg{width:100%;height:70px}
+.wv b{font:400 22px Jua,sans-serif}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px;margin:0 auto}
+.pad input{font:400 34px Jua,sans-serif;text-align:center;border:3px solid var(--line);border-radius:14px;padding:4px 0;width:100%}
+.won{text-align:center;align-items:center}
+.won .big{font:400 52px/1 Jua,sans-serif;color:var(--pink)}
+/* 놀이 방법 */
+#how{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:rgba(243,240,251,.85);padding:16px}
+#how[hidden]{display:none!important}
+.hbox{background:#fff;border:3px solid #7b5cc4;border-radius:28px;padding:18px 22px;max-width:660px;width:100%;font-family:"Noto Sans KR",sans-serif;color:#2a2140;text-align:center}
+.hbox h2{font:400 32px Jua,sans-serif;margin:0 0 10px;color:#7b5cc4}
+.hsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hstep{background:#f6f3ff;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:15px;line-height:1.4}
+.hstep i{font:400 24px Jua,sans-serif;font-style:normal;color:#fff;background:#e8577f;border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.hstep .e{font-size:40px;line-height:1}
+#howgo{margin-top:14px;font:400 24px Jua,sans-serif;padding:10px 40px;border:0;border-radius:999px;background:#e8577f;color:#fff;cursor:pointer}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.shake{animation:shake .4s}
+@media(max-width:760px){.rw{grid-template-columns:1fr;gap:8px}.host{flex-direction:row}.ch{width:58px;flex:none}.bubble{min-height:4.4em;font-size:14px}.bubble::before{left:-10px;top:50%;transform:translateY(-50%) rotate(-45deg)}.doors{grid-template-columns:repeat(2,minmax(0,1fr))}.multi{grid-template-columns:1fr}.item>b{min-width:0;width:100%}.side{display:grid;grid-template-columns:1fr 1fr}.host{grid-column:1/-1}}
+@media(max-width:600px){.hsteps{grid-template-columns:1fr}.hstep{flex-direction:row;text-align:left}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="gm">
+  <section id="s-esc"><div class="rw" data-keep>
+    <div class="side">
+      <div class="host"><div class="ch" id="ch"></div><div class="bubble" id="say" aria-live="polite"></div></div>
+      <div class="inv"><small>모은 비밀번호 (방 1 → 6)</small><div class="digits" id="digits"></div></div>
+      <div class="stats"><span>시간 <b id="tm">0:00</b></span><span>힌트 <b id="hn">0</b></span></div>
+      <div class="row"><button class="btn" id="howbtn">놀이 방법</button><button class="btn" id="mapbtn">문 목록</button><button class="btn" id="snd">소리 켬</button></div>
+    </div>
+    <div>
+      <div class="view card0" id="v-start">
+        <h2>🔐 사라진 보석</h2>
+        <p class="lead">과학관의 보석 「빛의 돌」이 사라지고, 우리는 실험실에 갇혔어요! 방 6개의 자물쇠를 풀어 <b>비밀번호 6자리</b>를 모으고 마지막 문을 열어 탈출해요.</p>
+        <p class="lead" id="bestline"></p>
+        <button class="go" id="start">탈출 시작!</button>
+      </div>
+      <div class="view card0" id="v-map" hidden>
+        <h2>어느 방부터 열어 볼까?</h2>
+        <p class="lead">어느 방부터 풀어도 괜찮아요. 방을 풀면 숫자가 하나씩 나와요.</p>
+        <div class="doors" id="doors"></div>
+        <button class="final" id="final">🚪 마지막 문 열기</button>
+      </div>
+      <div class="view card0" id="v-room" hidden></div>
+    </div>
+  </div></section>
+</main>
+<div id="how" class="celebrate" hidden><div class="hbox" role="dialog" aria-labelledby="howt"><h2 id="howt">놀이 방법</h2><div class="hsteps">
+  <div class="hstep"><i>1</i><span class="e">🚪</span><span><b>문</b>을 하나 골라 들어가요.</span></div>
+  <div class="hstep"><i>2</i><span class="e">🧩</span><span>방 안의 <b>문제</b>를 풀면 숫자가 나와요. 막히면 <b>힌트</b>!</span></div>
+  <div class="hstep"><i>3</i><span class="e">🔢</span><span>숫자 6개를 <b>방 번호 순서</b>대로 넣으면 탈출!</span></div>
+</div><p style="margin:12px 0 0;font-weight:700;color:#6f668c">힌트를 쓰면 시간이 30초 더해져요. 빨리 탈출할수록 좋아요.</p><button id="howgo">알겠어요!</button></div></div>
+<canvas id="fx" class="celebrate"></canvas>
+<script type="module">
+import { run } from "./core.js";
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28>0};
+const ga=w=>w+(bat(w)?'이':'가'),eun=w=>w+(bat(w)?'은':'는'),ul=w=>w+(bat(w)?'을':'를'),ro=w=>w+(bat(w)&&(w.charCodeAt(w.length-1)-0xac00)%28!==8?'으로':'로');
+
+/* ---------- 캐릭터 몽이 (동글동글한 몽돌) : 상태마다 옷(무늬)이 바뀐다 ---------- */
+const SKIN={
+  rock:{f:'#b9b2ab',s:'#857c73',pat:'<g fill="#8f877e"><circle cx="36" cy="92" r="3"/><circle cx="84" cy="96" r="2.5"/><circle cx="92" cy="80" r="2"/><circle cx="28" cy="76" r="2"/></g>'},
+  ign:{f:'#c9c3bd',s:'#7d746b',pat:'<g fill="#5b524a"><circle cx="34" cy="90" r="3"/><circle cx="86" cy="94" r="3"/><circle cx="94" cy="76" r="2.4"/><circle cx="26" cy="74" r="2.2"/></g><g fill="#f3b3c4"><circle cx="46" cy="100" r="2.6"/><circle cx="74" cy="102" r="2.4"/></g>'},
+  mag:{f:'#ff7a3d',s:'#d1401b',pat:'<path d="M22 84q10-8 18 0t18 0 18 0 18 0 18 0" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>'},
+  sdm:{f:'#ecd2a1',s:'#b9965a',pat:'<g fill="#c7a46a"><circle cx="30" cy="88" r="2"/><circle cx="40" cy="98" r="1.6"/><circle cx="56" cy="104" r="2"/><circle cx="72" cy="100" r="1.6"/><circle cx="86" cy="92" r="2"/><circle cx="94" cy="80" r="1.6"/><circle cx="24" cy="76" r="1.6"/></g>'},
+  sed:{f:'#e2c08d',s:'#a57a3f',pat:'<g fill="none" stroke-width="4"><path d="M18 82H102" stroke="#c99a5a"/><path d="M22 94H98" stroke="#a9b8c9"/><path d="M30 105H90" stroke="#c99a5a"/></g>'},
+  met:{f:'#a99bc4',s:'#6a5a8c',pat:'<g fill="none" stroke="#51436e" stroke-width="3.5" stroke-linecap="round"><path d="M18 84q10-7 20 0t20 0 20 0 20 0 20 0"/><path d="M24 98q9-6 18 0t18 0 18 0 18 0"/></g>'}
+};
+function mong(e='smile',k='rock',small=false){
+  const S=SKIN[k]||SKIN.rock;
+  const eyes=e==='joy'?`<path d="M38 60q7-10 14 0M68 60q7-10 14 0" fill="none" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round"/>`
+    :e==='oops'?`<circle cx="45" cy="59" r="5" fill="#3a2a1c"/><circle cx="75" cy="59" r="5" fill="#3a2a1c"/><path d="M98 34q6 9 0 13q-6-4 0-13z" fill="#7cc8ff"/>`
+    :`<ellipse cx="45" cy="58" rx="6" ry="8" fill="#3a2a1c"/><ellipse cx="75" cy="58" rx="6" ry="8" fill="#3a2a1c"/><circle cx="47.5" cy="54.5" r="2.6" fill="#fff"/><circle cx="77.5" cy="54.5" r="2.6" fill="#fff"/>`;
+  const mouth=e==='joy'?`<path d="M52 70q8 13 16 0z" fill="#e8326f"/>`:e==='oops'?`<ellipse cx="60" cy="75" rx="4" ry="5" fill="#e8326f"/>`:`<path d="M54 71q6 6 12 0" fill="none" stroke="#3a2a1c" stroke-width="3" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"${small?' x="-30" y="-30" width="60" height="60"':''}>
+  <defs><clipPath id="mc${small?'s':''}${k}"><path d="M60 14C96 14 112 40 110 72C108 102 88 114 60 114C32 114 12 102 10 72C8 40 24 14 60 14Z"/></clipPath></defs>
+  <path d="M60 14C96 14 112 40 110 72C108 102 88 114 60 114C32 114 12 102 10 72C8 40 24 14 60 14Z" fill="${S.f}"/>
+  <g clip-path="url(#mc${small?'s':''}${k})">${S.pat}</g>
+  <path d="M60 14C96 14 112 40 110 72C108 102 88 114 60 114C32 114 12 102 10 72C8 40 24 14 60 14Z" fill="none" stroke="${S.s}" stroke-width="3.5"/>
+  <g fill="#ffa6b8" opacity=".75"><ellipse cx="32" cy="70" rx="7" ry="4.2"/><ellipse cx="88" cy="70" rx="7" ry="4.2"/></g>
+  <g transform="translate(84 20) rotate(25)"><path d="M0 0Q-4-14 8-18Q12-4 0 0Z" fill="#7cc576" stroke="#3e8a3a" stroke-width="1.4"/><path d="M0 0Q-8-12-18-8Q-12 2 0 0Z" fill="#9bd68f" stroke="#3e8a3a" stroke-width="1.4"/></g>
+  ${eyes}${mouth}</svg>`;
+}
+let face='',faceT=0,curSkin='rock';
+function say(html,e='smile'){
+  $('#say').innerHTML=html;const ch=$('#ch');
+  const key=e+curSkin;if(face!==key){ch.innerHTML=mong(e,curSkin);face=key}
+  if(e!=='smile'){ch.classList.remove('hop');void ch.offsetWidth;ch.classList.add('hop');clearTimeout(faceT);faceT=setTimeout(()=>{ch.innerHTML=mong('smile',curSkin);face='smile'+curSkin},1500)}
+}
+const PRAISE=['도착!','여행 성공!','완벽해!','암석 박사!','최고야!','딩동댕!'];
+
+/* ---------- 소리 ---------- */
+let ac=null,soundOn=true;
+function au(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(fr,at=0,d=.15,type='sine',v=.16){const a=au();if(!a||!soundOn)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const SFX={
+  tap:()=>tone(700,0,.06,'triangle',.07),
+  go:()=>{tone(523,0,.1,'triangle',.1);tone(659,.08,.1,'triangle',.1);tone(784,.16,.16,'triangle',.1)},
+  no:()=>{tone(260,0,.13,'square',.04);tone(200,.12,.2,'square',.04)},
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.15));[1047,1319,1568].forEach(f=>tone(f,.55,.8,'sine',.1))}
+};
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)SFX.tap()};
+
+/* ---------- 색종이 ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const COLS=['#ff8f45','#d9a86c','#ffd23f','#3fd8a8','#b28bff','#ff6b8b'];
+function fit(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d}
+fit();addEventListener('resize',fit);
+function add(p){parts.push({r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:7+Math.random()*9,c:pick(COLS),k:rnd(3),life:0,...p});if(!raf)raf=requestAnimationFrame(step)}
+function rain(n=140){n=RM?20:n;for(let i=0;i<n;i++)add({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,g:.04})}
+function shape(p){const s=p.s/2;cx.beginPath();if(p.k===0){cx.rect(-s,-s/2,p.s,s)}else if(p.k===1){cx.arc(0,0,s*.6,0,6.3)}else{for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?s*.45:s;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath()}cx.fill()}
+function step(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+40&&p.life<300);for(const p of parts){p.life++;p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;shape(p);cx.restore()}raf=parts.length?requestAnimationFrame(step):0}
+
+/* ---------- 방 6개 (비상교육 중학교 과학 2, Ⅱ 지권의 변화 · Ⅲ 빛과 파동) ---------- */
+const ROOMS=[
+  {u:2,ic:'🌍',name:'지구계의 방',story:'선반 위 물건 다섯 개에 이름표를 붙이면 상자가 열린대요.',
+   hint:'지권은 땅과 암석, 수권은 물(바다·빙하·지하수), 기권은 공기, 생물권은 생물, 외권은 기권 바깥의 우주 공간이에요.',
+   build:(el,done)=>items(el,'각 물건은 지구계의 어느 영역일까?',['지권','수권','기권','생물권','외권'],[['⛰️','암석과 흙',0],['🧊','빙하',1],['💨','공기(대기)',2],['🐟','물고기',3],['🌙','달',4]],done)},
+  {u:2,ic:'⛰️',name:'암석의 방',story:'암석 상자 세 개의 이름을 맞혀야 서랍이 열려요.',
+   hint:'층리·화석이 보이면 퇴적암, 엽리(줄무늬)가 보이면 변성암, 마그마가 식어 굳으면 화성암이에요.',
+   build:(el,done)=>items(el,'이 암석은 어떤 암석일까?',['화성암','퇴적암','변성암'],[['📚','층리가 있고 조개 화석이 보이는 암석',1],['〰️','열과 압력을 받아 줄무늬(엽리)가 생긴 암석',2],['🌋','마그마가 땅속 깊은 곳에서 천천히 식어 결정이 큰 암석',0]],done)},
+  {u:2,ic:'🧩',name:'대륙의 방',story:'베게너의 일기장 자물쇠예요. 대륙 이동의 증거를 모두 골라요.',
+   hint:'대륙들을 하나로 붙였을 때 ‘이어지는’ 것들이 증거예요. 4개를 골라요.',
+   build:(el,done)=>multi(el,'베게너가 든 대륙 이동의 증거를 모두 골라 보자.',[['대서양 양쪽 대륙의 해안선 모양이 비슷하다',1],['멀리 떨어진 대륙에서 같은 종류의 생물 화석이 발견된다',1],['여러 대륙에 남은 빙하의 흔적을 모으면 하나로 이어진다',1],['대륙을 붙이면 끊어졌던 산맥(지질 구조)이 이어진다',1],['대륙마다 화산의 수가 다르다',0],['지구는 둥글다',0]],done)},
+  {u:3,ic:'🔦',name:'거울의 방',story:'레이저를 보석에 비추면 금고가 열려요. 거울을 돌려 봐요.',
+   hint:'입사각과 반사각은 항상 같아요. 오른쪽으로 가는 빛을 위로 꺾으려면 거울을 45° 기울여요.',
+   build:(el,done)=>mirror(el,done)},
+  {u:3,ic:'💡',name:'빛의 색 방',story:'무대 조명 세 개로 문에 적힌 색을 차례로 만들어요.',
+   hint:'빨강+초록=노랑, 초록+파랑=청록, 빨강+초록+파랑=흰색이에요.',
+   build:(el,done)=>lights(el,done)},
+  {u:3,ic:'🔊',name:'소리의 방',story:'스피커 세 개 중 알맞은 것을 골라야 문이 열려요. 소리도 들어 봐요.',
+   hint:'파동이 촘촘할수록(진동수가 클수록) 높은 소리, 위아래로 높게 출렁일수록(진폭이 클수록) 큰 소리예요.',
+   build:(el,done)=>waves(el,done)}
+];
+const U={2:['2단원','var(--u2)'],3:['3단원','var(--u3)']};
+
+/* ---------- 상태 ---------- */
+const G={code:[],got:[],hints:0,used:[],t0:0,sec:0,on:false,won:false,cur:-1};
+const REC={t:0,h:0};
+const changed=()=>dispatchEvent(new Event('sc-change'));
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function inv(){$('#digits').innerHTML=ROOMS.map((_,i)=>G.got[i]?`<span>${G.code[i]}</span>`:'<span class="e">?</span>').join('');$('#hn').textContent=G.hints;$('#tm').textContent=fmt(G.sec)}
+function show(v){['start','map','room'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#mapbtn').disabled=v!=='room'||G.won}
+function bestLine(){$('#bestline').innerHTML=REC.t?`내 최고 기록: <b style="color:#e8577f">${fmt(REC.t)}</b> (힌트 ${REC.h}개)`:''}
+function start(){
+  G.code=ROOMS.map(()=>rnd(10));G.got=ROOMS.map(()=>false);G.hints=0;G.used=ROOMS.map(()=>false);G.sec=0;G.on=true;G.won=false;G.cur=-1;
+  inv();map();say(`<span><b>탈출 시작!</b></span><span class="call">문을 하나 골라 들어가 봐. 어느 방부터 해도 돼.</span>`);
+}
+function map(){
+  G.cur=-1;show('map');
+  $('#doors').innerHTML=ROOMS.map((r,i)=>`<button class="door u${r.u}${G.got[i]?' done':''}" data-i="${i}" aria-label="방 ${i+1} ${r.name}${G.got[i]?', 풀었음':''}"><span class="no">${i+1}</span><span class="lk">${G.got[i]?'🔓':'🔒'}</span><span class="ic">${r.ic}</span><b>${r.name}</b><small>${U[r.u][0]}</small>${G.got[i]?`<span class="dg">숫자 ${G.code[i]}</span>`:''}</button>`).join('');
+  const n=G.got.filter(Boolean).length;$('#final').disabled=n<ROOMS.length;$('#final').textContent=n<ROOMS.length?`🔒 마지막 문 (숫자 ${n}/6개)`:'🚪 마지막 문 열기!';
+}
+function room(i){
+  const r=ROOMS[i];G.cur=i;show('room');
+  const v=$('#v-room');
+  v.innerHTML=`<div class="rhead"><span class="tag" style="background:${U[r.u][1]}">방 ${i+1} · ${U[r.u][0]}</span><h2>${r.ic} ${r.name}</h2></div><p class="story">${r.story}</p><div class="puz" id="puz"></div><div class="chk"><button class="btn" id="hintb">💡 힌트 보기 (+30초)</button></div>`;
+  if(G.got[i]){$('#puz').innerHTML=`<p class="msg yes">이미 푼 방이에요! 숫자는 <b style="font-size:28px">${G.code[i]}</b></p>`;}
+  else r.build($('#puz'),()=>solved(i));
+  $('#hintb').onclick=()=>{SFX.tap();if(!G.used[i]){G.used[i]=true;G.hints++;inv()}say(`<span><b>힌트</b></span><span class="call">${r.hint}</span>`)};
+  $('#hintb').hidden=G.got[i];
+  say(`<span><b>${r.name}</b></span><span class="call">${r.story}</span>`);
+}
+function solved(i){
+  G.got[i]=true;inv();SFX.win();rain(60);
+  const p=$('#puz');p.insertAdjacentHTML('beforeend',`<p class="msg yes" style="font-size:20px">🔓 자물쇠가 열렸어요! 방 ${i+1}의 숫자는 <b style="font:400 36px Jua,sans-serif;color:#e8577f">${G.code[i]}</b></p><div class="chk"><button class="go" id="back">문 목록으로</button></div>`);
+  $('#hintb').hidden=true;$('#back').onclick=()=>{SFX.tap();map()};
+  const n=G.got.filter(Boolean).length;
+  say(n<ROOMS.length?`<span class="ok">${pick(['잘했어!','대단해!','풀었다!'])}</span><span class="call">숫자 ${n}개를 모았어. 남은 방은 ${ROOMS.length-n}개!</span>`:`<span class="ok">숫자 6개를 다 모았어!</span><span class="call">이제 <b>마지막 문</b>으로 가자!</span>`,'joy');
+}
+function finalDoor(){
+  G.cur=6;show('room');const v=$('#v-room');
+  v.innerHTML=`<div class="rhead"><span class="tag" style="background:#2a2140">마지막 문</span><h2>🚪 비밀번호를 넣어요</h2></div><p class="story">방 1부터 방 6까지 <b>방 번호 순서대로</b> 숫자를 넣어요. 왼쪽 위 ‘모은 비밀번호’를 보세요.</p><div class="pad" id="pad">${ROOMS.map((_,i)=>`<input inputmode="numeric" maxlength="1" aria-label="방 ${i+1}의 숫자">`).join('')}</div><p class="msg" id="fmsg"></p><div class="chk"><button class="okb" id="open">문 열기</button></div>`;
+  const ins=[...v.querySelectorAll('#pad input')];
+  ins.forEach((x,i)=>{x.oninput=()=>{x.value=x.value.replace(/\D/g,'').slice(-1);if(x.value&&ins[i+1])ins[i+1].focus()};x.onkeydown=e=>{if(e.key==='Backspace'&&!x.value&&ins[i-1])ins[i-1].focus();if(e.key==='Enter')$('#open').click()}});
+  ins[0].focus();
+  $('#open').onclick=()=>{
+    const s=ins.map(x=>x.value).join('');if(s.length<6){$('#fmsg').className='msg no';$('#fmsg').textContent='여섯 칸을 모두 채워요.';return}
+    if(s!==G.code.join('')){SFX.no();$('#pad').classList.remove('shake');void $('#pad').offsetWidth;$('#pad').classList.add('shake');$('#fmsg').className='msg no';$('#fmsg').textContent='문이 꿈쩍도 안 해요. 방 번호 순서가 맞는지 확인해요.';say(`<span class="no">앗, 틀렸어!</span><span class="call">방 1 → 방 6 순서대로 넣었는지 봐.</span>`,'oops');return}
+    win();
+  };
+  say(`<span><b>마지막 문!</b></span><span class="call">모은 숫자를 방 번호 순서대로 넣어 봐.</span>`);
+}
+function win(){
+  G.won=true;G.on=false;const total=G.sec+G.hints*30;
+  let rec=false;if(!REC.t||total<REC.t){REC.t=total;REC.h=G.hints;rec=true;changed()}
+  SFX.win();rain(200);bestLine();
+  $('#v-room').innerHTML=`<div class="card0 won" style="padding:0"><h2>🎉 탈출 성공!</h2><p class="lead">사라진 보석 「빛의 돌」을 찾았어요! 💎</p><div class="big">${fmt(total)}</div><p class="lead">걸린 시간 ${fmt(G.sec)} + 힌트 ${G.hints}개 × 30초${rec?' · <b style="color:#e8577f">내 최고 기록!</b>':` · 내 최고 ${fmt(REC.t)}`}</p><button class="go" id="again">다시 도전</button></div>`;
+  $('#again').onclick=()=>{SFX.tap();start()};$('#mapbtn').disabled=true;
+  say(`<span class="ok">탈출 성공!</span><span class="call">2단원과 3단원 박사가 됐어!</span>`,'joy');
+}
+setInterval(()=>{if(G.on&&!G.won&&$('#how').hidden&&!document.hidden){G.sec++;$('#tm').textContent=fmt(G.sec)}},1000);
+
+/* ---------- 문제 틀 ---------- */
+function wrong(msg){SFX.no();say(`<span class="no">아직 아니야!</span><span class="call">${msg}</span>`,'oops')}
+function items(el,q,opts,list,done){
+  const pickd=list.map(()=>-1);
+  el.innerHTML=`<b>${q}</b>`+list.map(([e,t],i)=>`<div class="item" data-i="${i}"><span class="ems">${e}</span><b>${t}</b><div class="opts">${opts.map((o,j)=>`<button class="op" data-j="${j}">${o}</button>`).join('')}</div></div>`).join('')+`<div class="chk"><button class="okb">확인</button></div><p class="msg"></p>`;
+  el.querySelectorAll('.item').forEach(it=>it.addEventListener('click',e=>{const b=e.target.closest('.op');if(!b||el.dataset.ok)return;SFX.tap();pickd[+it.dataset.i]=+b.dataset.j;it.classList.remove('bad','good');it.querySelectorAll('.op').forEach(x=>x.classList.toggle('on',x===b))}));
+  el.querySelector('.okb').onclick=()=>{
+    if(el.dataset.ok)return;const m=el.querySelector('.msg');
+    if(pickd.includes(-1)){m.className='msg no';m.textContent='모두 골라 보세요.';return}
+    let n=0;el.querySelectorAll('.item').forEach((it,i)=>{const g=pickd[i]===list[i][2];n+=g;it.classList.toggle('good',g);it.classList.toggle('bad',!g)});
+    if(n===list.length){el.dataset.ok=1;el.querySelector('.chk').remove();m.remove();done()}else{m.className='msg no';m.textContent=`${n}개 맞았어요. 빨간 칸을 다시 골라 보세요.`;wrong('빨간 칸을 다시 생각해 봐. 막히면 힌트!')}
+  };
+}
+function multi(el,q,list,done){
+  const on=new Set(),need=list.filter(x=>x[1]).length;
+  el.innerHTML=`<b>${q} <small style="color:#6f668c">(${need}개)</small></b><div class="multi">${list.map(([t],i)=>`<button class="mc" data-i="${i}">${t}</button>`).join('')}</div><div class="chk"><button class="okb">확인</button></div><p class="msg"></p>`;
+  el.querySelector('.multi').addEventListener('click',e=>{const b=e.target.closest('.mc');if(!b||el.dataset.ok)return;SFX.tap();const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);b.classList.toggle('on',on.has(i));el.querySelectorAll('.mc').forEach(x=>x.classList.remove('bad'))});
+  el.querySelector('.okb').onclick=()=>{
+    if(el.dataset.ok)return;const m=el.querySelector('.msg');
+    const bad=[...on].filter(i=>!list[i][1]),hit=[...on].filter(i=>list[i][1]).length;
+    if(!bad.length&&hit===need){el.dataset.ok=1;el.querySelector('.chk').remove();m.remove();done();return}
+    bad.forEach(i=>el.querySelector(`.mc[data-i="${i}"]`).classList.add('bad'));
+    m.className='msg no';m.textContent=bad.length?'증거가 아닌 것이 섞여 있어요(빨간 칸).':`${need}개를 모두 골라야 해요. 지금 ${hit}개.`;wrong(m.textContent);
+  };
+}
+function mirror(el,done){
+  let a=75,ok=false;const M=[220,180],J=[220,34];
+  el.innerHTML=`<b>거울을 돌려 레이저를 보석 💎에 맞혀 보자.</b><div class="svgbox"><svg viewBox="0 0 400 300" id="msvg" role="img" aria-label="레이저와 거울"></svg></div><div class="chk"><button class="btn" id="mL">↺ 왼쪽으로 15°</button><button class="btn" id="mR">↻ 오른쪽으로 15°</button></div><p class="msg" id="mm"></p>`;
+  const draw=()=>{
+    const r=a*Math.PI/180,m=[Math.cos(r),-Math.sin(r)],d=[Math.cos(2*r),-Math.sin(2*r)];
+    const ts=[d[0]>0?(392-M[0])/d[0]:d[0]<0?(8-M[0])/d[0]:1e9,d[1]>0?(292-M[1])/d[1]:d[1]<0?(8-M[1])/d[1]:1e9],L=Math.min(...ts);
+    const hit=a===45;const end=hit?J:[M[0]+d[0]*L,M[1]+d[1]*L];
+    const inc=Math.abs(90-a);
+    const nv=[-Math.sin(r),-Math.cos(r)];
+    $('#msvg').innerHTML=`<rect x="4" y="160" width="30" height="40" rx="6" fill="#6f668c"/><text x="19" y="222" fill="#cfc8ea" font-size="12" text-anchor="middle">레이저</text>
+      <line x1="34" y1="180" x2="${M[0]}" y2="${M[1]}" stroke="#ff3b3b" stroke-width="4"/><line x1="${M[0]}" y1="${M[1]}" x2="${end[0].toFixed(1)}" y2="${end[1].toFixed(1)}" stroke="#ff3b3b" stroke-width="4"/>
+      <line x1="${M[0]}" y1="${M[1]}" x2="${(M[0]+nv[0]*90).toFixed(1)}" y2="${(M[1]+nv[1]*90).toFixed(1)}" stroke="#9ad1ff" stroke-width="2" stroke-dasharray="5 5"/>
+      <line x1="${(M[0]-m[0]*46).toFixed(1)}" y1="${(M[1]-m[1]*46).toFixed(1)}" x2="${(M[0]+m[0]*46).toFixed(1)}" y2="${(M[1]+m[1]*46).toFixed(1)}" stroke="#e8f4ff" stroke-width="8" stroke-linecap="round"/>
+      <text x="${J[0]}" y="${J[1]+10}" font-size="34" text-anchor="middle">💎</text>
+      <text x="300" y="250" fill="#fff" font-size="16" font-weight="700">입사각 ${inc}°</text><text x="300" y="274" fill="#fff" font-size="16" font-weight="700">반사각 ${inc}°</text>
+      <text x="${(M[0]+nv[0]*96).toFixed(1)}" y="${(M[1]+nv[1]*96).toFixed(1)}" fill="#9ad1ff" font-size="12" text-anchor="middle">법선</text>`;
+    if(hit&&!ok){ok=true;$('#mL').disabled=$('#mR').disabled=true;$('#mm').className='msg yes';$('#mm').textContent='입사각 45° = 반사각 45°! 빛이 보석에 닿았어요.';done()}
+  };
+  const turn=s=>{if(ok)return;SFX.tap();a=Math.max(15,Math.min(165,a+s));if(a===90)a+=s;draw();if(!ok){$('#mm').className='msg';$('#mm').textContent=a!==45?'아직 보석에 닿지 않았어요. 입사각과 반사각을 비교해 봐요.':''}};
+  $('#mL').onclick=()=>turn(15);$('#mR').onclick=()=>turn(-15);draw();
+}
+function lights(el,done){
+  const T=[['노랑','#ffe600',[1,1,0]],['청록','#00e5ff',[0,1,1]],['흰색','#ffffff',[1,1,1]]];let k=0,on=[0,0,0];
+  el.innerHTML=`<div class="target" id="tg"></div><div class="svgbox"><svg viewBox="0 0 400 230" role="img" aria-label="빨강·초록·파랑 조명이 겹치는 무대"><g style="isolation:isolate"><circle id="c0" cx="160" cy="95" r="80" fill="#ff0000" style="mix-blend-mode:screen"/><circle id="c1" cx="240" cy="95" r="80" fill="#00ff00" style="mix-blend-mode:screen"/><circle id="c2" cx="200" cy="160" r="80" fill="#0000ff" style="mix-blend-mode:screen"/></g></svg></div><div class="lights"><button class="lt" style="--c:#e02020" data-i="0">빨강 조명</button><button class="lt" style="--c:#13a03a" data-i="1">초록 조명</button><button class="lt" style="--c:#2050e0" data-i="2">파랑 조명</button></div><div class="chk"><button class="okb">이 색이에요!</button></div><p class="msg"></p>`;
+  const paint=()=>{on.forEach((v,i)=>{el.querySelector('#c'+i).style.opacity=v?1:0;el.querySelectorAll('.lt')[i].classList.toggle('on',!!v)});el.querySelector('#tg').innerHTML=`문에 적힌 색 ${k+1}/3: <i style="background:${T[k][1]}"></i> ${T[k][0]}`};
+  el.querySelector('.lights').addEventListener('click',e=>{const b=e.target.closest('.lt');if(!b||el.dataset.ok)return;SFX.tap();on[+b.dataset.i]^=1;paint()});
+  el.querySelector('.okb').onclick=()=>{
+    if(el.dataset.ok)return;const m=el.querySelector('.msg');
+    if(on.join()===T[k][2].join()){SFX.go();k++;on=[0,0,0];if(k===T.length){el.dataset.ok=1;el.querySelector('.chk').remove();el.querySelector('.lights').remove();m.className='msg yes';m.textContent='세 가지 색을 모두 만들었어요!';done();return}m.className='msg yes';m.textContent=`딩동댕! 다음 색은 ${T[k][0]}이에요.`;paint();return}
+    m.className='msg no';m.textContent=`아직 ${T[k][0]}이 아니에요. 조명을 켜고 꺼 봐요.`;wrong(m.textContent);
+  };
+  paint();
+}
+function waves(el,done){
+  const W=[['가',10,6,660,.09],['나',30,2,220,.25],['다',18,3.5,330,.15]];/* 이름, 진폭, 파동 수, Hz, 소리 크기 */
+  const Q=[['가장 <u>높은</u> 소리를 내는 스피커는?',0,'파동이 가장 촘촘해요(진동수가 가장 커요).'],['가장 <u>큰</u> 소리를 내는 스피커는?',1,'위아래로 가장 높게 출렁여요(진폭이 가장 커요).']];let k=0;
+  const path=(A,n)=>{let p='M0 35';for(let x=1;x<=200;x++)p+=` L${x} ${(35-A*Math.sin(x/200*n*2*Math.PI)).toFixed(1)}`;return p};
+  el.innerHTML=`<b id="wq"></b><div class="waves">${W.map(([nm,A,n],i)=>`<div class="wv"><b>${nm}</b><svg viewBox="0 0 200 70" aria-hidden="true"><path d="M0 35H200" stroke="#e2dcf3" stroke-width="1.5"/><path d="${path(A,n)}" fill="none" stroke="#7b5cc4" stroke-width="3"/></svg><button class="btn" data-p="${i}">🔊 듣기</button><button class="op" data-c="${i}">이것!</button></div>`).join('')}</div><p class="msg"></p>`;
+  const q=()=>{el.querySelector('#wq').innerHTML=`질문 ${k+1}/2: ${Q[k][0]}`};q();
+  el.querySelector('.waves').addEventListener('click',e=>{
+    const p=e.target.closest('[data-p]');if(p){const [,,,hz,v]=W[+p.dataset.p];tone(hz,0,.7,'sine',v);return}
+    const c=e.target.closest('[data-c]');if(!c||el.dataset.ok)return;const m=el.querySelector('.msg');
+    if(+c.dataset.c===Q[k][1]){SFX.go();m.className='msg yes';m.textContent=`맞아요! ${W[Q[k][1]][0]}는 ${Q[k][2]}`;k++;if(k===Q.length){el.dataset.ok=1;el.querySelectorAll('[data-c]').forEach(x=>x.remove());done();return}q();return}
+    m.className='msg no';m.textContent='다시 골라 봐요. 소리를 들어 보면 도움이 돼요.';wrong(m.textContent);
+  });
+}
+
+/* ---------- 단추 ---------- */
+$('#start').onclick=()=>{au();SFX.tap();start()};
+$('#doors').addEventListener('click',e=>{const d=e.target.closest('.door');if(!d)return;SFX.tap();room(+d.dataset.i)});
+$('#final').onclick=()=>{SFX.tap();finalDoor()};
+$('#mapbtn').onclick=()=>{SFX.tap();if(G.on&&!G.won)map()};
+function how(o){$('#how').hidden=!o;if(o)$('#howgo').focus()}
+$('#howbtn').onclick=()=>{SFX.tap();how(true)};
+$('#howgo').onclick=e=>{e.stopPropagation();au();SFX.tap();how(false)};
+$('#how').addEventListener('click',e=>{if(e.target.id==='how')how(false)});
+window.__esc={G,ROOMS,start,room,finalDoor};
+
+/* ---------- 시작 ---------- */
+show('start');inv();bestLine();how(true);
+say(`<span>나는 <b>몽이</b>야!</span><span class="call">보석이 사라졌어. 같이 방을 탈출하자!</span>`);
+run({
+  lesson:'u3-9',main:$('#gm'),titles:['과학 방탈출'],prefix:'esc-',
+  done:()=>true,
+  collect:()=>[{k:'esc_t',l:'최단 탈출 기록(초, 힌트 1개당 +30초)',v:REC.t?String(REC.t):''},{k:'esc_h',l:'그때 쓴 힌트 수',v:REC.t?String(REC.h):''}],
+  ready:c=>{if(c.demo)return;const t=+c.saved('esc_t')||0,h=+c.saved('esc_h')||0;if(t&&(!REC.t||t<REC.t)){REC.t=t;REC.h=h;bestLine()}}
+});
+</script>
+</body>
+</html>

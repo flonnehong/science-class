@@ -42,3 +42,4 @@ html.sc-on body>*:not(.sc-bar):not(.sc-stage):not(.sc-foot):not(.sc-gate):not(sc
 @media (max-width:620px){.sc-title{font-size:15px}.sc-fs{display:none}.sc-font button{min-width:34px;padding:0 6px!important}.sc-clock{font-size:15px;padding:0 7px}.sc-bar{gap:6px;padding:0 8px}.sc-home{width:34px;height:34px}.sc-who{font-size:13px}.sc-nav{padding:0 10px!important;font-size:15px!important}.sc-nav.main{min-width:96px}.sc-foot{gap:6px;padding:0 8px}.sc-steps button{width:22px!important;height:22px;font-size:11px!important}.sc-steps{gap:3px}.sc-msg{font-size:12px}}
 @media (max-width:430px){.sc-title{display:none}.sc-who{flex:1}}
 @media (prefers-reduced-motion: reduce){.sc-spin{animation:none}}
+@media (max-width:620px){.sc-steps{gap:3px}.sc-steps button{width:23px!important;height:23px;font-size:11px!important;letter-spacing:-.5px;white-space:nowrap}}

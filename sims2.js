@@ -8,6 +8,85 @@ const note = () => h("div", { class: "why" });
 const rnd = s => () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; // 늘 같은 그림이 나오게
 const graph = (c, x0, y0, w, hh, xl, yl, xmax, ymax, xs, ys) => { ln(c, [[x0, y0 - hh], [x0, y0], [x0 + w, y0]], INK, 3); T(c, xl, x0 + w / 2, y0 + 34, 16); T(c, yl, x0, y0 - hh - 14, 16); (xs || []).forEach(v => T(c, String(v), x0 + v / xmax * w, y0 + 14, 14, G, "center", 400)); (ys || []).forEach(v => { T(c, String(v), x0 - 6, y0 - v / ymax * hh, 14, G, "right", 400); ln(c, [[x0, y0 - v / ymax * hh], [x0 + w, y0 - v / ymax * hh]], "#ebe8f7", 1); }); };
 
+/* 혈액 순환 단계 모형 (6-5). 심장은 앞에서 본 모습: 우심방·우심실이 왼쪽, 좌심방·좌심실이 오른쪽 */
+const RICH = "#e01e37", POOR = "#6b1d3a";
+const CSTOP = {
+  lv: ["좌심실", 1, "<b>좌심실</b>이 수축하면 혈액이 힘차게 <b>대동맥</b>으로 나가요. 온몸까지 보내야 해서 좌심실의 벽이 가장 두꺼워요."],
+  aorta: ["대동맥", 1, "<b>대동맥</b>은 심장에서 <b>나가는</b> 혈관(동맥)이에요. 산소가 많은 <b>선홍색</b> 혈액이 온몸으로 가요."],
+  bcap: ["온몸의 모세혈관", 0, "<b>온몸의 모세혈관</b>에서 혈액이 세포에 <b>산소와 영양소</b>를 주고, 세포에서 <b>이산화 탄소와 노폐물</b>을 받아요. 그래서 <b>산소가 적은 혈액</b>이 돼요."],
+  vc: ["대정맥", 0, "<b>대정맥</b>은 심장으로 <b>들어오는</b> 혈관(정맥)이에요. 온몸을 돌고 온 산소가 적은 <b>검붉은색</b> 혈액이 흘러요."],
+  ra: ["우심방", 0, "<b>우심방</b>에 도착! 여기까지가 <b>온몸순환</b>이에요. 혈액은 판막을 지나 <b>우심실</b>로 내려가요."],
+  rv: ["우심실", 0, "<b>우심실</b>이 수축하면 혈액이 <b>폐동맥</b>으로 나가요. 여기서 <b>허파순환</b>이 시작돼요."],
+  pa: ["폐동맥", 0, "<b>폐동맥</b>은 동맥이지만 <b>산소가 적은 혈액</b>이 흘러요! 동맥은 ‘산소가 많은 혈관’이 아니라 ‘심장에서 나가는 혈관’이에요."],
+  lcap: ["폐의 모세혈관", 1, "<b>폐의 모세혈관</b>에서 혈액이 폐포로 <b>이산화 탄소</b>를 내보내고, 폐포에서 <b>산소</b>를 받아요. 그래서 <b>산소가 많은 혈액</b>이 돼요."],
+  pv: ["폐정맥", 1, "<b>폐정맥</b>은 정맥이지만 <b>산소가 많은 혈액</b>이 흘러요! 정맥은 ‘심장으로 들어오는 혈관’이에요."],
+  la: ["좌심방", 1, "<b>좌심방</b>에 도착! 여기까지가 <b>허파순환</b>이에요. 혈액은 판막을 지나 <b>좌심실</b>로 내려가 다시 온몸순환을 해요."],
+  lv2: ["좌심실", 1, "다시 <b>좌심실</b>로 돌아왔어요! <b>온몸순환 → 허파순환</b>을 거쳐 한 바퀴를 돌았어요. 혈액은 이렇게 쉬지 않고 순환해요."]
+};
+/* 경로: [x, y, 멈추는 곳] */
+const C_BODY = [[400, 240, "lv"], [470, 240], [540, 240], [540, 290, "aorta"], [540, 345], [460, 345], [320, 345, "bcap"], [180, 345], [100, 345], [100, 250, "vc"], [100, 160], [195, 160], [240, 160, "ra"]];
+const C_LUNG = [[240, 240, "rv"], [310, 240], [310, 170, "pa"], [310, 110], [220, 110], [220, 70], [320, 70, "lcap"], [420, 70], [540, 70], [540, 110, "pv"], [540, 160], [445, 160], [400, 160, "la"]];
+const C_ALL = [...C_BODY, [240, 200], ...C_LUNG, [400, 200], [400, 240, "lv2"]];
+function circStep(box, task, mode) {
+  const P = mode === "body" ? C_BODY : mode === "lung" ? C_LUNG : C_ALL;
+  const d = [0]; for (let i = 1; i < P.length; i++) d.push(d[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const stops = P.map((p, i) => p[2] ? i : -1).filter(i => i >= 0);
+  let k = 0, u = 0, auto = false, wait = 0, swapT = 0, t = 0; const seen = new Set([0]);
+  const info = note(), left = h("div");
+  const at = s => { let i = 1; while (i < d.length - 1 && d[i] < s) i++; const f = (s - d[i - 1]) / ((d[i] - d[i - 1]) || 1); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f, i - 1]; };
+  /* 산소가 많은 혈액인지: 지나온 마지막 멈춤 자리 기준 */
+  const richAt = s => { let r = CSTOP[P[stops[0]][2]][1]; for (const i of stops) { if (d[i] <= s + .5) r = CSTOP[P[i][2]][1]; } return r; };
+  const inBody = m => mode !== "lung", inLung = m => mode !== "body";
+  stage(left, 640, 420, (c, dt) => {
+    t += dt; const goal = d[stops[k]];
+    if (u < goal) { u = Math.min(goal, u + dt * 200); } else if (u > goal) u = goal;
+    const here = P[stops[k]][2], arrived = u >= goal;
+    if (arrived && (here === "bcap" || here === "lcap")) { const was = swapT; swapT += dt; if (swapT > 2.2 && was <= 2.2) { task(here === "bcap" ? "swapB" : "swapL"); btns(); } } else swapT = 0;
+    if (auto && arrived) { wait += dt; if (wait > (here === "bcap" || here === "lcap" ? 3.2 : 1.8)) { wait = 0; if (k < stops.length - 1) go(k + 1); else auto = false, btns(); } }
+    /* 폐, 온몸 */
+    rr(c, 200, 6, 240, 86, 22, inLung() ? "#ffd8de" : "#f3eff6", inLung() ? "#e88a9a" : "#ddd8e6", 2); T(c, "폐", 458, 30, 16, inLung() ? "#b3364f" : "#b9b4c8", "left"); [245, 300, 355, 410].forEach(x => { c.beginPath(); c.arc(x - 12, 30, 15, 0, 7); c.fillStyle = inLung() ? "#fff4f6" : "#f8f6fa"; c.fill(); c.strokeStyle = inLung() ? "#e88a9a" : "#e3dfea"; c.lineWidth = 2; c.stroke(); }); T(c, "폐포", 214, 52, 11, inLung() ? "#b3364f" : "#c9c4dc", "left");
+    rr(c, 170, 318, 300, 94, 22, inBody() ? "#ffeccc" : "#f3eff6", inBody() ? "#e6b45e" : "#ddd8e6", 2); T(c, "온몸", 184, 330, 14, inBody() ? "#a06a00" : "#b9b4c8", "left"); [215, 277, 339, 401].forEach(x => { c.beginPath(); c.ellipse(x, 392, 22, 13, 0, 0, 7); c.fillStyle = inBody() ? "#fff7e6" : "#f8f6fa"; c.fill(); c.strokeStyle = inBody() ? "#e6b45e" : "#e3dfea"; c.lineWidth = 2; c.stroke(); }); T(c, "세포", 450, 392, 12, inBody() ? "#a06a00" : "#c9c4dc", "left");
+    /* 경로 전체: 지나간 부분은 혈액 색으로 */
+    const route = (pts, on) => ln(c, pts.map(p => [p[0], p[1]]), on ? "#c9c4dc" : "#ebe8f2", on ? 10 : 6);
+    route(C_BODY, inBody()); route(C_LUNG, inLung()); if (mode === "all") { ln(c, [[240, 160], [240, 240]], "#c9c4dc", 10); ln(c, [[400, 160], [400, 240]], "#c9c4dc", 10); }
+    for (let s = 0; s < u; s += 6) { const [x, y] = at(s), [x2, y2] = at(Math.min(u, s + 7)); ln(c, [[x, y], [x2, y2]], richAt(s) ? RICH : POOR, 7); }
+    /* 심장 네 방 */
+    [["ra", 240, 160, "우심방"], ["la", 400, 160, "좌심방"], ["rv", 240, 240, "우심실"], ["lv", 400, 240, "좌심실"]].forEach(([q, x, y, n]) => { const cur = here === q || (q === "lv" && here === "lv2"); rr(c, x - 45, y - 25, 90, 50, 14, q[0] === "r" ? "#d6e2f8" : "#fbd3d6", cur ? "#232046" : "#8a86a8", cur ? 4 : 2); T(c, n, x, y, 16); });
+    T(c, "오른쪽 심장", 240, 286, 13, "#5a6e9a"); T(c, "왼쪽 심장", 400, 286, 13, "#a0525c");
+    /* 혈관 이름 */
+    [["대동맥", 560, 270, "left", inBody()], ["대정맥", 82, 230, "right", inBody()], ["폐동맥", 322, 140, "left", inLung()], ["폐정맥", 556, 100, "left", inLung()]].forEach(([n, x, y, al, on]) => T(c, n, x, y, 15, on ? INK : "#c9c4dc", al));
+    /* 물질 교환 */
+    if (arrived && here === "bcap") exch(c, t, true);
+    if (arrived && here === "lcap") exch(c, t, false);
+    /* 적혈구 */
+    const [x, y] = at(u); dot(c, x, y, 12, richAt(u) ? RICH : POOR, "#fff");     dot(c, 24, 20, 7, RICH); T(c, "산소가 많은 혈액", 36, 20, 13, INK, "left"); dot(c, 24, 42, 7, POOR); T(c, "산소가 적은 혈액", 36, 42, 13, INK, "left");
+  });
+  function exch(c, t, body) {
+    const L = body ? [["O₂", RICH, 1], ["영양소", "#d49a00", 1], ["CO₂", "#777", -1], ["노폐물", "#9a6a3a", -1]] : [["CO₂", "#777", -1], ["O₂", RICH, 1], ["CO₂", "#777", -1], ["O₂", RICH, 1]];
+    /* body: 혈관 y345, 세포 y388 (1 = 혈액→세포, 아래로) / lung: 혈관 y70, 폐포 y30 (1 = 폐포→혈액, 아래로) */
+    const y0 = body ? 351 : 36, y1 = body ? 376 : 64;
+    L.forEach(([n, col, dir], i) => { const x = body ? 225 + i * 62 : 245 + i * 55, ph = (t * .55 + i * .23) % 1, y = dir > 0 ? y0 + (y1 - y0) * ph : y1 - (y1 - y0) * ph; dot(c, x, y, 6, col, "#fff"); T(c, n, x + 9, y, 12, col, "left"); });
+  }
+  const name = i => CSTOP[P[stops[i]][2]][0];
+  const say = () => {
+    const q = P[stops[k]][2], [n, rich, txt] = CSTOP[q];
+    const path = stops.map((_, i) => i <= k ? `<b${i === k ? ' style="color:#d93a47"' : ""}>${name(i)}</b>` : `<span style="color:#c9c4dc">?</span>`).join(" → ");
+    info.innerHTML = `<b class="t">${k + 1}. ${n}</b><p>${txt}</p><p>혈액 속 산소: <b style="color:${rich ? RICH : POOR}">${rich ? "많음" : "적음"}</b></p><p class="hint" style="font-size:15px">${path}</p>`;
+  };
+  function go(i) {
+    k = Math.max(0, Math.min(stops.length - 1, i)); seen.add(k); wait = 0; swapT = 0; say(); btns();
+    const q = P[stops[k]][2];
+    if (k === stops.length - 1) task(mode === "all" ? "loop" : "route");
+    if (mode === "all" && q === "rv") task("half");
+  }
+  const bPrev = h("button", { type: "button", class: "tg", onclick: () => { auto = false; if (k > 0) { k--; u = d[stops[k]]; } go(k); } }, "◀ 이전");
+  const bNext = h("button", { type: "button", class: "tg pri", onclick: () => { auto = false; if (u < d[stops[k]]) u = d[stops[k]]; else go(k + 1); btns(); } }, "다음 곳으로 ▶");
+  const bAuto = h("button", { type: "button", class: "tg", onclick: () => { auto = !auto; if (auto && k === stops.length - 1) { k = 0; u = 0; go(0); } btns(); } }, "");
+  const bRe = h("button", { type: "button", class: "tg", onclick: () => { auto = false; k = 0; u = 0; go(0); } }, "처음부터");
+  function btns() { const q = P[stops[k]][2], hold = (q === "bcap" || q === "lcap") && swapT <= 2.2; bPrev.disabled = k === 0; bNext.disabled = k === stops.length - 1 || hold; bNext.textContent = hold ? (q === "bcap" ? "물질 교환 중…" : "기체 교환 중…") : "다음 곳으로 ▶"; bAuto.textContent = auto ? "⏸ 멈추기" : "▶ 저절로 보기"; bAuto.classList.toggle("on", auto); }
+  left.append(h("div", { class: "controls" }, bPrev, bNext, bAuto, bRe)); side(box, left, info); go(0);
+}
+
 export const SIMS2 = {
   /* 5-1 광합성에 필요한 물질과 만들어진 물질 */
   leaf(box, task) {
@@ -172,6 +251,10 @@ export const SIMS2 = {
     const say = () => { info.innerHTML = r === "body" ? `<b class="t">온몸순환</b><p>좌심실 → 대동맥 → <b>온몸의 모세혈관</b> → 대정맥 → 우심방</p><p>온몸의 세포에 <b>산소와 영양소</b>를 주고, <b>이산화 탄소와 노폐물</b>을 받아요.</p>` : `<b class="t">허파순환</b><p>우심실 → 폐동맥 → <b>폐의 모세혈관</b> → 폐정맥 → 좌심방</p><p>폐에서 <b>이산화 탄소</b>를 내보내고 <b>산소</b>를 받아요.</p>`; };
     left.append(seg([["body", "온몸순환"], ["lung", "허파순환"]], r, v => { r = v; s = 0; say(); })); side(box, left, info); say();
   },
+  /* 6-5 수업 공개용: 온몸순환·허파순환·전체 순환을 한 곳씩 멈춰 가며 따라가기 */
+  circBody(box, task) { circStep(box, task, "body"); },
+  circLung(box, task) { circStep(box, task, "lung"); },
+  circAll(box, task) { circStep(box, task, "all"); },
   /* 6-6 호흡운동 모형 */
   breath(box, task) {
     let d = 0, cur = 0, last = 0; const info = note(), left = h("div");
