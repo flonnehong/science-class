@@ -34,6 +34,15 @@ body{background:#eef4ff;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 .lvcard b{font:400 22px Jua,sans-serif;display:block}
 .lvcard small{color:var(--soft);font-weight:700;font-size:13px}
 .turn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.turn[hidden],.done[hidden]{display:none}
+.done{background:#fff;border:3px solid #ffd23f;border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.done .dst{font-size:28px;letter-spacing:3px;color:#f0b400;line-height:1}
+.done .dst .e{color:#dde3f3}
+.done small{color:var(--soft);font-weight:700;font-size:13px}
+#gm .nx{border:0;border-radius:16px;background:var(--pink);color:#fff;font:400 22px Jua,sans-serif;padding:8px 0;min-height:48px;box-shadow:0 4px 0 #c22d63}
+#gm .nx:disabled{background:#c9cfe6;box-shadow:0 4px 0 #a9b0cc;cursor:default}
+#gm .nx.ready{animation:hop .6s ease 2}
+#gm .again{border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
 #gm .tb{border:0;border-radius:16px;background:var(--blue);color:#fff;font:400 22px Jua,sans-serif;padding:8px 0;min-height:48px;box-shadow:0 4px 0 #2a4fa0}
 #gm .tb:active{transform:translateY(3px);box-shadow:0 1px 0 #2a4fa0}
 #gm .tb:disabled{opacity:.4;cursor:default}
@@ -87,7 +96,8 @@ body{background:#eef4ff;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
     <div class="side">
       <div class="host"><div class="ch" id="ch"></div><div class="bubble" id="say" aria-live="polite"></div></div>
       <div class="lvcard"><b id="lvname"></b><small id="lvgoal"></small></div>
-      <div class="turn"><button class="tb" id="ccw" aria-label="고른 거울을 시계 반대 방향으로 15도 돌리기">↺ 15°</button><button class="tb" id="cw" aria-label="고른 거울을 시계 방향으로 15도 돌리기">↻ 15°</button></div>
+      <div class="done" id="done" hidden><div class="dst" id="dst"></div><small id="dinfo"></small><button class="nx" id="nx" disabled></button><button class="again" id="again">이 단계 다시 하기</button></div>
+      <div class="turn" id="turn"><button class="tb" id="ccw" aria-label="고른 거울을 시계 반대 방향으로 15도 돌리기">↺ 15°</button><button class="tb" id="cw" aria-label="고른 거울을 시계 방향으로 15도 돌리기">↻ 15°</button></div>
       <div class="stats"><span>돌린 횟수 <b id="mv">0</b></span><span>별 <b id="st">0</b>/36</span></div>
       <div class="row"><button class="btn" id="ang" aria-pressed="true">각도 보기</button><button class="btn" id="hint">힌트</button><button class="btn" id="reset">처음 모양</button><button class="btn" id="snd">소리 켬</button></div>
       <p class="how">거울을 누르면 15°씩 돌아가요. 거울을 끌면 원하는 방향으로 돌릴 수 있어요.</p>
@@ -226,6 +236,7 @@ const starTxt=n=>'★'.repeat(n)+`<span class="e">${'★'.repeat(3-n)}</span>`;
 const total=()=>REC.best.reduce((s,v)=>s+v,0);
 function starsFor(L){if(!G.hint&&G.moves<=L.par+4)return 3;if(G.moves<=L.par*2+8)return 2;return 1}
 function load(i){
+  clearTimeout(waitT);$('#turn').hidden=false;$('#done').hidden=true;
   const L=LV[i];Object.assign(G,{lv:i,rot:L.mirrors.map(m=>m.a),sel:-1,moves:0,hint:false,hintI:-1,won:false,lit:new Set()});
   const eyes=L.tg.filter(g=>g.k==='eye').length,gems=L.tg.length-eyes;
   $('#lvname').textContent=`${i+1}단계 · ${L.name}`;
@@ -265,6 +276,21 @@ function mirrorSvg(m,i){
     <circle r="4.5" fill="${m.fix?'#8b93b8':'#ffd23f'}" stroke="#141a3d" stroke-width="1.5"/>
     ${m.fix?'':'<circle class="mhit" r="44" fill="transparent"/>'}</g>`;
 }
+function angSvg(h){
+  let s='';
+    const na=md(Math.atan2(h.n.y,h.n.x)*180/Math.PI),ia=md(h.a+180),R=34;
+    s+=`<path d="M${f1(h.x)} ${f1(h.y)}l${f1(h.n.x*86)} ${f1(h.n.y*86)}" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" opacity=".9"/>
+      <path d="${arcPath(h.x,h.y,R,ia,na)}" fill="none" stroke="#7fe0ff" stroke-width="3"/><path d="${arcPath(h.x,h.y,R+7,na,h.na)}" fill="none" stroke="#ffd23f" stroke-width="3"/>`;
+    const mid=(a,b)=>{let dd=md(b-a);if(dd>180)dd-=360;return a+dd/2};
+    // 이름표는 각의 가운데 방향에 두고, 겹치면 법선에서 양쪽으로 벌린다
+    const bi=mid(ia,na),br=mid(na,h.na),LR=88,tx=-h.n.y,ty=h.n.x;
+    const A={x:h.x+LR*Math.cos(rad(bi)),y:h.y+LR*Math.sin(rad(bi))},B={x:h.x+LR*Math.cos(rad(br)),y:h.y+LR*Math.sin(rad(br))};
+    const sa=Math.sign((A.x-h.x)*tx+(A.y-h.y)*ty)||1,PW=126,PH=30;
+    for(let k=0;k<40&&Math.abs(A.x-B.x)<PW&&Math.abs(A.y-B.y)<PH;k++){A.x+=tx*sa*3;A.y+=ty*sa*3;B.x-=tx*sa*3;B.y-=ty*sa*3}
+    const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));[A,B].forEach(P=>{P.x=cl(P.x,70,BW-70);P.y=cl(P.y,18,BH-18)});
+    s+=pill(A.x,A.y,`입사각 ${h.inc}°`,'#1b8fc4')+pill(B.x,B.y,`반사각 ${h.inc}°`,'#c98a00');
+  return s;
+}
 function draw(){
   const L=LV[G.lv],t=trace(L,G.rot);
   let s=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
@@ -283,22 +309,11 @@ function draw(){
   const e=t.segs[t.segs.length-1];
   if(t.end==='back'||t.end==='wall')s+=`<g transform="translate(${f1(e[2])} ${f1(e[3])})"><circle r="9" fill="#ffd23f" opacity=".7" filter="url(#glow)"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/></g>`;
   L.mirrors.forEach((m,i)=>{s+=mirrorSvg(m,i)});
-  // 법선과 입사각·반사각: 고른 거울(없으면 첫 반사)
-  if(G.ang){
+  // 법선과 입사각·반사각: 성공하면 빛이 반사된 모든 거울, 아니면 고른 거울(없으면 첫 반사)
+  if(G.won)t.hits.filter(h=>!h.back).forEach(h=>{s+=angSvg(h)});
+  else if(G.ang){
     const h=t.hits.find(h=>h.i===G.sel&&!h.back)||(G.sel<0?t.hits.find(h=>!h.back):null);
-    if(h){
-      const na=md(Math.atan2(h.n.y,h.n.x)*180/Math.PI),ia=md(h.a+180),R=34;
-      s+=`<path d="M${f1(h.x)} ${f1(h.y)}l${f1(h.n.x*86)} ${f1(h.n.y*86)}" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" opacity=".9"/>
-        <path d="${arcPath(h.x,h.y,R,ia,na)}" fill="none" stroke="#7fe0ff" stroke-width="3"/><path d="${arcPath(h.x,h.y,R+7,na,h.na)}" fill="none" stroke="#ffd23f" stroke-width="3"/>`;
-      const mid=(a,b)=>{let dd=md(b-a);if(dd>180)dd-=360;return a+dd/2};
-      // 이름표는 각의 가운데 방향에 두고, 겹치면 법선에서 양쪽으로 벌린다
-      const bi=mid(ia,na),br=mid(na,h.na),LR=88,tx=-h.n.y,ty=h.n.x;
-      const A={x:h.x+LR*Math.cos(rad(bi)),y:h.y+LR*Math.sin(rad(bi))},B={x:h.x+LR*Math.cos(rad(br)),y:h.y+LR*Math.sin(rad(br))};
-      const sa=Math.sign((A.x-h.x)*tx+(A.y-h.y)*ty)||1,PW=126,PH=30;
-      for(let k=0;k<40&&Math.abs(A.x-B.x)<PW&&Math.abs(A.y-B.y)<PH;k++){A.x+=tx*sa*3;A.y+=ty*sa*3;B.x-=tx*sa*3;B.y-=ty*sa*3}
-      const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));[A,B].forEach(P=>{P.x=cl(P.x,70,BW-70);P.y=cl(P.y,18,BH-18)});
-      s+=pill(A.x,A.y,`입사각 ${h.inc}°`,'#1b8fc4')+pill(B.x,B.y,`반사각 ${h.inc}°`,'#c98a00');
-    }
+    if(h)s+=angSvg(h);
   }
   // 광원
   s+=`<g transform="translate(${L.src.x} ${L.src.y}) rotate(${L.src.a})"><rect x="-26" y="-14" width="36" height="28" rx="8" fill="#ff8fb1" stroke="#fff" stroke-width="2.5"/><rect x="-20" y="-6" width="12" height="12" rx="3" fill="#fff6"/><circle cx="10" r="6" fill="#ff2d6f" stroke="#fff" stroke-width="2"/></g>`;
@@ -320,14 +335,23 @@ function setRot(i,th,silent){
   if(h&&h.back)say(`<span class="no">앗, 거울 뒷면이야!</span><span class="call">빗금 친 뒷면은 빛을 반사하지 못해.</span>`,'oops');
   else if(h)say(`<span>입사각 <b>${h.inc}°</b> = 반사각 <b>${h.inc}°</b></span><span class="call">${pick(['입사각과 반사각은 늘 같아.','거울을 돌리면 두 각이 함께 변해.','법선(점선)을 기준으로 각을 재.'])}</span>`);
 }
+const WAIT=5;let waitT=0;
 function win(){
-  const L=LV[G.lv],n=starsFor(L);G.won=true;G.sel=-1;draw();
+  const L=LV[G.lv],n=starsFor(L);G.won=true;G.sel=-1;const t=draw();
   if(n>REC.best[G.lv]){REC.best[G.lv]=n;changed()}strip();
-  SFX.win();rain(150);say(`<span class="ok">${pick(PRAISE)}</span><span class="call">${L.tip}</span>`,'joy');
-  const last=G.lv===LV.length-1,again=()=>load(G.lv);
-  setTimeout(()=>party({title:last?'모두 통과!':`${G.lv+1}단계 성공!`,stars:n,sub:`${L.tip}<br><small>돌린 횟수 ${G.moves}번 (가장 적게는 ${L.par}번)${G.hint?' · 힌트 사용':''}</small>`,
-    btns:last?[['다시 하기',again,1],['1단계로',()=>load(0)]]:[['다시 하기',again,1],['다음 단계 ▶',()=>load(G.lv+1)]]}),700);
+  SFX.win();rain(150);
+  const k=t.hits.filter(h=>!h.back).length,last=G.lv===LV.length-1;
+  say(`<span class="ok">${pick(PRAISE)}</span><span class="call">빛이 반사된 거울 ${k}곳에서 <b>입사각</b>과 <b>반사각</b>이 같은지 확인해 봐!</span>`,'joy');
+  $('#turn').hidden=true;$('#done').hidden=false;
+  $('#dst').innerHTML=starTxt(n);$('#dinfo').textContent=`${last?'모두 통과!':(G.lv+1)+'단계 성공!'} 돌린 횟수 ${G.moves}번 (가장 적게는 ${L.par}번)${G.hint?' · 힌트 사용':''}`;
+  const nx=$('#nx');nx.disabled=true;nx.classList.remove('ready');let left=WAIT;
+  const tick=()=>{if(left>0){nx.textContent=`각도 확인 중… ${left}`;left--;waitT=setTimeout(tick,1000);return}
+    nx.disabled=false;nx.textContent=last?'1단계로 ▶':'다음 단계 ▶';nx.classList.add('ready');SFX.tap();
+    say(`<span class="ok">입사각 = 반사각</span><span class="call">${L.tip}</span>`)};
+  clearTimeout(waitT);tick();
 }
+$('#nx').onclick=()=>{if($('#nx').disabled)return;SFX.tap();load(G.lv===LV.length-1?0:G.lv+1)};
+$('#again').onclick=()=>{SFX.tap();load(G.lv)};
 function selectM(i){if(LV[G.lv].mirrors[i].fix){say(`<span>자물쇠 달린 거울은 <b>고정</b>되어 있어.</span><span class="call">다른 거울을 돌려 봐.</span>`);return}if(G.sel!==i){G.sel=i;draw()}}
 
 /* 누르기(15°)와 끌기(원하는 방향) */
@@ -349,7 +373,7 @@ $('#board').addEventListener('pointerup',endDrag);$('#board').addEventListener('
 $('#board').addEventListener('keydown',e=>{const g=e.target.closest('.mir');if(!g)return;const i=+g.dataset.i;
   const k={ArrowRight:15,ArrowDown:15,ArrowLeft:-15,ArrowUp:-15,Enter:15,' ':15}[e.key];if(k===undefined)return;e.preventDefault();G.sel=i;setRot(i,G.rot[i]+k);
   $(`#board .mir[data-i="${i}"]`)?.focus()});
-$('#board').addEventListener('focusin',e=>{const g=e.target.closest('.mir');if(g&&G.sel!==+g.dataset.i){G.sel=+g.dataset.i;draw();$(`#board .mir[data-i="${G.sel}"]`)?.focus()}});
+$('#board').addEventListener('focusin',e=>{const g=e.target.closest('.mir');if(g&&!G.won&&G.sel!==+g.dataset.i){G.sel=+g.dataset.i;draw();$(`#board .mir[data-i="${G.sel}"]`)?.focus()}});
 $('#cw').onclick=()=>{if(G.sel>=0)setRot(G.sel,G.rot[G.sel]+15)};
 $('#ccw').onclick=()=>{if(G.sel>=0)setRot(G.sel,G.rot[G.sel]-15)};
 $('#lvs').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;SFX.tap();load(+b.dataset.i)});
