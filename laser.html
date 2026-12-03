@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>레이저 거울 퍼즐</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class.css">
+<style>
+/* 3단원 정리 놀이: 평면거울을 돌려 레이저 빛을 보석과 눈에 보낸다 (반사 법칙: 입사각 = 반사각) */
+:root{color-scheme:light;--ink:#1d2350;--soft:#5d6699;--line:#cfdcff;--blue:#3a6fd8;--sky:#7fb2ff;--pink:#ff4f8b;--mint:#11a27a;--coral:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+body{background:#eef4ff;color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;margin:0}
+.sc-stage{background:#eef4ff}
+#gm button{font:inherit;color:inherit;cursor:pointer}
+#gm>section{font-size:16px;line-height:1.45}
+.lw{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.side{display:flex;flex-direction:column;gap:10px}
+.host{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ch{width:104px;aspect-ratio:120/132}
+.ch svg{width:100%;height:100%;display:block}
+.hop{animation:hop .5s ease 2}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 12px;width:100%;min-height:6.2em;font-size:15px}
+.bubble::before{content:"";position:absolute;left:50%;top:-10px;width:16px;height:16px;background:#fff;border-left:2px solid var(--line);border-top:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.bubble b{font:400 1.25em/1.2 Jua,sans-serif;color:var(--blue)}
+.bubble .ok{color:var(--mint);font-weight:700}
+.bubble .no{color:var(--coral);font-weight:700}
+.bubble .call{display:block;margin-top:3px}
+.lvcard{background:#fff;border-radius:18px;padding:9px 12px;box-shadow:inset 6px 0 0 var(--sky)}
+.lvcard b{font:400 22px Jua,sans-serif;display:block}
+.lvcard small{color:var(--soft);font-weight:700;font-size:13px}
+.turn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gm .tb{border:0;border-radius:16px;background:var(--blue);color:#fff;font:400 22px Jua,sans-serif;padding:8px 0;min-height:48px;box-shadow:0 4px 0 #2a4fa0}
+#gm .tb:active{transform:translateY(3px);box-shadow:0 1px 0 #2a4fa0}
+#gm .tb:disabled{opacity:.4;cursor:default}
+.stats{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--soft);flex-wrap:wrap}
+.stats b{color:var(--ink);font:400 20px Jua,sans-serif}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+#gm .btn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;min-height:40px;font-weight:700;font-size:14px}
+#gm .btn[aria-pressed=true]{background:#fff6c7;border-color:#f0c419}
+.mainw{display:flex;flex-direction:column;gap:8px}
+.lvs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+#gm .lv{border:2px solid var(--line);background:#fff;border-radius:12px;padding:3px 0 2px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+#gm .lv b{font:400 19px Jua,sans-serif}
+#gm .lv i{font-style:normal;font-size:10px;letter-spacing:-1px;color:#f0b400;white-space:nowrap}
+#gm .lv i .e{color:#d5dbef}
+#gm .lv[aria-current=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#gm .lv[aria-current=true] i .e{color:#7f9be0}
+.boardw{background:#141a3d;border-radius:24px;padding:6px;box-shadow:0 0 0 4px #cfdcff}
+#board{display:block;width:100%;height:auto;max-height:600px;touch-action:none;user-select:none;-webkit-user-select:none}
+#board .mhit{cursor:grab}
+#board .mir:focus{outline:none}
+#board .mir:focus-visible .ring{stroke:#ffd23f;stroke-width:3;stroke-dasharray:none}
+.flow{animation:flow .7s linear infinite}
+.spark{animation:twinkle 1.2s ease-in-out infinite}
+.hintpulse{animation:pulse 1s ease-in-out infinite}
+.how{margin:0;font-size:13px;color:var(--soft);font-weight:700}
+.drag-clone{display:none}
+#party{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(238,244,255,.75);padding:20px}
+#party[hidden]{display:none!important}
+.pbox{background:#fff;border:3px solid var(--sky);border-radius:32px;padding:24px 28px;text-align:center;max-width:470px;width:100%;animation:pop .45s ease-out;font-family:"Noto Sans KR",sans-serif;color:var(--ink)}
+.pch{width:130px;margin:-76px auto 0;aspect-ratio:120/132;animation:hop .7s ease-in-out infinite}
+.ptitle{font:400 50px/1.05 Jua,sans-serif;color:var(--blue);margin:8px 0 4px}
+.pstar{font-size:42px;letter-spacing:4px;color:#f0b400;margin:0}
+.pstar .e{color:#dde3f3}
+.psub{margin:6px 0;font-size:16px;font-weight:700}
+.pbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.pbtns button{font:400 21px Jua,sans-serif;padding:9px 26px;border:0;border-radius:999px;background:var(--blue);color:#fff;cursor:pointer}
+.pbtns button.sub{background:#e4ebff;color:var(--ink)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:none;opacity:1}}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes pulse{50%{opacity:.3}}
+@media(max-width:760px){.lw{grid-template-columns:1fr;gap:8px}.host{flex-direction:row}.ch{width:62px;flex:none}.bubble{min-height:4.4em;font-size:14px}.bubble::before{left:-10px;top:50%;transform:translateY(-50%) rotate(-45deg)}.side{display:grid;grid-template-columns:1fr 1fr;gap:6px}.host{grid-column:1/-1}.lvcard b{font-size:18px}.how{display:none}.lvs{grid-template-columns:repeat(6,minmax(0,1fr))}#gm .tb{min-height:42px;font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="gm">
+  <section id="s-laser"><div class="lw" data-keep>
+    <div class="side">
+      <div class="host"><div class="ch" id="ch"></div><div class="bubble" id="say" aria-live="polite"></div></div>
+      <div class="lvcard"><b id="lvname"></b><small id="lvgoal"></small></div>
+      <div class="turn"><button class="tb" id="ccw" aria-label="고른 거울을 시계 반대 방향으로 15도 돌리기">↺ 15°</button><button class="tb" id="cw" aria-label="고른 거울을 시계 방향으로 15도 돌리기">↻ 15°</button></div>
+      <div class="stats"><span>돌린 횟수 <b id="mv">0</b></span><span>별 <b id="st">0</b>/36</span></div>
+      <div class="row"><button class="btn" id="ang" aria-pressed="true">각도 보기</button><button class="btn" id="hint">힌트</button><button class="btn" id="reset">처음 모양</button><button class="btn" id="snd">소리 켬</button></div>
+      <p class="how">거울을 누르면 15°씩 돌아가요. 거울을 끌면 원하는 방향으로 돌릴 수 있어요.</p>
+    </div>
+    <div class="mainw">
+      <div class="lvs" id="lvs" aria-label="단계 고르기"></div>
+      <div class="boardw"><svg id="board" viewBox="0 0 840 540" role="img" aria-label="레이저와 거울이 있는 퍼즐 판"></svg></div>
+    </div>
+  </div></section>
+</main>
+<div id="party" class="celebrate" hidden><div class="pbox"><div class="pch" id="pch"></div><p class="ptitle" id="ptitle"></p><p class="pstar" id="pstar"></p><p class="psub" id="psub"></p><div class="pbtns" id="pbtns"></div></div></div>
+<canvas id="fx" class="celebrate"></canvas>
+
+<script type="module">
+import { run } from "./core.js";
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+
+/* ---------- 캐릭터 루미 (빛나는 별) ---------- */
+function lumi(e='smile'){
+  const eyes=e==='joy'?`<path d="M40 70q7-10 14 0M66 70q7-10 14 0" fill="none" stroke="#1d2350" stroke-width="4" stroke-linecap="round"/>`
+    :e==='oops'?`<circle cx="47" cy="69" r="5" fill="#1d2350"/><circle cx="73" cy="69" r="5" fill="#1d2350"/><path d="M95 52q6 9 0 13q-6-4 0-13z" fill="#7cc8ff"/>`
+    :`<ellipse cx="47" cy="68" rx="6" ry="8" fill="#1d2350"/><ellipse cx="73" cy="68" rx="6" ry="8" fill="#1d2350"/><circle cx="49.5" cy="64.5" r="2.6" fill="#fff"/><circle cx="75.5" cy="64.5" r="2.6" fill="#fff"/>`;
+  const mouth=e==='joy'?`<path d="M52 80q8 13 16 0z" fill="#e8326f"/>`:e==='oops'?`<ellipse cx="60" cy="85" rx="4" ry="5" fill="#e8326f"/>`:`<path d="M54 81q6 6 12 0" fill="none" stroke="#1d2350" stroke-width="3" stroke-linecap="round"/>`;
+  const pts=Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?27:56;return `${(60+r*Math.cos(a)).toFixed(1)},${(70+r*Math.sin(a)).toFixed(1)}`}).join(' ');
+  const tw=RM?'':'<animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/>';
+  return `<svg viewBox="0 0 120 132" aria-hidden="true">
+  <polygon points="${pts}" fill="#ffd84a" stroke="#f0a800" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="#ffa6b8" opacity=".7"><ellipse cx="38" cy="80" rx="6" ry="3.6"/><ellipse cx="82" cy="80" rx="6" ry="3.6"/></g>
+  <g transform="translate(78 30) rotate(20)"><path d="M0 0Q-9-8-12 0Q-9 8 0 0Q9-8 12 0Q9 8 0 0Z" fill="#7fb2ff" stroke="#3a6fd8" stroke-width="1.2"/><circle r="2.6" fill="#3a6fd8"/></g>
+  <path d="M104 16l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ff8fb1">${tw}</path>
+  ${eyes}${mouth}</svg>`;
+}
+let face='',faceT=0;
+function say(html,e='smile'){
+  $('#say').innerHTML=html;const ch=$('#ch');
+  if(face!==e){ch.innerHTML=lumi(e);face=e}
+  if(e!=='smile'){ch.classList.remove('hop');void ch.offsetWidth;ch.classList.add('hop');clearTimeout(faceT);faceT=setTimeout(()=>{ch.innerHTML=lumi('smile');face='smile'},1500)}
+}
+const PRAISE=['성공!','반짝반짝!','완벽해!','빛의 달인!','최고야!','딩동댕!'];
+
+/* ---------- 소리 ---------- */
+let ac=null,soundOn=true;
+function au(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(fr,at=0,d=.15,type='sine',v=.16){const a=au();if(!a||!soundOn)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const SFX={
+  tick:()=>tone(1200,0,.035,'triangle',.05),
+  tap:()=>tone(700,0,.06,'triangle',.07),
+  gem:()=>{tone(1318,0,.12,'triangle',.1);tone(1760,.07,.2,'sine',.08)},
+  no:()=>{tone(260,0,.13,'square',.04);tone(200,.12,.2,'square',.04)},
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.15));[1047,1319,1568].forEach(f=>tone(f,.55,.8,'sine',.1))}
+};
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)SFX.tap()};
+
+/* ---------- 색종이 ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const COLS=['#ff4f8b','#7fb2ff','#ffd23f','#3fd8a8','#b28bff','#ff9f43'];
+function fit(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d}
+fit();addEventListener('resize',fit);
+function add(p){parts.push({r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:7+Math.random()*9,c:pick(COLS),k:rnd(3),life:0,...p});if(!raf)raf=requestAnimationFrame(step)}
+function rain(n=140){n=RM?20:n;for(let i=0;i<n;i++)add({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,g:.04})}
+function shape(p){const s=p.s/2;cx.beginPath();if(p.k===0){cx.rect(-s,-s/2,p.s,s)}else if(p.k===1){cx.arc(0,0,s*.6,0,6.3)}else{for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?s*.45:s;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath()}cx.fill()}
+function step(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+40&&p.life<300);for(const p of parts){p.life++;p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;shape(p);cx.restore()}raf=parts.length?requestAnimationFrame(step):0}
+
+/* ---------- 축하 화면 ---------- */
+function party({title,stars,sub,btns}){
+  $('#pch').innerHTML=lumi('joy');$('#ptitle').textContent=title;
+  $('#pstar').innerHTML=stars==null?'':'★'.repeat(stars)+`<span class="e">${'★'.repeat(3-stars)}</span>`;
+  $('#psub').innerHTML=sub;const box=$('#pbtns');box.innerHTML='';
+  btns.forEach(([t,f,sub_])=>{const b=document.createElement('button');b.textContent=t;if(sub_)b.className='sub';b.onclick=e=>{e.stopPropagation();SFX.tap();$('#party').hidden=true;f()};box.append(b)});
+  $('#party').hidden=false;box.querySelector('button')?.focus();
+}
+
+/* ---------- 빛의 경로 (반사 법칙) ----------
+   판 840×540, 각도는 화면 기준(오른쪽 0°, 아래 90°). 거울 각 θ: 거울면의 방향, 앞면(반사면)은 법선 n=(−sinθ, cosθ) 쪽.
+   빛이 앞면에 닿으면 새 방향 = 2θ − (들어온 방향) → 입사각 = 반사각. 뒷면(빗금)에 닿으면 빛이 막힌다. */
+const BW=840,BH=540,ML=66,GR=20,ER=26;
+const rad=a=>a*Math.PI/180,md=a=>((a%360)+360)%360;
+const cr=(a,b)=>a.x*b.y-a.y*b.x;
+function trace(L,rot){
+  let p={x:L.src.x,y:L.src.y},a=L.src.a,last=-1;const segs=[],lit=new Set(),hits=[];let end='edge';
+  for(let b=0;b<40;b++){
+    const d={x:Math.cos(rad(a)),y:Math.sin(rad(a))};let best={t:1e9,k:'edge'};
+    const seg=(q,e,k,i)=>{const den=cr(d,e);if(Math.abs(den)<1e-9)return;const w={x:q.x-p.x,y:q.y-p.y},t=cr(w,e)/den,s=cr(w,d)/den;if(t>1e-6&&s>=-1e-9&&s<=1+1e-9&&t<best.t)best={t,k,i,s}};
+    [[0,0,BW,0],[BW,0,0,BH],[BW,BH,-BW,0],[0,BH,0,-BH]].forEach(([x,y,ex,ey])=>seg({x,y},{x:ex,y:ey},'edge'));
+    (L.walls||[]).forEach(([x1,y1,x2,y2],i)=>seg({x:x1,y:y1},{x:x2-x1,y:y2-y1},'wall',i));
+    L.mirrors.forEach((m,i)=>{if(i===last)return;const th=rot[i],u={x:Math.cos(rad(th)),y:Math.sin(rad(th))};seg({x:m.x-u.x*ML/2,y:m.y-u.y*ML/2},{x:u.x*ML,y:u.y*ML},'mir',i)});
+    L.tg.forEach((g,i)=>{if(g.k!=='eye')return;const w={x:g.x-p.x,y:g.y-p.y},tc=w.x*d.x+w.y*d.y,dd=w.x*w.x+w.y*w.y-tc*tc;if(dd<=ER*ER){const t=tc-Math.sqrt(ER*ER-dd);if(t>1e-6&&t<best.t)best={t,k:'eye',i}}});
+    const q={x:p.x+d.x*best.t,y:p.y+d.y*best.t};
+    L.tg.forEach((g,i)=>{if(g.k==='eye')return;const w={x:g.x-p.x,y:g.y-p.y},tc=Math.max(0,Math.min(best.t,w.x*d.x+w.y*d.y));if(Math.hypot(p.x+d.x*tc-g.x,p.y+d.y*tc-g.y)<=GR)lit.add(i)});
+    segs.push([p.x,p.y,q.x,q.y]);
+    if(best.k==='eye'){lit.add(best.i);end='eye';break}
+    if(best.k!=='mir'){end=best.k;break}
+    const th=rot[best.i],n={x:-Math.sin(rad(th)),y:Math.cos(rad(th))},dn=d.x*n.x+d.y*n.y;
+    if(dn>=0){end='back';hits.push({i:best.i,x:q.x,y:q.y,back:true});break}
+    const na=md(2*th-a);hits.push({i:best.i,x:q.x,y:q.y,inc:Math.round(Math.acos(-dn)*180/Math.PI),a,na,n});
+    p=q;a=na;last=best.i;
+  }
+  return {segs,lit,hits,end,win:lit.size===L.tg.length};
+}
+
+/* ---------- 단계 (모든 단계를 풀이 프로그램으로 확인: sol = 정답 각, par = 처음 모양에서 정답까지 가장 적은 15° 횟수) ---------- */
+const LV=[
+{name:'첫 반사',src:{x:30,y:390,a:0},mirrors:[{x:420,y:390,a:90}],tg:[{k:'gem',x:420,y:90}],sol:[135],par:3,
+ hi:'거울을 눌러서 돌려 봐. 빛이 거울에서 <b>반사</b>돼!',tip:'빛은 거울에서 반사돼. 입사각과 반사각은 언제나 같아.'},
+{name:'비스듬한 빛',src:{x:30,y:120,a:0},mirrors:[{x:300,y:120,a:120}],tg:[{k:'gem',x:490,y:449}],sol:[30],par:6,
+ hi:'이번엔 45°가 아니야. <b>입사각</b>과 <b>반사각</b>을 잘 봐!',tip:'거울을 15° 돌리면 반사된 빛은 30°나 돌아가. 입사각과 반사각이 함께 변하기 때문이야.'},
+{name:'잠망경',src:{x:30,y:450,a:0},mirrors:[{x:180,y:450,a:90},{x:180,y:90,a:0}],walls:[[480,180,480,540]],tg:[{k:'eye',x:780,y:90}],sol:[135,315],par:6,
+ hi:'벽에 막혔어! 거울 두 개로 벽을 넘어 <b>눈</b>까지 빛을 보내 봐.',tip:'잠망경은 평면거울 두 개로 빛의 방향을 두 번 바꿔서 벽 너머를 볼 수 있게 해.'},
+{name:'ㄷ자 길',src:{x:30,y:90,a:0},mirrors:[{x:660,y:90,a:90},{x:660,y:450,a:90}],tg:[{k:'gem',x:660,y:270},{k:'eye',x:120,y:450}],sol:[45,135],par:6,
+ hi:'보석을 지나서 눈까지! 보석은 빛이 지나가기만 하면 반짝여.',tip:'광원에서 나온 빛이 반사되어 눈에 들어오면 우리는 광원을 볼 수 있어.'},
+{name:'숨은 눈',src:{x:30,y:90,a:0},mirrors:[{x:540,y:90,a:0},{x:540,y:450,a:0},{x:240,y:450,a:90}],walls:[[660,0,660,300],[150,240,330,240],[150,240,150,400],[330,240,330,400]],tg:[{k:'eye',x:240,y:330}],sol:[45,135,225],par:21,
+ hi:'눈이 벽 속에 숨었어. 열린 쪽이 어디인지 찾아봐!',tip:'빛은 곧게 나아가다가(직진) 거울을 만나면 방향을 바꿔.'},
+{name:'거울의 뒷면',src:{x:30,y:450,a:0},mirrors:[{x:240,y:450,a:315},{x:240,y:120,a:135},{x:600,y:120,a:225}],walls:[[420,240,420,540]],tg:[{k:'eye',x:600,y:390}],sol:[135,315,45],par:36,
+ hi:'어? 빛이 거울에서 멈췄어! 거울의 <b>빗금 친 쪽</b>을 봐.',tip:'평면거울은 한쪽 면만 빛을 반사해. 그림에서 빗금 친 쪽이 거울의 뒷면이야.'},
+{name:'고정된 거울',src:{x:30,y:90,a:0},mirrors:[{x:330,y:90,a:60,fix:true},{x:210,y:298,a:120},{x:630,y:298,a:45}],tg:[{k:'gem',x:450,y:298},{k:'gem',x:630,y:170},{k:'eye',x:630,y:60}],sol:[60,240,135],par:14,
+ hi:'자물쇠 달린 거울은 돌릴 수 없어. 나머지 거울로 해결해 봐!',tip:'입사각이 60°면 반사각도 60°야. 어떤 거울에서든 반사 법칙은 똑같아.'},
+{name:'보석 세 개',src:{x:30,y:480,a:300},mirrors:[{x:180,y:220,a:270},{x:480,y:220,a:90},{x:600,y:428,a:90}],tg:[{k:'gem',x:105,y:350},{k:'gem',x:330,y:220},{k:'gem',x:540,y:324},{k:'eye',x:780,y:116}],sol:[330,30,180],par:14,
+ hi:'빛이 비스듬히 출발해. 보석 세 개를 모두 지나게 해 봐!',tip:'빛이 여러 번 반사되어도 반사할 때마다 입사각 = 반사각이야.'},
+{name:'가짜 거울',src:{x:30,y:270,a:0},mirrors:[{x:300,y:270,a:0},{x:300,y:60,a:90},{x:720,y:60,a:90},{x:540,y:270,a:45},{x:420,y:450,a:135}],walls:[[600,180,600,540]],tg:[{k:'eye',x:720,y:450}],sol:[135,315,45,null,null],par:21,
+ hi:'거울이 다섯 개! 그중에는 필요 없는 거울도 있어.',tip:'필요한 거울만 골라 쓰는 것도 실력이야!'},
+{name:'좁은 틈',src:{x:30,y:450,a:0},mirrors:[{x:210,y:450,a:90},{x:660,y:190,a:120}],walls:[[480,0,480,220],[480,320,480,540]],tg:[{k:'gem',x:570,y:242},{k:'eye',x:660,y:470}],sol:[165,30],par:11,
+ hi:'벽의 좁은 틈으로 빛을 비스듬히 통과시켜야 해.',tip:'입사각이 75°처럼 커도 반사각은 똑같이 75°야.'},
+{name:'소용돌이',src:{x:30,y:510,a:0},mirrors:[{x:750,y:510,a:90},{x:750,y:60,a:0},{x:150,y:60,a:90},{x:150,y:390,a:0}],walls:[[480,330,690,330],[690,330,690,450],[480,450,690,450]],tg:[{k:'gem',x:750,y:285},{k:'gem',x:450,y:60},{k:'gem',x:150,y:225},{k:'eye',x:600,y:390}],sol:[135,45,315,225],par:24,
+ hi:'빛이 판을 한 바퀴 돌아서 들어가야 해!',tip:'거울 네 개로 빛이 소용돌이처럼 돌아 들어갔어!'},
+{name:'빛의 여행',src:{x:420,y:510,a:270},mirrors:[{x:420,y:300,a:0},{x:212,y:180,a:90},{x:212,y:450,a:90},{x:690,y:450,a:0},{x:690,y:120,a:90}],tg:[{k:'gem',x:212,y:315},{k:'gem',x:550,y:450},{k:'gem',x:690,y:285},{k:'eye',x:450,y:120}],sol:[60,330,225,135,45],par:33,
+ hi:'마지막 단계! 거울 다섯 개로 긴 여행을 떠나 보자.',tip:'모든 단계 통과! 이제 너는 반사의 달인이야.'}
+];
+
+/* ---------- 상태 ---------- */
+const G={lv:0,rot:[],sel:-1,moves:0,hint:false,hintI:-1,won:false,lit:new Set(),ang:true};
+const REC={best:LV.map(()=>0)};
+const changed=()=>dispatchEvent(new Event('sc-change'));
+const starTxt=n=>'★'.repeat(n)+`<span class="e">${'★'.repeat(3-n)}</span>`;
+const total=()=>REC.best.reduce((s,v)=>s+v,0);
+function starsFor(L){if(!G.hint&&G.moves<=L.par+4)return 3;if(G.moves<=L.par*2+8)return 2;return 1}
+function load(i){
+  const L=LV[i];Object.assign(G,{lv:i,rot:L.mirrors.map(m=>m.a),sel:-1,moves:0,hint:false,hintI:-1,won:false,lit:new Set()});
+  const eyes=L.tg.filter(g=>g.k==='eye').length,gems=L.tg.length-eyes;
+  $('#lvname').textContent=`${i+1}단계 · ${L.name}`;
+  $('#lvgoal').textContent=(gems?`보석 ${gems}개${eyes?'를 지나 ':'에 '}`:'')+(eyes?'눈까지 ':'')+'빛을 보내자';
+  G.lit=trace(L,G.rot).lit;
+  draw();strip();say(`<span>${L.hi}</span>`);
+}
+function strip(){$('#lvs').innerHTML=LV.map((L,i)=>`<button class="lv" data-i="${i}" aria-current="${i===G.lv}" aria-label="${i+1}단계 ${L.name}, 별 ${REC.best[i]}개"><b>${i+1}</b><i>${starTxt(REC.best[i])}</i></button>`).join('');$('#st').textContent=total()}
+
+/* ---------- 그리기 ---------- */
+const f1=n=>Math.round(n*10)/10;
+function arcPath(x,y,r,a1,a2){ // a1→a2 짧은 쪽 호
+  let d=md(a2-a1);if(d>180){[a1,a2]=[a2,a1];d=360-d}
+  const p1=[x+r*Math.cos(rad(a1)),y+r*Math.sin(rad(a1))],p2=[x+r*Math.cos(rad(a2)),y+r*Math.sin(rad(a2))];
+  return `M${f1(p1[0])} ${f1(p1[1])}A${r} ${r} 0 0 1 ${f1(p2[0])} ${f1(p2[1])}`;
+}
+function pill(x,y,t,c){const w=t.length*13+14;return `<g transform="translate(${f1(x)} ${f1(y)})"><rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="#fff" stroke="${c}" stroke-width="2"/><text y="5.5" text-anchor="middle" font-size="16" font-weight="900" fill="${c}">${t}</text></g>`}
+function gemSvg(g,on){
+  const s=on?`<g class="spark"><path d="M18-26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/><path d="M-22-8l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#ffe7f0"/></g>`:'';
+  return `<g transform="translate(${g.x} ${g.y})">${on?'<circle r="26" fill="#ff8fd0" opacity=".35" filter="url(#glow)"/>':''}<path d="M-16-6L-8-16H8L16-6L0 18Z" fill="${on?'url(#gemOn)':'#3c4675'}" stroke="${on?'#fff':'#7883b8'}" stroke-width="2" stroke-linejoin="round"/><path d="M-16-6H16M-8-16L-4-6L0 18L4-6L8-16" fill="none" stroke="${on?'#fff8':'#7883b866'}" stroke-width="1.5"/>${s}</g>`;
+}
+function eyeSvg(g,on){
+  const body=on?`<path d="M-24 0Q0-22 24 0Q0 22-24 0Z" fill="#fff" stroke="#1d2350" stroke-width="2.5"/><circle r="10" fill="#7fb2ff"/><circle r="5" fill="#1d2350"/><circle cx="3" cy="-4" r="2.6" fill="#fff"/><path d="M-18-9l-5-6M0-13v-8M18-9l5-6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`
+    :`<path d="M-22 0Q0 14 22 0" fill="none" stroke="#9aa6d8" stroke-width="3" stroke-linecap="round"/><path d="M-14 6l-4 7M0 9v8M14 6l4 7" stroke="#9aa6d8" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<g transform="translate(${g.x} ${g.y})"><circle r="${ER+4}" fill="${on?'#fff3':'#ffffff0d'}" stroke="${on?'#ffd23f':'#5d6699'}" stroke-width="2" stroke-dasharray="${on?'none':'5 5'}"/>${body}</g>`;
+}
+function mirrorSvg(m,i){
+  const th=G.rot[i],sel=i===G.sel,hint=i===G.hintI;
+  const hatch=Array.from({length:8},(_,k)=>{const x=-30+k*8.4;return `<path d="M${f1(x)} -4l-6 -8"/>`}).join('');
+  const ring=m.fix?`<circle r="40" fill="none" stroke="#8b93b8" stroke-width="2"/><g transform="translate(0 -46)" fill="#c8cde3"><rect x="-7" y="-4" width="14" height="11" rx="2.5"/><path d="M-4-4v-4a4 4 0 0 1 8 0v4" fill="none" stroke="#c8cde3" stroke-width="2.4"/></g>`
+    :`<circle class="ring" r="40" fill="${sel?'#ffd23f22':'#7fb2ff14'}" stroke="${sel?'#ffd23f':'#7fb2ff'}" stroke-width="${sel?3:2}" stroke-dasharray="${sel?'none':'6 6'}"/>`;
+  const knob=sel&&!m.fix?`<circle cx="${ML/2+8}" r="8" fill="#ffd23f" stroke="#fff" stroke-width="2"/>`:'';
+  const hp=hint?`<circle r="48" fill="none" stroke="#ff8fb1" stroke-width="5" class="hintpulse"/>`:'';
+  return `<g class="mir" data-i="${i}" ${m.fix?'':'tabindex="0" role="button"'} aria-label="${m.fix?'고정된 거울':`${i+1}번 거울, ${th}도. 왼쪽·오른쪽 화살표로 돌리기`}" transform="translate(${m.x} ${m.y})">${hp}${ring}
+    <g transform="rotate(${th})"><rect x="${-ML/2}" y="-12" width="${ML}" height="9" fill="#4a557f"/><g stroke="#8b96c9" stroke-width="1.6" stroke-linecap="round" clip-path="url(#mclip)">${hatch}</g>
+    <rect x="${-ML/2}" y="-3.5" width="${ML}" height="6" rx="2" fill="url(#silver)"/>${knob}</g>
+    <circle r="4.5" fill="${m.fix?'#8b93b8':'#ffd23f'}" stroke="#141a3d" stroke-width="1.5"/>
+    ${m.fix?'':'<circle class="mhit" r="44" fill="transparent"/>'}</g>`;
+}
+function draw(){
+  const L=LV[G.lv],t=trace(L,G.rot);
+  let s=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9e4ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#a9cdf5"/></linearGradient>
+    <linearGradient id="gemOn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3d9"/><stop offset=".5" stop-color="#ff4f8b"/><stop offset="1" stop-color="#b28bff"/></linearGradient>
+    <clipPath id="mclip"><rect x="${-ML/2}" y="-13" width="${ML}" height="10"/></clipPath></defs>
+    <rect width="${BW}" height="${BH}" rx="18" fill="#141a3d"/>`;
+  for(let x=60;x<BW;x+=60)for(let y=60;y<BH;y+=60)s+=`<circle cx="${x}" cy="${y}" r="1.6" fill="#ffffff22"/>`;
+  (L.walls||[]).forEach(([x1,y1,x2,y2])=>{s+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#2c335e" stroke-width="18" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#6f62b8" stroke-width="12" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#9b8ee0" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 14"/>`});
+  L.tg.forEach((g,i)=>{s+=g.k==='eye'?eyeSvg(g,t.lit.has(i)):gemSvg(g,t.lit.has(i))});
+  // 빛
+  const d=t.segs.map((q,k)=>(k?'':`M${f1(q[0])} ${f1(q[1])}`)+`L${f1(q[2])} ${f1(q[3])}`).join('');
+  s+=`<path d="${d}" fill="none" stroke="#ff2d6f" stroke-width="12" stroke-linejoin="round" opacity=".55" filter="url(#glow)"/>
+    <path d="${d}" fill="none" stroke="#ff4f7b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="#ffe3ec" stroke-width="2" stroke-linejoin="round" stroke-dasharray="10 18" class="${RM?'':'flow'}"/>`;
+  const e=t.segs[t.segs.length-1];
+  if(t.end==='back'||t.end==='wall')s+=`<g transform="translate(${f1(e[2])} ${f1(e[3])})"><circle r="9" fill="#ffd23f" opacity=".7" filter="url(#glow)"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/></g>`;
+  L.mirrors.forEach((m,i)=>{s+=mirrorSvg(m,i)});
+  // 법선과 입사각·반사각: 고른 거울(없으면 첫 반사)
+  if(G.ang){
+    const h=t.hits.find(h=>h.i===G.sel&&!h.back)||(G.sel<0?t.hits.find(h=>!h.back):null);
+    if(h){
+      const na=md(Math.atan2(h.n.y,h.n.x)*180/Math.PI),ia=md(h.a+180),R=34;
+      s+=`<path d="M${f1(h.x)} ${f1(h.y)}l${f1(h.n.x*86)} ${f1(h.n.y*86)}" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" opacity=".9"/>
+        <path d="${arcPath(h.x,h.y,R,ia,na)}" fill="none" stroke="#7fe0ff" stroke-width="3"/><path d="${arcPath(h.x,h.y,R+7,na,h.na)}" fill="none" stroke="#ffd23f" stroke-width="3"/>`;
+      const mid=(a,b)=>{let dd=md(b-a);if(dd>180)dd-=360;return a+dd/2};
+      // 이름표는 각의 가운데 방향에 두고, 겹치면 법선에서 양쪽으로 벌린다
+      const bi=mid(ia,na),br=mid(na,h.na),LR=88,tx=-h.n.y,ty=h.n.x;
+      const A={x:h.x+LR*Math.cos(rad(bi)),y:h.y+LR*Math.sin(rad(bi))},B={x:h.x+LR*Math.cos(rad(br)),y:h.y+LR*Math.sin(rad(br))};
+      const sa=Math.sign((A.x-h.x)*tx+(A.y-h.y)*ty)||1,PW=126,PH=30;
+      for(let k=0;k<40&&Math.abs(A.x-B.x)<PW&&Math.abs(A.y-B.y)<PH;k++){A.x+=tx*sa*3;A.y+=ty*sa*3;B.x-=tx*sa*3;B.y-=ty*sa*3}
+      const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));[A,B].forEach(P=>{P.x=cl(P.x,70,BW-70);P.y=cl(P.y,18,BH-18)});
+      s+=pill(A.x,A.y,`입사각 ${h.inc}°`,'#1b8fc4')+pill(B.x,B.y,`반사각 ${h.inc}°`,'#c98a00');
+    }
+  }
+  // 광원
+  s+=`<g transform="translate(${L.src.x} ${L.src.y}) rotate(${L.src.a})"><rect x="-26" y="-14" width="36" height="28" rx="8" fill="#ff8fb1" stroke="#fff" stroke-width="2.5"/><rect x="-20" y="-6" width="12" height="12" rx="3" fill="#fff6"/><circle cx="10" r="6" fill="#ff2d6f" stroke="#fff" stroke-width="2"/></g>`;
+  $('#board').innerHTML=s;
+  $('#mv').textContent=G.moves;
+  const can=G.sel>=0&&!G.won;$('#cw').disabled=!can;$('#ccw').disabled=!can;
+  return t;
+}
+
+/* ---------- 돌리기 ---------- */
+function setRot(i,th,silent){
+  const L=LV[G.lv],m=L.mirrors[i];if(G.won||!m||m.fix)return;th=md(Math.round(th/15)*15);if(th===G.rot[i])return;
+  const k=md(th-G.rot[i])/15;G.moves+=Math.min(k,24-k);G.rot[i]=th;if(G.hintI===i)G.hintI=-1;
+  SFX.tick();const before=G.lit,t=draw();
+  if([...t.lit].some(x=>!before.has(x)))SFX.gem();G.lit=t.lit;
+  if(t.win){win();return}
+  if(silent)return;
+  const h=t.hits.find(h=>h.i===i);
+  if(h&&h.back)say(`<span class="no">앗, 거울 뒷면이야!</span><span class="call">빗금 친 뒷면은 빛을 반사하지 못해.</span>`,'oops');
+  else if(h)say(`<span>입사각 <b>${h.inc}°</b> = 반사각 <b>${h.inc}°</b></span><span class="call">${pick(['입사각과 반사각은 늘 같아.','거울을 돌리면 두 각이 함께 변해.','법선(점선)을 기준으로 각을 재.'])}</span>`);
+}
+function win(){
+  const L=LV[G.lv],n=starsFor(L);G.won=true;G.sel=-1;draw();
+  if(n>REC.best[G.lv]){REC.best[G.lv]=n;changed()}strip();
+  SFX.win();rain(150);say(`<span class="ok">${pick(PRAISE)}</span><span class="call">${L.tip}</span>`,'joy');
+  const last=G.lv===LV.length-1,again=()=>load(G.lv);
+  setTimeout(()=>party({title:last?'모두 통과!':`${G.lv+1}단계 성공!`,stars:n,sub:`${L.tip}<br><small>돌린 횟수 ${G.moves}번 (가장 적게는 ${L.par}번)${G.hint?' · 힌트 사용':''}</small>`,
+    btns:last?[['다시 하기',again,1],['1단계로',()=>load(0)]]:[['다시 하기',again,1],['다음 단계 ▶',()=>load(G.lv+1)]]}),700);
+}
+function selectM(i){if(LV[G.lv].mirrors[i].fix){say(`<span>자물쇠 달린 거울은 <b>고정</b>되어 있어.</span><span class="call">다른 거울을 돌려 봐.</span>`);return}if(G.sel!==i){G.sel=i;draw()}}
+
+/* 누르기(15°)와 끌기(원하는 방향) */
+function toSvg(x,y){const sv=$('#board'),p=sv.createSVGPoint();p.x=x;p.y=y;const m=sv.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
+let drag=null;
+$('#board').addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.mir');if(!g||G.won)return;const i=+g.dataset.i;au();
+  if(LV[G.lv].mirrors[i].fix){selectM(i);return}
+  e.preventDefault();selectM(i);drag={i,x:e.clientX,y:e.clientY,moved:false};try{$('#board').setPointerCapture(e.pointerId)}catch(x){}
+});
+$('#board').addEventListener('pointermove',e=>{
+  if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;drag.moved=true;
+  const m=LV[G.lv].mirrors[drag.i],q=toSvg(e.clientX,e.clientY);if(Math.hypot(q.x-m.x,q.y-m.y)<12)return;
+  setRot(drag.i,Math.atan2(q.y-m.y,q.x-m.x)*180/Math.PI,true);
+});
+const endDrag=()=>{if(!drag)return;const d=drag;drag=null;if(G.won)return;if(!d.moved)setRot(d.i,G.rot[d.i]+15);else setRotMsg(d.i)};
+function setRotMsg(i){const t=trace(LV[G.lv],G.rot),h=t.hits.find(h=>h.i===i);if(h&&h.back)say(`<span class="no">앗, 거울 뒷면이야!</span><span class="call">빗금 친 뒷면은 빛을 반사하지 못해.</span>`,'oops');else if(h)say(`<span>입사각 <b>${h.inc}°</b> = 반사각 <b>${h.inc}°</b></span><span class="call">법선(점선)을 기준으로 각을 재.</span>`)}
+$('#board').addEventListener('pointerup',endDrag);$('#board').addEventListener('pointercancel',()=>{drag=null});
+$('#board').addEventListener('keydown',e=>{const g=e.target.closest('.mir');if(!g)return;const i=+g.dataset.i;
+  const k={ArrowRight:15,ArrowDown:15,ArrowLeft:-15,ArrowUp:-15,Enter:15,' ':15}[e.key];if(k===undefined)return;e.preventDefault();G.sel=i;setRot(i,G.rot[i]+k);
+  $(`#board .mir[data-i="${i}"]`)?.focus()});
+$('#board').addEventListener('focusin',e=>{const g=e.target.closest('.mir');if(g&&G.sel!==+g.dataset.i){G.sel=+g.dataset.i;draw();$(`#board .mir[data-i="${G.sel}"]`)?.focus()}});
+$('#cw').onclick=()=>{if(G.sel>=0)setRot(G.sel,G.rot[G.sel]+15)};
+$('#ccw').onclick=()=>{if(G.sel>=0)setRot(G.sel,G.rot[G.sel]-15)};
+$('#lvs').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;SFX.tap();load(+b.dataset.i)});
+$('#reset').onclick=()=>{SFX.tap();load(G.lv)};
+$('#ang').onclick=()=>{G.ang=!G.ang;$('#ang').setAttribute('aria-pressed',G.ang);SFX.tap();draw()};
+$('#hint').onclick=()=>{
+  const L=LV[G.lv];if(G.won)return;SFX.tap();
+  // 정답 경로 순서대로 보고, 아직 정답 각이 아닌 첫 거울을 알려 준다
+  const order=trace(L,L.sol.map((v,i)=>v??G.rot[i])).hits.map(h=>h.i);
+  const i=order.find(i=>G.rot[i]!==L.sol[i]);if(i===undefined)return;
+  G.hint=true;G.hintI=i;G.sel=i;draw();
+  const k=md(L.sol[i]-G.rot[i])/15;
+  say(`<span>분홍 동그라미 거울을 돌려 봐!</span><span class="call">${k<=12?'↻':'↺'} 쪽으로 ${Math.min(k,24-k)}번이면 돼. (힌트를 쓰면 별은 2개까지)</span>`);
+};
+
+/* ---------- 시작 ---------- */
+load(0);
+run({
+  lesson:'u3-8',main:$('#gm'),titles:['레이저 거울 퍼즐'],prefix:'laser-',
+  done:()=>true,
+  collect:()=>[{k:'laser_s',l:'모은 별 (36개 중)',v:total()?String(total()):''},{k:'laser_n',l:'깬 단계 수 (12단계 중)',v:REC.best.some(v=>v)?String(REC.best.filter(v=>v).length):''},{k:'laser_p',l:'단계별 별',v:REC.best.some(v=>v)?REC.best.join(''):''}],
+  ready:c=>{if(c.demo)return;const p=c.saved('laser_p');if(p&&/^[0-3]{12}$/.test(p)){REC.best=[...p].map(Number);const nx=REC.best.findIndex(v=>!v);load(nx<0?0:nx)}}
+});
+</script>
+</body>
+</html>
