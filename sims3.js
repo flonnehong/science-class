@@ -500,13 +500,14 @@ export const SIMS3 = {
   },
   /* 4-5 물질을 이루는 입자 */
   particles(box, task) {
-    const S = [["he", "헬륨", "atom"], ["fe", "철", "atom"], ["o2", "산소", "mol"], ["h2o", "물", "mol"], ["co2", "이산화 탄소", "mol"], ["nacl", "염화 나트륨", "ion"]];
+    const S = [["he", "헬륨", "atom"], ["ne", "네온", "atom"], ["o2", "산소", "mol"], ["h2o", "물", "mol"], ["co2", "이산화 탄소", "mol"], ["nacl", "염화 나트륨", "ion"]];
     let k = 0; const info = note(), left = h("div"), R = rnd(17), P = Array.from({ length: 14 }, () => [R() * 600 + 50, R() * 200 + 40, (R() - .5) * 80, (R() - .5) * 80, R() * 7]);
     stage(left, 700, 280, (c, dt, tt) => {
       c.fillStyle = "#f7f8fc"; c.fillRect(0, 0, 700, 280); const id = S[k][0];
-      if (id === "fe" || id === "nacl") { for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) { const x = 150 + i * 36, y = 50 + j * 36; if (id === "fe") dot(c, x, y, 16, "#9aa3b5", "#fff"); else { const na = (i + j) % 2 === 0; dot(c, x, y, na ? 11 : 17, na ? "#8a7cf0" : "#2fa84f", "#fff"); T(c, na ? "+" : "−", x, y, 13, "#fff"); } } }
+      if (id === "nacl") { for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) { const x = 150 + i * 36, y = 50 + j * 36; { const na = (i + j) % 2 === 0; dot(c, x, y, na ? 11 : 17, na ? "#8a7cf0" : "#2fa84f", "#fff"); T(c, na ? "+" : "−", x, y, 13, "#fff"); } } }
       else P.forEach(p => { p[0] += p[2] * dt; p[1] += p[3] * dt; if (p[0] < 40 || p[0] > 660) p[2] *= -1; if (p[1] < 40 || p[1] > 240) p[3] *= -1; const x = p[0], y = p[1], a = p[4] + tt * .5;
         if (id === "he") dot(c, x, y, 10, "#ffd23f", INK, 1.5);
+        if (id === "ne") dot(c, x, y, 12, "#ff7a8a", INK, 1.5);
         if (id === "o2") { dot(c, x - Math.cos(a) * 9, y - Math.sin(a) * 9, 11, RD, "#fff"); dot(c, x + Math.cos(a) * 9, y + Math.sin(a) * 9, 11, RD, "#fff"); }
         if (id === "h2o") { dot(c, x, y, 13, RD, "#fff"); dot(c, x + Math.cos(a - .9) * 15, y + Math.sin(a - .9) * 15, 8, "#fff", INK, 1); dot(c, x + Math.cos(a + .9) * 15, y + Math.sin(a + .9) * 15, 8, "#fff", INK, 1); }
         if (id === "co2") { dot(c, x, y, 12, "#3a3a3a", "#fff"); dot(c, x - Math.cos(a) * 20, y - Math.sin(a) * 20, 11, RD, "#fff"); dot(c, x + Math.cos(a) * 20, y + Math.sin(a) * 20, 11, RD, "#fff"); } });
