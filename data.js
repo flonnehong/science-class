@@ -51,3 +51,6 @@ import { DATA3B } from "./data3b.js"; // 3단원 보강판 (data3.js의 3단원�
 Object.assign(DATA, DATA3B);
 import { DATA4B } from "./data4b.js"; // 4단원 보강판 (data3.js의 4단원을 덮어씀)
 Object.assign(DATA, DATA4B);
+/* 도입(① 궁금해!)을 일상생활 장면으로 다듬기 (모든 단원을 합친 뒤) */
+import { applyIntro } from "./intro.js";
+applyIntro(DATA);
