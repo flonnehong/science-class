@@ -34,6 +34,8 @@ Object.assign(DATA, DATA7);
 /* 5·6·8단원 */
 import { DATA2 } from "./data2.js";
 Object.assign(DATA, DATA2);
+import { DATA5 } from "./data5.js"; // 5단원 보강판 (data2.js의 5단원을 덮어씀)
+Object.assign(DATA, DATA5);
 import { DATA8 } from "./data8.js"; // 8단원 보강판 (data2.js의 8단원을 덮어씀)
 Object.assign(DATA, DATA8);
 import { DATA6 } from "./data6.js"; // 6단원 보강판 (data2.js의 6단원을 덮어씀, u6-0·u6-5는 그대로)
