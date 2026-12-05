@@ -349,13 +349,13 @@ function lights(el,done){
   paint();
 }
 function waves(el,done){
-  const W=[['가',10,6,660,.09],['나',30,2,220,.25],['다',18,3.5,330,.15]];/* 이름, 진폭, 파동 수, Hz, 소리 크기 */
+  const W=[['가',10,6,660,.2],['나',30,2,220,.6],['다',18,3.5,330,.38]];/* 이름, 진폭, 파동 수, Hz, 소리 크기 */
   const Q=[['가장 <u>높은</u> 소리를 내는 스피커는?',0,'파동이 가장 촘촘해요(진동수가 가장 커요).'],['가장 <u>큰</u> 소리를 내는 스피커는?',1,'위아래로 가장 높게 출렁여요(진폭이 가장 커요).']];let k=0;
   const path=(A,n)=>{let p='M0 35';for(let x=1;x<=200;x++)p+=` L${x} ${(35-A*Math.sin(x/200*n*2*Math.PI)).toFixed(1)}`;return p};
   el.innerHTML=`<b id="wq"></b><div class="waves">${W.map(([nm,A,n],i)=>`<div class="wv"><b>${nm}</b><svg viewBox="0 0 200 70" aria-hidden="true"><path d="M0 35H200" stroke="#e2dcf3" stroke-width="1.5"/><path d="${path(A,n)}" fill="none" stroke="#7b5cc4" stroke-width="3"/></svg><button class="btn" data-p="${i}">🔊 듣기</button><button class="op" data-c="${i}">이것!</button></div>`).join('')}</div><p class="msg"></p>`;
   const q=()=>{el.querySelector('#wq').innerHTML=`질문 ${k+1}/2: ${Q[k][0]}`};q();
   el.querySelector('.waves').addEventListener('click',e=>{
-    const p=e.target.closest('[data-p]');if(p){const [,,,hz,v]=W[+p.dataset.p];tone(hz,0,.7,'sine',v);return}
+    const p=e.target.closest('[data-p]');if(p){const [,,,hz,v]=W[+p.dataset.p];tone(hz,0,1,'sine',v);return}
     const c=e.target.closest('[data-c]');if(!c||el.dataset.ok)return;const m=el.querySelector('.msg');
     if(+c.dataset.c===Q[k][1]){SFX.go();m.className='msg yes';m.textContent=`맞아요! ${W[Q[k][1]][0]}는 ${Q[k][2]}`;k++;if(k===Q.length){el.dataset.ok=1;el.querySelectorAll('[data-c]').forEach(x=>x.remove());done();return}q();return}
     m.className='msg no';m.textContent='다시 골라 봐요. 소리를 들어 보면 도움이 돼요.';wrong(m.textContent);
