@@ -9,7 +9,8 @@ import { SIMS4 } from "./sims4.js";
 import { SIMS5 } from "./sims5.js";
 import { SIMS6 } from "./sims6.js";
 import { SIMS7 } from "./sims7.js";
-const SIMS = { ...S1, ...SIMS2, ...SIMS3, ...SIMS4, ...SIMS5, ...SIMS6, ...SIMS7 };
+import { SIMS8 } from "./sims8.js";
+const SIMS = { ...S1, ...SIMS2, ...SIMS3, ...SIMS4, ...SIMS5, ...SIMS6, ...SIMS7, ...SIMS8 };
 const id = new URLSearchParams(location.search).get("l") || "", D = DATA[id], L = lessonOf(id);
 if (!D || !L) location.replace("./");
 else {
