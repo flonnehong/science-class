@@ -54,3 +54,6 @@ Object.assign(DATA, DATA4B);
 /* 도입(① 궁금해!)을 일상생활 장면으로 다듬기 (모든 단원을 합친 뒤) */
 import { applyIntro } from "./intro.js";
 applyIntro(DATA);
+/* 3학년 1단원 화학 반응의 규칙성 (2026-12-06) */
+import { DATA_G3U1 } from "./data-g3u1.js";
+Object.assign(DATA, DATA_G3U1);

@@ -14,7 +14,7 @@ import { lessonOf, HOME } from "./catalog.js";
  * o.zoom    기본 글자 배율 (예전 수업 자료는 1.1)
  */
 export function run(o) {
-  const L = lessonOf(o.lesson), qs = new URLSearchParams(location.search), demo = qs.get("demo") === "1", Z = o.zoom || 1;
+  const L = lessonOf(o.lesson), G = (L && L.g) || 2, qs = new URLSearchParams(location.search), demo = qs.get("demo") === "1", Z = o.zoom || 1;
   const secs = [...o.main.querySelectorAll(":scope > section")];
   document.documentElement.classList.add("sc-on"); document.documentElement.classList.remove("sc-wait");
   const $bar = h("header", { class: "sc-bar" }), $stage = h("div", { class: "sc-stage" }), $foot = h("footer", { class: "sc-foot" }), $gate = h("div", { class: "sc-gate" });
@@ -127,31 +127,41 @@ export function run(o) {
   /* ---------- 시연(저장 안 함) ---------- */
   if (demo) { $who.textContent = "미리 보기"; $net.hidden = true; $gate.hidden = true; if (o.ready) o.ready({ demo: true, poll() {}, vote() {}, saved: () => undefined }); const st0 = +qs.get("step") || 0; if (st0 > 0) go(Math.min(last, st0), 0); else paginate(); return { refresh: foot }; }
 
-  /* ---------- 로그인 ---------- */
-  const fb = connect("student"); let uid = null, me = null, path = null, offs = [], accepted = false, sid = null, saved = {}, offsAll = [];
-  try { const m = JSON.parse(ls.get("me") || "null"); if (m && m.day === day()) me = m; } catch (e) {}
+  /* ---------- 로그인: 학년(차시가 정함)·반·번호·이름. 대표 앱에서 로그인했으면 그대로 이어받는다 (같은 주소라 localStorage를 함께 씀) ---------- */
+  const fb = connect("student"); let uid = null, me = null, pm = null, path = null, offs = [], accepted = false, sid = null, saved = {}, offsAll = [];
+  try { pm = JSON.parse(ls.get("me") || "null"); if (pm && pm.day === day() && (pm.g || 2) === G && pm.cls && pm.n && pm.nm) me = pm; } catch (e) {}
+  const meText = m => `${G}학년 ${m.cls}반 ${m.n}번 ${m.nm || ""}`.trim();
+  // 기기 하나를 여러 학생이 쓰면 학생이 바뀔 때 익명 계정도 바꾼다 (답이 섞이지 않게)
+  async function signIn() {
+    const idn = [me.g, me.cls, me.n, me.nm].join("-"), was = ls.get("authfor");
+    if (fb.auth.currentUser && was && was !== idn) await signOut(fb.auth);
+    if (!fb.auth.currentUser) await signInAnonymously(fb.auth);
+    uid = fb.auth.currentUser.uid; ls.set("authfor", idn);
+  }
   const on = (p, f) => { const off = onValue(ref(fb.db, p), s => f(s.val()), () => f(null)); offs.push(off); };
   const clear = () => { offs.forEach(f => f()); offs = []; };
   function gate(view) {
-    $gate.hidden = false; $gate.textContent = ""; const card = h("div", { class: "sc-card" }, h("small", {}, `${L.unit ? L.unit + "단원 · " : ""}${L.no}차시`.replace("일기차시", "수업 도구").replace("도입차시", "도입").replace("종합차시", "종합").replace("놀이차시", "놀이")), h("h1", {}, L.title), ...view);
+    $gate.hidden = false; $gate.textContent = ""; const card = h("div", { class: "sc-card" }, h("small", {}, `${G === 3 ? "3학년 · " : ""}${L.unit ? L.unit + "단원 · " : ""}${L.no}차시`.replace("일기차시", "수업 도구").replace("도입차시", "도입").replace("종합차시", "종합").replace("놀이차시", "놀이")), h("h1", {}, L.title), ...view);
     $gate.append(h("div", { class: "sc-gtop" }, h("a", { class: "sc-home", href: HOME, "aria-label": "처음 화면으로" }, "⌂"), clock(h("time", { class: "sc-clock" }))), card);
   }
   function form(note) {
-    clear(); let c = me ? me.cls : 0; const err = h("p", { class: "sc-err", role: "alert" }, note || "");
-    const cb = [1, 2, 3, 4, 5, 6, 7].map(n => h("button", { type: "button", class: n === c ? "on" : "", onclick: e => { c = n; cb.forEach(x => x.classList.toggle("on", x === e.currentTarget)); } }, n + "반"));
-    const num = h("input", { type: "number", min: 1, max: 30, inputmode: "numeric", placeholder: "번호", "aria-label": "번호", value: me ? me.n : "" });
-    const f = h("form", {}, h("div", { class: "sc-cls" }, cb), num, h("button", { class: "sc-go", type: "submit" }, "로그인"), err, h("p", { class: "sc-note" }, "반·번호와 활동 답이 선생님께 저장돼요. 이름이나 개인 정보는 쓰지 마세요."));
+    clear(); const pre = me || (pm && (pm.g || 2) === G ? pm : null) || {}; let c = pre.cls || 0; const err = h("p", { class: "sc-err", role: "alert" }, note || "");
+    // 반은 체크박스: 하나를 체크하면 나머지는 풀린다
+    const cb = [1, 2, 3, 4, 5, 6, 7].map(k => { const box = h("input", { type: "checkbox", value: k }); box.checked = k === c; const lab = h("label", { class: "sc-ck" }, box, h("span", {}, k + "반")); box.onchange = () => { c = box.checked ? k : 0; cb.forEach(x => { if (x !== lab) x.firstChild.checked = false; }); }; return lab; });
+    const num = h("input", { type: "number", min: 1, max: 30, inputmode: "numeric", placeholder: "번호", "aria-label": "번호", value: pre.n || "" });
+    const nm = h("input", { type: "text", maxlength: 10, placeholder: "이름", "aria-label": "이름", autocomplete: "off", value: (pm && pm.nm) || "" });
+    const f = h("form", {}, h("p", { class: "sc-lab" }, `${G}학년 · 반을 체크하세요`), h("div", { class: "sc-cls ck", role: "group", "aria-label": "반" }, cb), h("div", { class: "sc-two" }, num, nm), h("button", { class: "sc-go", type: "submit" }, "로그인"), err, h("p", { class: "sc-note" }, "반·번호·이름과 활동 답이 선생님께 저장돼요."));
     f.onsubmit = async e => {
-      e.preventDefault(); const n = +num.value;
-      if (!c) { err.textContent = "반을 골라 주세요."; return; } if (!Number.isInteger(n) || n < 1 || n > 30) { err.textContent = "번호(1~30)를 적어 주세요."; return; }
-      const old = me; me = { cls: c, n, day: day() }; wait("로그인하는 중…");
-      try { if (fb.auth.currentUser && old && (old.cls !== c || old.n !== n)) { await signOut(fb.auth); } if (!fb.auth.currentUser) await signInAnonymously(fb.auth); uid = fb.auth.currentUser.uid; ls.set("me", JSON.stringify(me)); enter(); }
-      catch (x) { form("서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
+      e.preventDefault(); const n = +num.value, name = nm.value.replace(/\s+/g, " ").trim();
+      if (!c) { err.textContent = "반을 체크해 주세요."; return; } if (!Number.isInteger(n) || n < 1 || n > 30) { err.textContent = "번호(1~30)를 적어 주세요."; return; }
+      if (name.length < 2) { err.textContent = "이름을 적어 주세요."; return; }
+      me = { g: G, cls: c, n, nm: name.slice(0, 10), day: day() }; ls.set("me", JSON.stringify(me)); wait("로그인하는 중…");
+      try { await signIn(); enter(); } catch (x) { form("서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); }
     };
     gate([f]);
   }
-  function wait(title, sub, extra) { gate([h("p", { class: "sc-me" }, `2학년 ${me.cls}반 ${me.n}번`), h("div", { class: "sc-spin", "aria-hidden": true }), h("p", { class: "sc-big", role: "status" }, title), h("p", { class: "sc-note" }, sub || ""), h("div", { class: "sc-row" }, extra, h("button", { type: "button", onclick: logout }, "반·번호 바꾸기"))]); }
-  async function logout() { const was = accepted; clear(); ready = false; accepted = false; ls.del("me"); ls.del("bk"); me = null; try { if (path) await update(ref(fb.db, "prog/" + path), { on: false }); } catch (e) {} try { await signOut(fb.auth); } catch (e) {} path = null; if (was) location.reload(); else form(); }
+  function wait(title, sub, extra) { gate([h("p", { class: "sc-me" }, meText(me)), h("div", { class: "sc-spin", "aria-hidden": true }), h("p", { class: "sc-big", role: "status" }, title), h("p", { class: "sc-note" }, sub || ""), h("div", { class: "sc-row" }, extra, h("button", { type: "button", onclick: logout }, "다시 로그인"))]); }
+  async function logout() { const was = accepted; clear(); ready = false; accepted = false; ls.del("me"); ls.del("bk"); ls.del("authfor"); me = null; try { if (path) await update(ref(fb.db, "prog/" + path), { on: false }); } catch (e) {} try { await signOut(fb.auth); } catch (e) {} path = null; if (was) location.reload(); else form(); }
   $who.onclick = () => { if (ready && confirm("로그아웃할까요? 저장된 답은 선생님께 남아 있어요.")) { logout(); } };
   async function enter() {
     clear(); const key = `${o.lesson}_${me.cls}`, who = me; wait("수업을 확인하는 중…");
@@ -166,17 +176,16 @@ export function run(o) {
       live = v; if (sid !== v.sid) { sid = v.sid; path = `${key}/${sid}/${uid}`; ask(); }
     });
   }
-  async function ask() {
-    const p = path, auto = !!live.auto;
-    if (auto) wait("들어가는 중…"); else wait("선생님의 수락을 기다리고 있어요", "이 화면을 그대로 두면 자동으로 넘어가요.");
+  async function ask() { // 선생님의 수락 없이 바로 들어간다 (선생님은 교사용에서 내보내기만 할 수 있음)
+    const p = path; wait("들어가는 중…");
     on("st/" + p, async s => {
       if (p !== path) return;
       if (s === "ok") { if (!accepted) begin(); }
-      else if (s === "no") { if (accepted) { location.reload(); return; } wait("선생님이 수락하지 않았어요", "반과 번호가 맞는지 확인하고 선생님께 말씀드려 주세요."); }
+      else if (s === "no") { if (accepted) { location.reload(); return; } wait("들어갈 수 없어요", "반·번호·이름이 맞는지 확인하고 선생님께 말씀드려 주세요."); }
       else if (accepted) location.reload();
     });
-    try { const s = (await get(ref(fb.db, "st/" + p))).val(); if (s !== "ok") await set(ref(fb.db, "req/" + p), { n: me.n, t: serverTimestamp() }); if (s === null && auto) try { await set(ref(fb.db, "st/" + p), "ok"); } catch (e) { if (p === path && !accepted) wait("선생님의 수락을 기다리고 있어요", "이 화면을 그대로 두면 자동으로 넘어가요."); } }
-    catch (e) { wait("신청하지 못했어요", "잠시 뒤 다시 해 보세요.", h("button", { type: "button", onclick: ask }, "다시 신청")); }
+    try { const s = (await get(ref(fb.db, "st/" + p))).val(); if (s !== "ok") await set(ref(fb.db, "req/" + p), { n: me.n, nm: me.nm, t: serverTimestamp() }); if (s === null) await set(ref(fb.db, "st/" + p), "ok"); }
+    catch (e) { if (p === path && !accepted) wait("들어가지 못했어요", "인터넷을 확인하고 다시 눌러 보세요.", h("button", { type: "button", onclick: ask }, "다시 들어가기")); }
   }
   async function begin() {
     accepted = true;
@@ -189,7 +198,7 @@ export function run(o) {
     try { const b = JSON.parse(ls.get("bk") || "null"); if (b && b.p === path) { b.a.forEach(([q, v]) => { if (!saved[q] || saved[q].v !== v) saved[q] = { v, pend: true }; }); if (b.d > doneN) { doneN = b.d; step = Math.min(last, Math.max(step, b.s)); } } } catch (e) {}
     on("push/" + path, v => { const was = pushTo; pushTo = +v || 0; if (ready && pushTo > was && step < pushTo) go(Math.min(pushTo, limit()), 0); else if (ready) foot(); });
     on(".info/connected", v => { $net.classList.toggle("ok", !!v); if (v) { onDisconnect(ref(fb.db, `prog/${path}/on`)).set(false); report(true); } });
-    $who.textContent = `${me.cls}반 ${me.n}번`; $who.title = "누르면 로그아웃"; ready = true; $gate.hidden = true;
+    $who.textContent = `${me.cls}반 ${me.n}번 ${me.nm}`; $who.title = "누르면 로그아웃"; ready = true; $gate.hidden = true;
     const key = `${o.lesson}_${me.cls}/${sid}`;
     if (o.ready) o.ready({
       demo: false, saved: q => saved[q] && saved[q].v,
@@ -221,7 +230,7 @@ export function run(o) {
   }
   addEventListener("pagehide", () => { if (dirty) backup(); goOffline(fb.db); }); addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   onAuthStateChanged(fb.auth, u => { if (u) uid = u.uid; });
-  (async () => { try { await fb.auth.authStateReady(); } catch (e) {} if (me && fb.auth.currentUser) { uid = fb.auth.currentUser.uid; enter(); } else form(); })();
+  (async () => { try { await fb.auth.authStateReady(); } catch (e) {} if (me) { wait("로그인하는 중…"); try { await signIn(); enter(); } catch (e) { form("서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."); } } else form(); })();
   paginate();
   return { refresh: foot };
 }

@@ -15,7 +15,7 @@
 body{display:flex;flex-direction:column;background:#fffdf5;color:#232046;font-family:"Noto Sans KR",system-ui,sans-serif;font-size:calc(min(17px,1.4vw + 9px,2.3vh)*var(--fs));word-break:keep-all}
 .tb{height:52px;flex:none;background:#ffd23f;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:16px}.tb b{font-family:Jua,sans-serif;font-weight:400;font-size:22px;white-space:nowrap}.sp{flex:1}
 main{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em;padding:.8em}
-.tabs{display:flex;gap:.5em;flex:none;flex-wrap:wrap}.tabs button{font:700 1.05em "Noto Sans KR",sans-serif;border:0;border-radius:1em;padding:.5em 1em;background:#eceaf6;color:#232046;cursor:pointer}.tabs button.on{background:#232046;color:#fff}
+.tabs{display:flex;gap:.5em;flex:none;flex-wrap:wrap}.tabs button{font:700 1.05em "Noto Sans KR",sans-serif;border:0;border-radius:1em;padding:.5em 1em;background:#eceaf6;color:#232046;cursor:pointer}.tabs button.on{background:#232046;color:#fff}.tabs.gr button{font-size:1.2em;padding:.45em 1.3em;background:#fff;border:3px solid #232046}.tabs.gr button.on{background:#232046}
 .g{flex:0 1 auto;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,18em));grid-auto-rows:minmax(0,6em);gap:.7em;justify-content:center}
 .g a{border-radius:1.1em;background:var(--c);color:#232046;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.3em .6em;min-height:0;overflow:hidden;line-height:1.25}.g b{font-family:Jua,sans-serif;font-weight:400;font-size:1.25em}.g small{font-weight:700}
 @media (max-width:640px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}.tb b{font-size:17px}}
@@ -24,14 +24,26 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em;padding:.8e
 </head>
 <body>
 <header class="tb"><b>두근두근 중2 과학</b><span class="sp"></span></header>
-<main><div class="tabs" id="tabs"></div><div class="g" id="g"></div></main>
+<main><div class="tabs gr" id="grades"></div><div class="tabs" id="tabs"></div><div class="g" id="g"></div></main>
 <script type="module">
-import { UNITS, LESSONS } from "./catalog.js";
-import { h, clock, fontControl } from "./fb.js";
+import { UNITS, LESSONS, GRADES } from "./catalog.js";
+import { h, clock, fontControl, ls } from "./fb.js";
 const $ = i => document.getElementById(i), f = fontControl(v => document.documentElement.style.setProperty("--fs", v), "hfont"); document.documentElement.style.setProperty("--fs", f.value);
 document.querySelector(".tb").append(f.el, clock(h("time", { class: "sc-clock", "aria-label": "지금 시각" })));
-let cur = 7; const m = /[#?&]u(?:nit)?=?([0-8])/.exec(location.hash + location.search); if (m) cur = +m[1];
-function draw() { $("tabs").textContent = ""; UNITS.forEach(u => $("tabs").append(h("button", { type: "button", class: u.n === cur ? "on" : "", onclick: () => { cur = u.n; draw(); } }, u.n ? `${u.n}단원 ${u.t}` : u.t))); const ls = LESSONS.filter(l => l.unit === cur && !l.hidden), u = UNITS.find(x => x.n === cur); $("g").style.setProperty("--c", u.c); $("g").textContent = ""; ls.forEach(l => $("g").append(h("a", { href: l.url }, h("small", {}, /^\d+$/.test(l.no) ? l.no + "차시" : l.no), h("b", {}, l.title)))); }
+// 학년: 주소(?g=3, #g3) → 로그인한 학년 → 2학년
+let me = null; try { me = JSON.parse(ls.get("me") || "null"); } catch (e) {}
+const gm = /[?&#]g=?([23])/.exec(location.search + location.hash);
+let g = gm ? +gm[1] : me && me.g ? me.g : 2;
+const unitsOf = g => UNITS.filter(u => u.g === g && LESSONS.some(l => l.g === g && l.unit === u.n && !l.hidden));
+let cur = g === 2 ? 7 : (unitsOf(g)[0] || {}).n; const m = /[#?&]u(?:nit)?=?([0-8])/.exec(location.hash + location.search); if (m) cur = +m[1];
+function draw() {
+  document.querySelector(".tb b").textContent = `두근두근 중${g} 과학`;
+  $("grades").textContent = ""; GRADES.forEach(x => $("grades").append(h("button", { type: "button", class: x === g ? "on" : "", onclick: () => { g = x; cur = x === 2 ? 7 : (unitsOf(x)[0] || {}).n; draw(); } }, x + "학년")));
+  const us = unitsOf(g); if (!us.some(u => u.n === cur)) cur = (us[0] || {}).n;
+  $("tabs").textContent = ""; us.forEach(u => $("tabs").append(h("button", { type: "button", class: u.n === cur ? "on" : "", onclick: () => { cur = u.n; draw(); } }, u.n ? `${u.n}단원 ${u.t}` : u.t)));
+  const ls_ = LESSONS.filter(l => l.g === g && l.unit === cur && !l.hidden), u = us.find(x => x.n === cur) || {}; $("g").style.setProperty("--c", u.c); $("g").textContent = "";
+  ls_.forEach(l => $("g").append(h("a", { href: l.url }, h("small", {}, /^\d+$/.test(l.no) ? l.no + "차시" : l.no), h("b", {}, l.title))));
+}
 draw();
 </script>
 </body>

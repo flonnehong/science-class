@@ -3,7 +3,7 @@
    [왼쪽 위: 반 고르기] [오른쪽 위: 진행 단추·참여 학생 번호]
    [왼쪽 아래: 고른 학생의 진행 상황·답] [오른쪽 아래: 학생 화면 (미리 보기)] */
 import { connect, ls, day, h, clock, fontControl, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence, ref, get, set, update, remove, onValue } from "./fb.js";
-import { UNITS, LESSONS, HOME } from "./catalog.js";
+import { UNITS, LESSONS, HOME, GRADES, unitOf } from "./catalog.js";
 import { DATA } from "./data.js";
 const ID = "teacher@science-class.example.com", BRIDGE = "https://script.google.com/macros/s/AKfycbyhtaCm2c_xI7PT_7rsvYYks-WDyg6GFWry774lU-Wkgw5XJGoSRoX5CqwYZ-2jYbMwYw/exec";
 const STEPS = { "u2-12": 1, "u3-8": 1, "u3-9": 1, "u4-7": 3, "u6-10": 1, "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10": 6, "u8-11": 6 };
@@ -18,10 +18,12 @@ const RKS = {
   "u4-7": [["quiz_all", "타임어택 · 전체", "점"], ["quiz_el", "타임어택 · 원소기호", "점"], ["quiz_ion", "타임어택 · 이온", "점"], ["quiz_mol", "타임어택 · 분자·화합물", "점"], ["bingo_t", "원소 빙고 최단 시간", "초", 1], ["bingo_it", "이온 빙고 최단 시간", "초", 1], ["puzzle_n", "이온 퍼즐 완성 수", "개"]],
   "u6-10": [["body_t", "인체 완성 최단 시간", "초", 1], ["body_m", "가장 적은 실수", "회", 1], ["body_n", "인체 완성 횟수", "회"]]
 };
-/* 학생 이름 명단: 이 컴퓨터에만 저장 (Firebase·구글 시트로 보내지 않음) */
+/* 학생 이름: 학생이 로그인할 때 적은 이름(접속 신청 req의 nm)을 먼저 쓰고,
+   없으면 이 컴퓨터에만 저장한 2학년 이름 명단을 쓴다 (명단은 Firebase·구글 시트로 보내지 않음) */
 const roster = () => { try { return JSON.parse(ls.get("troster") || "{}"); } catch (e) { return {}; } };
 const nameOn = () => ls.get("tnames") !== "0";
-const nameOf = (c, n) => nameOn() ? ((roster()[c] || {})[n] || "") : "";
+let LIVE_NM = {}, CUR_G = 2; // 지금 보는 반의 번호 → 학생이 적은 이름, 지금 차시의 학년
+const nameOf = (c, n) => nameOn() ? (LIVE_NM[n] || (CUR_G === 2 ? (roster()[c] || {})[n] : "") || "") : "";
 const who = (c, n) => { const m = nameOf(c, n); return m ? `${n}번 ${m}` : n + "번"; };
 function rosterDlg(c0, after) {
   let c = c0 || 1; const NL = String.fromCharCode(10);
@@ -75,12 +77,12 @@ function lessons() {
   clear(); $.className = "tp scroll"; crumb.textContent = "차시 선택";
   view(h("div", { class: "pgt" }, h("h1", {}, "오늘 수업할 차시를 골라 주세요"), h("span", { class: "sp" }), btn("QR·주소", qr), btn(bridge ? "시트 연결됨 ✓" : "시트 연결하기", pair, bridge ? "" : "warn"), btn("로그아웃", async () => { clear(); await signOut(fb.auth); login(); })),
     LESSONS.some(l => l.game) ? h("section", { class: "games" }, h("h2", {}, "놀이 랭킹"), LESSONS.filter(l => l.game).map(l => btn([h("b", {}, "🏆 " + l.title + " 랭킹"), h("small", {}, `${l.unit}단원 놀이 · 반별 순위 보기`)], () => lesson(l), "gbtn"))) : null,
-    ...[1, 2, 3, 4, 5, 6, 7, 8, 0].map(n => { const u = UNITS.find(x => x.n === n), ls_ = LESSONS.filter(l => l.unit === n && !l.hidden); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, DATA[l.id] ? `${noOf(l)} · ${stepsOf(l.id)}단계` : noOf(l)), h("b", {}, l.title), introOf(l.id) ? h("span", { class: "iq" }, introOf(l.id)) : null], () => lesson(l))))); }));
+    ...GRADES.flatMap(g => { const us = UNITS.filter(u => u.g === g && u.n && LESSONS.some(l => l.g === g && l.unit === u.n && !l.hidden)); return [h("h2", { class: "grade" }, g + "학년"), ...us.map(u => [u.n, u, g])]; }).concat([[0, unitOf(2, 0), 2]]).map(x => { if (!Array.isArray(x)) return x; const [n, u, g] = x, ls_ = LESSONS.filter(l => l.g === g && l.unit === n && !l.hidden); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${g}학년 ${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, DATA[l.id] ? `${noOf(l)} · ${stepsOf(l.id)}단계` : noOf(l)), h("b", {}, l.title), introOf(l.id) ? h("span", { class: "iq" }, introOf(l.id)) : null], () => lesson(l))))); }));
 }
 
 /* ---------- 차시 화면 ---------- */
 function lesson(l, c0) {
-  clear(); $.className = "tp"; crumb.textContent = l.title;
+  clear(); $.className = "tp"; crumb.textContent = l.title; CUR_G = l.g || 2; LIVE_NM = {};
   const st = {}, N = stepsOf(l.id), TT = titlesOf(l.id); let c = 0, kill = null, picked = false;
   const clsBox = h("div", { class: "cls" }), stu = h("div", { class: "stu" }), det = h("div", { class: "det" });
   const frame = h("iframe", { title: "학생 화면 미리 보기", tabindex: "-1" }), fw = h("div", { class: "fw" }, frame), pinfo = h("span", { class: "pinfo" });
@@ -89,7 +91,7 @@ function lesson(l, c0) {
   const peek = h("div", { class: "peek" }, h("div", { class: "ph" }, h("b", {}, "학생 화면"), gsel, pinfo, h("span", { class: "sp" }), bigBtn, gm ? null : btn("닫기", () => setPeek(false))), fw);
   const low = h("div", { class: "low" }, det, peek), bw = h("div", { class: "bw" + (gm ? " gm" : "") }, clsBox, stu, low);
   const peekBtn = btn("", () => setPeek(!bw.classList.contains("pk")), "pri");
-  view(h("div", { class: "pgt" }, btn("◀ 차시 선택", lessons), h("span", { class: "chip" }, `${l.unit ? l.unit + "단원 " : ""}${noOf(l)}`), h("h1", {}, l.title), h("span", { class: "sp" }), gm ? null : peekBtn), bw);
+  view(h("div", { class: "pgt" }, btn("◀ 차시 선택", lessons), h("span", { class: "chip" }, `${l.g === 3 ? "3학년 " : ""}${l.unit ? l.unit + "단원 " : ""}${noOf(l)}`), h("h1", {}, l.title), h("span", { class: "sp" }), gm ? null : peekBtn), bw);
   // 학생 화면: 너비 1200px 화면을 줄여서 보여 준다 (미리 보기라 저장되지 않음)
   let src = "", want = 0, who0 = "";
   function fitFrame() { const w = fw.clientWidth, hh = fw.clientHeight; if (!w || !hh) return; const VW = 1200, VH = Math.round(Math.max(640, Math.min(900, VW * hh / w))), k = Math.min(w / VW, hh / VH); frame.style.width = VW + "px"; frame.style.height = VH + "px"; frame.style.transform = `translate(${(w - VW * k) / 2}px,${(hh - VH * k) / 2}px) scale(${k})`; }
@@ -121,11 +123,11 @@ function board(l, c, U) {
   const isToday = () => live && live.sid && live.sid.slice(0, 8) === day();
   subs.push(onValue(R(`live/${key}`), s => {
     const v = s.val(); live = v; const x = isToday() ? v.sid : null;
-    if (x !== sid) { sid = x; sub.forEach(f => f()); sub = []; req = {}; st = {}; prog = {}; psh = {}; ans = {}; syn = {}; sel = null; if (sid) for (const [p, f] of [["req", v => { req = v; auto(); }], ["st", v => { st = v; }], ["prog", v => { prog = v; }], ["push", v => { psh = v; }], ["ans", v => { ans = v; }], ["sync", v => { syn = v; }]]) sub.push(onValue(R(base(p)), y => { f(y.val() || {}); setTimeout(draw); }, () => {})); }
+    if (x !== sid) { sid = x; sub.forEach(f => f()); sub = []; req = {}; LIVE_NM = {}; st = {}; prog = {}; psh = {}; ans = {}; syn = {}; sel = null; if (sid) for (const [p, f] of [["req", v => { req = v; LIVE_NM = {}; Object.values(v).sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(r => { if (r && r.nm) LIVE_NM[r.n] = r.nm; }); auto(); }], ["st", v => { st = v; }], ["prog", v => { prog = v; }], ["push", v => { psh = v; }], ["ans", v => { ans = v; }], ["sync", v => { syn = v; }]]) sub.push(onValue(R(base(p)), y => { f(y.val() || {}); setTimeout(draw); }, () => {})); }
     setTimeout(draw); // 캐시된 값은 바로 불려서 아래 정의보다 먼저 돌 수 있다
   }, () => {}));
   const timer = setInterval(() => sync(false), 15000);
-  const list = () => Object.entries(req).map(([u, r]) => ({ u, n: r.n, s: st[u] || "wait", p: prog[u] || {}, t: r.t })).sort((a, b) => a.n - b.n);
+  const list = () => Object.entries(req).map(([u, r]) => ({ u, n: r.n, nm: r.nm || "", s: st[u] || "wait", p: prog[u] || {}, t: r.t })).sort((a, b) => a.n - b.n);
   function auto() { if (!live || !live.auto || !live.open) return; const used = new Set(list().filter(x => x.s === "ok").map(x => x.n)), up = {}; list().filter(x => x.s === "wait").forEach(x => { if (!used.has(x.n)) { used.add(x.n); up[x.u] = "ok"; } }); if (Object.keys(up).length) write(() => update(R(base("st")), up)); }
   const mark = (us, v) => write(() => update(R(base("st")), Object.fromEntries(us.map(u => [u, v]))));
   const setLive = o => write(() => update(R("live/" + key), Object.assign({ t: Date.now() }, o)));
@@ -147,7 +149,6 @@ function board(l, c, U) {
     const seg = (cur, arr, f) => h("div", { class: "seg" }, arr.map(([v, t]) => btn(t, () => f(v), v === cur ? "on" : "")));
     const ctl = h("div", { class: "ctl" },
       h("div", { class: "row" }, h("b", {}, "진행"), seg(mode, [["auto", "자동 진행"], ["teacher", "교사 컨트롤"]], v => { if (on_) { const o = { mode: v }; if (v === "teacher" && live.mode !== "teacher" && ok.length) { const cnt = {}; ok.forEach(x => { const s = x.p.step || 0; cnt[s] = (cnt[s] || 0) + 1; }); o.step = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a - b)[0]; } setLive(o); } else open({ mode: v }); }),
-        h("b", {}, "입장"), seg(on_ ? !!live.auto : true, [[true, "자동 입장"], [false, "수락 후"]], v => { if (on_) setLive({ auto: v }).then(auto); else open({ auto: v }); }),
         h("span", { class: "sp" }), h("span", { class: "k on" }, `접속 ${ok.filter(x => x.p.on).length}`), h("span", { class: "k off" }, `나감 ${ok.filter(x => !x.p.on).length}`), h("span", { class: "k wait" }, `대기 ${wt.length}`),
         wt.length ? btn(`대기 ${wt.length}명 모두 수락`, () => { const used = new Set(okAll.map(x => x.n)); const go = wt.filter(x => { if (used.has(x.n)) return false; used.add(x.n); return true; }); mark(go.map(x => x.u), "ok"); if (go.length < wt.length) toast("같은 번호로 겹친 신청은 빼고 수락했어요."); }, "pri") : null),
       h("div", { class: "row st" }, btn("◀", () => setLive({ step: Math.max(0, live.step - 1) }), "nx"), Array.from({ length: N }, (_, i) => { const here = ok.filter(x => (x.p.step || 0) === i).length, fin = ok.filter(x => (x.p.done || 0) > i).length; const b = btn([h("b", {}, i + 1), TT && TT[i] ? h("span", { class: "sn" }, TT[i].replace(/^[①-⑳]\s*/, "").replace(/^(탐구|활동)\s*\d+\.\s*|^해 보기\.\s*/, "")) : null, h("small", {}, `지금 ${here} · 마침 ${fin}`)], () => setLive({ step: i }), "sb" + (opened && mode === "teacher" && live.step === i ? " on" : "")); b.dataset.name = stepName(i); return b; }), btn("모두 다음 ▶", () => setLive({ step: Math.min(N - 1, live.step + 1) }), "nx pri")));
@@ -196,14 +197,14 @@ function board(l, c, U) {
     if (!ks.length) { stu.append(h("p", { class: "empty" }, "아직 답이 없어요.")); return; }
     q = Math.max(0, Math.min(q, ks.length - 1)); const k = ks[q], rows = ok.filter(x => ans[x.u] && ans[x.u][k] && ans[x.u][k].v).map(x => ({ n: x.n, v: ans[x.u][k].v })), PER = 10, pgs = Math.max(1, Math.ceil(rows.length / PER)); ap = Math.max(0, Math.min(ap, pgs - 1));
     const hide = ls.get("thide") === "1";
-    stu.append(h("div", { class: "row aq" }, btn("◀ 이전 질문", () => { q--; ap = 0; draw(); }), h("b", {}, `${q + 1}/${ks.length} · ${qs[k].l}`), btn("다음 질문 ▶", () => { q++; ap = 0; draw(); })), h("div", { class: "alist" }, rows.slice(ap * PER, ap * PER + PER).map(r => h("div", {}, hide ? null : h("b", {}, r.n + "번"), h("span", {}, r.v)))), h("div", { class: "row aq" }, btn("◀", () => { ap--; draw(); }), h("span", {}, `${ap + 1}/${pgs}쪽 · ${rows.length}명`), btn("▶", () => { ap++; draw(); }), btn(hide ? "번호 보이기" : "번호 가리기", () => { ls.set("thide", hide ? "0" : "1"); draw(); })));
+    stu.append(h("div", { class: "row aq" }, btn("◀ 이전 질문", () => { q--; ap = 0; draw(); }), h("b", {}, `${q + 1}/${ks.length} · ${qs[k].l}`), btn("다음 질문 ▶", () => { q++; ap = 0; draw(); })), h("div", { class: "alist" }, rows.slice(ap * PER, ap * PER + PER).map(r => h("div", {}, hide ? null : h("b", {}, who(c, r.n)), h("span", {}, r.v)))), h("div", { class: "row aq" }, btn("◀", () => { ap--; draw(); }), h("span", {}, `${ap + 1}/${pgs}쪽 · ${rows.length}명`), btn("▶", () => { ap++; draw(); }), btn(hide ? "번호 보이기" : "번호 가리기", () => { ls.set("thide", hide ? "0" : "1"); draw(); })));
   }
   async function sync(force) {
     if (!bridge || !sid || syncing) return; const ss = sid, L = list().filter(x => x.s === "ok"), tm = x => Math.max(x.p.t || 0, ...Object.values(ans[x.u] || {}).map(v => v.t || 0)), need = L.filter(x => force || tm(x) > (syn[x.u] || 0)).slice(0, 60); if (!need.length) { if (force) toast("저장할 새 답이 없어요."); return; }
-    syncing = true; const cols = {}; need.forEach(x => Object.entries(ans[x.u] || {}).forEach(([k, v]) => { cols[k] = [v.l || k, v.o || 0]; }));
+    syncing = true; const cols = {}; need.forEach(x => Object.entries(ans[x.u] || {}).forEach(([k, v]) => { cols[k] = [v.l || k, v.o || 0]; })); if (need.some(x => x.nm)) cols.nm = ["이름", -1];
     try {
       const f = t => t ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(t) : "";
-      const r = await post({ a: "sync", token: bridge, sheet: l.sheet, cols: Object.entries(cols).sort((a, b) => a[1][1] - b[1][1]).map(([k, v]) => [k, v[0]]), rows: need.map(x => ({ id: `${ss}-${c}-${x.u.slice(0, 10)}`, date: `${ss.slice(0, 4)}-${ss.slice(4, 6)}-${ss.slice(6, 8)}${ss.slice(8)}`, cls: c, n: x.n, step: (x.p.step || 0) + 1, done: x.p.done || 0, time: f(tm(x)), ans: Object.fromEntries(Object.entries(ans[x.u] || {}).map(([k, v]) => [k, v.v])) })) });
+      const r = await post({ a: "sync", token: bridge, sheet: l.sheet, cols: Object.entries(cols).sort((a, b) => a[1][1] - b[1][1]).map(([k, v]) => [k, v[0]]), rows: need.map(x => ({ id: `${ss}-${c}-${x.u.slice(0, 10)}`, date: `${ss.slice(0, 4)}-${ss.slice(4, 6)}-${ss.slice(6, 8)}${ss.slice(8)}`, cls: c, n: x.n, step: (x.p.step || 0) + 1, done: x.p.done || 0, time: f(tm(x)), ans: Object.assign(x.nm ? { nm: x.nm } : {}, Object.fromEntries(Object.entries(ans[x.u] || {}).map(([k, v]) => [k, v.v]))) })) });
       if (!r.ok) throw new Error(r.error); await update(R(`sync/${key}/${ss}`), Object.fromEntries(need.map(x => [x.u, tm(x)]))); lastSync = `시트: ${f(Date.now())} 저장 ✓`; if (force) toast(`${need.length}명의 결과를 시트에 저장했어요.`);
     } catch (e) { lastSync = "시트: 저장하지 못함"; if (e.message === "auth") { toast("시트 연결을 다시 해 주세요.", true); } else if (force) toast("시트에 저장하지 못했어요. 잠시 뒤 자동으로 다시 해요.", true); }
     syncing = false; if (!dead) draw();

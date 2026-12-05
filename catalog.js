@@ -1,13 +1,20 @@
-/* 차시 목록: 학생용·교사용이 함께 쓴다. sheet = 구글 시트 탭 이름 */
+/* 차시 목록: 학생용·교사용이 함께 쓴다. sheet = 구글 시트 탭 이름, g = 학년 (2학년·3학년) */
 const B = location.hostname.endsWith("github.io") ? "https://flonnehong.github.io" : "";
-const L = (id, unit, no, title, path) => ({ id, unit, no, title, sheet: `${id} ${title}`.slice(0, 60), url: B + path });
+const L = (id, unit, no, title, path, g = 2) => ({ id, g, unit, no, title, sheet: `${id} ${title}`.slice(0, 60), url: B + path });
+const L3 = (id, unit, no, title) => L(id, unit, no, title, C(id), 3); // 3학년 차시 (id는 g3u단원-차시)
 const C = id => `/science-class/lesson.html?l=${id}`;
 export const UNITS = [
-  { n: 1, t: "물질의 특성", c: "#ff8fb1" }, { n: 2, t: "지권의 변화", c: "#d9a86c" },
-  { n: 3, t: "빛과 파동", c: "#7fb2ff" }, { n: 4, t: "물질의 구성", c: "#4fd6be" },
-  { n: 5, t: "식물과 에너지", c: "#3ddc7a" }, { n: 6, t: "동물과 에너지", c: "#ff8f45" },
-  { n: 7, t: "전기와 자기", c: "#ffc400" }, { n: 8, t: "별과 우주", c: "#a48dff" }, { n: 0, t: "수업 도구", c: "#5fd0f5" }
+  { g: 2, n: 1, t: "물질의 특성", c: "#ff8fb1" }, { g: 2, n: 2, t: "지권의 변화", c: "#d9a86c" },
+  { g: 2, n: 3, t: "빛과 파동", c: "#7fb2ff" }, { g: 2, n: 4, t: "물질의 구성", c: "#4fd6be" },
+  { g: 2, n: 5, t: "식물과 에너지", c: "#3ddc7a" }, { g: 2, n: 6, t: "동물과 에너지", c: "#ff8f45" },
+  { g: 2, n: 7, t: "전기와 자기", c: "#ffc400" }, { g: 2, n: 8, t: "별과 우주", c: "#a48dff" }, { g: 2, n: 0, t: "수업 도구", c: "#5fd0f5" },
+  /* 3학년 (2022 개정 비상교육 중학교 과학 3 차례) */
+  { g: 3, n: 1, t: "화학 반응의 규칙성", c: "#ff9a76" }, { g: 3, n: 2, t: "날씨와 기후 변화", c: "#7fc8ff" },
+  { g: 3, n: 3, t: "수권과 해수의 순환", c: "#5bc0eb" }, { g: 3, n: 4, t: "운동과 에너지", c: "#ffb547" },
+  { g: 3, n: 5, t: "자극과 반응", c: "#f48fb1" }, { g: 3, n: 6, t: "생식과 유전", c: "#9ccc65" },
+  { g: 3, n: 7, t: "재해·재난과 안전", c: "#ff8a80" }, { g: 3, n: 8, t: "과학과 나의 미래", c: "#b39ddb" }
 ];
+export const GRADES = [2, 3];
 export const LESSONS = [
   L("u1-1", 1, "1", "물질의 고유한 성질", C("u1-1")),
   L("u1-2", 1, "2", "물질이 뜨고 가라앉는 성질", C("u1-2")),
@@ -84,7 +91,18 @@ export const LESSONS = [
   { ...L("u5-9", 5, "예전", "광합성에 영향을 주는 요인", "/photosynthesis-factors/"), hidden: true },
   { ...L("u8-10", 8, "예전", "시차와 연주 시차", "/stellar-parallax/"), hidden: true },
   { ...L("u8-11", 8, "예전", "빛의 밝기와 거리", "/light-brightness-distance/"), hidden: true },
-  L("diary", 0, "일기", "과학수업일기", C("diary"))
+  L("diary", 0, "일기", "과학수업일기", C("diary")),
+  /* 3학년 1단원 화학 반응의 규칙성 */
+  L3("g3u1-1", 1, "1", "주변에서 일어나는 물질의 변화"),
+  L3("g3u1-2", 1, "2", "새로운 물질을 생성하는 화학 변화"),
+  L3("g3u1-3", 1, "3", "화학 반응을 표현하는 화학 반응식"),
+  L3("g3u1-4", 1, "4", "화학 반응에서 보존되는 질량"),
+  L3("g3u1-5", 1, "5", "화합물을 구성하는 원소의 질량비"),
+  L3("g3u1-6", 1, "6", "기체 반응에서 기체의 부피비"),
+  L3("g3u1-7", 1, "7", "화학 반응에서의 열에너지 출입"),
+  L3("g3u1-8", 1, "8", "열에너지가 출입하는 화학 반응 예")
 ];
 export const lessonOf = id => LESSONS.find(l => l.id === id);
+export const unitOf = (g, n) => UNITS.find(u => u.g === g && u.n === n);
+export const gradeOf = id => { const l = lessonOf(id); return l ? l.g : 2; };
 export const HOME = B + "/science-class/";

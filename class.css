@@ -43,3 +43,10 @@ html.sc-on body>*:not(.sc-bar):not(.sc-stage):not(.sc-foot):not(.sc-gate):not(sc
 @media (max-width:430px){.sc-title{display:none}.sc-who{flex:1}}
 @media (prefers-reduced-motion: reduce){.sc-spin{animation:none}}
 @media (max-width:620px){.sc-steps{gap:3px}.sc-steps button{width:23px!important;height:23px;font-size:11px!important;letter-spacing:-.5px;white-space:nowrap}}
+/* 로그인: 반 체크박스·번호·이름 (2026-12-06) */
+.sc-lab{font-weight:700;color:#58547a;font-size:15px;margin:0 0 6px;text-align:left}
+.sc-cls.ck{grid-template-columns:repeat(4,1fr)}
+.sc-ck{display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid #dad7ea;border-radius:14px;padding:8px 6px;font:700 17px "Noto Sans KR",sans-serif;color:#232046;cursor:pointer;background:#fff;user-select:none}
+.sc-ck input{width:20px!important;height:20px;margin:0;padding:0!important;accent-color:#232046;cursor:pointer;flex:none}
+.sc-ck:has(input:checked){background:#232046;color:#fff;border-color:#232046}.sc-ck:has(input:checked) input{accent-color:#ffd23f}
+.sc-two{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
