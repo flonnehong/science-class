@@ -6,7 +6,8 @@ import { SIMS as S1 } from "./sims.js";
 import { SIMS2 } from "./sims2.js";
 import { SIMS3 } from "./sims3.js";
 import { SIMS4 } from "./sims4.js";
-const SIMS = { ...S1, ...SIMS2, ...SIMS3, ...SIMS4 };
+import { SIMS5 } from "./sims5.js";
+const SIMS = { ...S1, ...SIMS2, ...SIMS3, ...SIMS4, ...SIMS5 };
 const id = new URLSearchParams(location.search).get("l") || "", D = DATA[id], L = lessonOf(id);
 if (!D || !L) location.replace("./");
 else {
