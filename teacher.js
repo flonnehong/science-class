@@ -34,6 +34,8 @@ function rosterDlg(c0, after) {
   document.body.append(d); d.onclose = () => { d.remove(); if (after) after(); }; load(); d.showModal();
 }
 const noOf = l => /^\d+$/.test(l.no) ? l.no + "차시" : l.no;
+/* 차시 버튼에 보여 줄 도입 질문 (① 궁금해!의 제목) */
+const introOf = id => { const s = DATA[id] && DATA[id][0]; const b = s && s.b.find(x => x.k === "h"); return b ? b.t : ""; };
 const fb = connect("teacher"), R = p => ref(fb.db, p), $ = h("main", { class: "tp" }); let offs = [], bridge = "";
 const font = fontControl(v => document.documentElement.style.setProperty("--fs", v), "tfont"); document.documentElement.style.setProperty("--fs", font.value);
 const crumb = h("div", { class: "crumb" });
@@ -73,7 +75,7 @@ function lessons() {
   clear(); $.className = "tp scroll"; crumb.textContent = "차시 선택";
   view(h("div", { class: "pgt" }, h("h1", {}, "오늘 수업할 차시를 골라 주세요"), h("span", { class: "sp" }), btn("QR·주소", qr), btn(bridge ? "시트 연결됨 ✓" : "시트 연결하기", pair, bridge ? "" : "warn"), btn("로그아웃", async () => { clear(); await signOut(fb.auth); login(); })),
     LESSONS.some(l => l.game) ? h("section", { class: "games" }, h("h2", {}, "놀이 랭킹"), LESSONS.filter(l => l.game).map(l => btn([h("b", {}, "🏆 " + l.title + " 랭킹"), h("small", {}, `${l.unit}단원 놀이 · 반별 순위 보기`)], () => lesson(l), "gbtn"))) : null,
-    ...[1, 2, 3, 4, 5, 6, 7, 8, 0].map(n => { const u = UNITS.find(x => x.n === n), ls_ = LESSONS.filter(l => l.unit === n && !l.hidden); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, noOf(l)), h("b", {}, l.title)], () => lesson(l))))); }));
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 0].map(n => { const u = UNITS.find(x => x.n === n), ls_ = LESSONS.filter(l => l.unit === n && !l.hidden); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, DATA[l.id] ? `${noOf(l)} · ${stepsOf(l.id)}단계` : noOf(l)), h("b", {}, l.title), introOf(l.id) ? h("span", { class: "iq" }, introOf(l.id)) : null], () => lesson(l))))); }));
 }
 
 /* ---------- 차시 화면 ---------- */
@@ -148,8 +150,8 @@ function board(l, c, U) {
         h("b", {}, "입장"), seg(on_ ? !!live.auto : true, [[true, "자동 입장"], [false, "수락 후"]], v => { if (on_) setLive({ auto: v }).then(auto); else open({ auto: v }); }),
         h("span", { class: "sp" }), h("span", { class: "k on" }, `접속 ${ok.filter(x => x.p.on).length}`), h("span", { class: "k off" }, `나감 ${ok.filter(x => !x.p.on).length}`), h("span", { class: "k wait" }, `대기 ${wt.length}`),
         wt.length ? btn(`대기 ${wt.length}명 모두 수락`, () => { const used = new Set(okAll.map(x => x.n)); const go = wt.filter(x => { if (used.has(x.n)) return false; used.add(x.n); return true; }); mark(go.map(x => x.u), "ok"); if (go.length < wt.length) toast("같은 번호로 겹친 신청은 빼고 수락했어요."); }, "pri") : null),
-      h("div", { class: "row st" }, btn("◀", () => setLive({ step: Math.max(0, live.step - 1) }), "nx"), Array.from({ length: N }, (_, i) => { const here = ok.filter(x => (x.p.step || 0) === i).length, fin = ok.filter(x => (x.p.done || 0) > i).length; return btn([h("b", {}, i + 1), h("small", {}, `지금 ${here} · 마침 ${fin}`)], () => setLive({ step: i }), "sb" + (opened && mode === "teacher" && live.step === i ? " on" : "")); }), btn("모두 다음 ▶", () => setLive({ step: Math.min(N - 1, live.step + 1) }), "nx pri")));
-    ctl.querySelectorAll(".st button").forEach(b => { b.disabled = !opened || mode !== "teacher"; b.title = mode !== "teacher" ? "교사 컨트롤일 때 단계를 넘길 수 있어요" : ""; });
+      h("div", { class: "row st" }, btn("◀", () => setLive({ step: Math.max(0, live.step - 1) }), "nx"), Array.from({ length: N }, (_, i) => { const here = ok.filter(x => (x.p.step || 0) === i).length, fin = ok.filter(x => (x.p.done || 0) > i).length; const b = btn([h("b", {}, i + 1), TT && TT[i] ? h("span", { class: "sn" }, TT[i].replace(/^[①-⑳]\s*/, "").replace(/^(탐구|활동)\s*\d+\.\s*|^해 보기\.\s*/, "")) : null, h("small", {}, `지금 ${here} · 마침 ${fin}`)], () => setLive({ step: i }), "sb" + (opened && mode === "teacher" && live.step === i ? " on" : "")); b.dataset.name = stepName(i); return b; }), btn("모두 다음 ▶", () => setLive({ step: Math.min(N - 1, live.step + 1) }), "nx pri")));
+    ctl.querySelectorAll(".st button").forEach(b => { b.disabled = !opened || mode !== "teacher"; b.title = (b.dataset.name ? b.dataset.name + (mode !== "teacher" ? " · " : "") : "") + (mode !== "teacher" ? "교사 컨트롤일 때 단계를 넘길 수 있어요" : ""); });
     const byN = {}; L.forEach(x => (byN[x.n] = byN[x.n] || []).push(x));
     const M = Math.max(25, ...L.map(x => x.n));
     const grid = h("div", { class: "grid", style: `--cols:${Math.ceil(M / 2)};--n:${M}` }, Array.from({ length: M }, (_, i) => { const n = i + 1, a = byN[n] || [], x = best(a.filter(y => y.s === "ok")) || a.find(y => y.s === "wait") || a[0], dup = a.filter(y => y.s === "wait" || (y.s === "ok" && y.p.on)).length > 1; const cl = !x ? "none" : x.s === "wait" ? "wait" : x.s === "no" ? "no" : x.p.on ? "on" : "off"; return btn([h("b", {}, n), h("span", {}, !x ? "" : x.s === "wait" ? "대기" : x.s === "no" ? "거절" : (x.p.done || 0) >= N ? "마침" : `${(x.p.step || 0) + 1}단계`), x && x.s === "ok" ? h("i", { class: "pb" }, h("u", { style: `width:${Math.min(100, (x.p.done || 0) / N * 100)}%` })) : null, dup ? h("em", {}, "⚠") : null], () => { sel = sel === n ? null : n; draw(); }, "s " + cl + (sel === n ? " sel" : "")); }));

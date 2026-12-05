@@ -13,7 +13,7 @@ h1{font-size:1.4em;margin:0}h2{font-size:1.2em;margin:0}.row{display:flex;gap:.5
 input{font:700 18px "Noto Sans KR",sans-serif;border:2px solid #dad7ea;border-radius:14px;padding:11px 14px;width:100%;color:#232046;background:#fff}.big{font-size:20px;padding:12px}.ln{border:0;background:none;text-decoration:underline;font-weight:500}.err{color:#c22f3a;font-weight:700;min-height:1.4em;margin:0}
 /* 첫 화면: 단원별 모든 차시 */
 .unit{flex:none;display:flex;flex-direction:column;gap:.45em;border-left:.4em solid var(--c);padding-left:.7em}
-.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:.6em}.lgrid button{background:color-mix(in srgb,var(--c) 55%,#fff);border-color:var(--c);border-radius:1em;padding:.5em .6em;text-align:left;min-height:4em}.lgrid small,.lgrid b{display:block}.lgrid small{font-weight:500}.lgrid b{font-size:1.08em}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:.6em}.lgrid button{background:color-mix(in srgb,var(--c) 55%,#fff);border-color:var(--c);border-radius:1em;padding:.5em .6em;text-align:left;min-height:4em}.lgrid small,.lgrid b{display:block}.lgrid small{font-weight:500}.lgrid .iq{display:block;margin-top:.25em;font-size:.82em;font-weight:500;line-height:1.35;color:#3a3760}.lgrid b{font-size:1.08em}
 .chip{border-radius:999px;background:#ebe8f7;padding:.15em .8em;font-weight:700;white-space:nowrap}.chip.g{background:#c9f5d8;color:#0b6b33}
 /* 차시 화면: 2행 배치 */
 .bw{flex:1;min-height:0;display:grid;grid-template-columns:8.2em minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.5em .7em;position:relative}
@@ -22,7 +22,7 @@ input{font:700 18px "Noto Sans KR",sans-serif;border:2px solid #dad7ea;border-ra
 .stu{grid-row:1;grid-column:2;min-width:0;display:flex;flex-direction:column;gap:.35em}
 .bw.wide .stu{grid-row:1/3}.bw.wide .low{display:none}
 .hd{flex-wrap:wrap}.hd h2{font-size:1.25em}.sy{font-size:.85em;color:#58547a}
-.ctl{display:flex;flex-direction:column;gap:.3em}.ctl .st{flex-wrap:nowrap}.sb{flex:1;min-width:0;padding:.15em .3em}.sb b,.sb small{display:block}.sb small{font-weight:500;font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx{white-space:nowrap}
+.ctl{display:flex;flex-direction:column;gap:.3em}.ctl .st{flex-wrap:nowrap}.sb{flex:1;min-width:0;padding:.15em .3em}.sb b,.sb small{display:block}.sb small{font-weight:500;font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb .sn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:.7em;font-weight:500;line-height:1.2;overflow:hidden;word-break:keep-all}@media (max-width:1200px){.sb .sn{display:none}}.nx{white-space:nowrap}
 .k{border-radius:999px;padding:.05em .7em;font-weight:700;font-size:.9em;white-space:nowrap}.k.on{background:#c9f5d8}.k.off{background:#e3e0ee}.k.wait{background:#ffe48a}.k.none{background:#fff;border:2px dashed #c9c6dd}
 .glab{display:flex;gap:.6em;align-items:center}.hint{color:#58547a;font-size:.85em}
 .grid{display:grid;grid-template-columns:repeat(var(--cols,13),minmax(0,1fr));gap:.35em}
@@ -45,7 +45,7 @@ input{font:700 18px "Noto Sans KR",sans-serif;border:2px solid #dad7ea;border-ra
 dialog{border:0;border-radius:28px;padding:24px;max-width:94vw;max-height:94vh;color:#232046}dialog form{display:flex;flex-direction:column;gap:10px;width:min(420px,80vw)}dialog .row{justify-content:center}dialog::backdrop{background:rgba(35,32,70,.7)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#232046;color:#fff;border-radius:16px;padding:12px 20px;font-weight:700;z-index:90;font-size:17px}.toast.bad{background:#c22f3a}
 :focus-visible{outline:4px solid #7a5cff;outline-offset:1px}
-@media (max-width:900px){.bw{grid-template-columns:6.5em minmax(0,1fr)}.bw.pk .low{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.sb small{display:none}.grid{grid-template-columns:repeat(9,minmax(0,1fr))}.alist{grid-template-columns:1fr;grid-template-rows:repeat(10,1fr)}.alist span{-webkit-line-clamp:1}.tbar .crumb{display:none}}
+@media (max-width:900px){.bw{grid-template-columns:6.5em minmax(0,1fr)}.bw.pk .low{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.sb small,.sb .sn{display:none}.grid{grid-template-columns:repeat(9,minmax(0,1fr))}.alist{grid-template-columns:1fr;grid-template-rows:repeat(10,1fr)}.alist span{-webkit-line-clamp:1}.tbar .crumb{display:none}}
 
 /* 놀이 차시 랭킹 */
 .rk{flex:1;min-height:0;display:flex;flex-direction:column;gap:.55em;overflow:auto}.rk .seg{flex-wrap:wrap}.rkt{font-size:1.35em}.rkt small{font-size:.65em;color:#58547a}
