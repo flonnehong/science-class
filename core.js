@@ -52,7 +52,7 @@ export function run(o) {
     })(sec);
     const r = at.map(e => e.getBoundingClientRect()), glue = i => {
       const a = at[i], b = at[i + 1]; if (!b) return false;
-      if (a.matches("h1,h2,h3,h4,.tag,.sc-with")) return true;
+      if (a.matches("h1,h2,h3,h4,.tag,.sc-with,.card > b:first-child")) return true; // 카드 맨 앞 질문 줄은 아래 내용과 한 장에
       if (a.matches("figure,.pic") && b.matches("p,figcaption,h3,h4,.question") && r[i + 1].bottom - r[i].top < budget) return true; // 그림과 바로 뒤 설명은 한 장에
       return b.matches(".controls,.readout,.zones,.todo,.msg,.opts") && !!(a.matches("canvas,.scroll,.controls,.readout,.todo") || a.querySelector("canvas"));
     };
