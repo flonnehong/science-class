@@ -386,12 +386,12 @@ export const SIMS3 = {
       c.fillStyle = "#f7f8fc"; c.fillRect(0, 0, 700, 290); T(c, "물체", 140, 24, 16); cat(c, 140, 150, 1, "#ffb347");
       T(c, "보이는 상", 480, 24, 16); rr(c, 330, 40, 300, 230, 16, "#fff", "#b8bccb", 2); const m = calc();
       if (m === null) T(c, "상이 흐릿해 보이지 않아요", 480, 155, 16, G); else { c.save(); c.beginPath(); c.rect(332, 42, 296, 226); c.clip(); cat(c, 480, 155, Math.max(-3, Math.min(3, m)) * 1, "#ffb347"); c.restore(); }
-      T(c, `물체까지 거리: 초점 거리의 ${d.toFixed(1)}배`, 140, 270, 14, G);
+      T(c, `물체까지 거리: ${d < 1 ? "가까움" : d < 2 ? "조금 멂" : "멂"}`, 140, 270, 14, G);
     });
-    const say = () => { const m = calc(), n = O[k][1]; let t = "상이 생기지 않아요 (초점 위치)"; if (m !== null) t = `${Math.abs(m) > 1.05 ? "물체보다 <b>크고</b>" : Math.abs(m) < .95 ? "물체보다 <b>작고</b>" : "물체와 크기가 비슷하고"} ${m > 0 ? "<b>바로 선</b>" : "<b>거꾸로 선</b>"} 상`;
+    const say = () => { const m = calc(), n = O[k][1]; let t = "이 거리에서는 상이 흐릿해 잘 보이지 않아요"; if (m !== null) t = `${Math.abs(m) > 1.05 ? "물체보다 <b>크고</b>" : Math.abs(m) < .95 ? "물체보다 <b>작고</b>" : "물체와 크기가 비슷하고"} ${m > 0 ? "<b>바로 선</b>" : "<b>거꾸로 선</b>"} 상`;
       info.innerHTML = `<b class="t">${n}</b><p>${t}</p><p class="hint">${O[k][2] < 0 ? "볼록 거울·오목 렌즈: 거리와 관계없이 항상 작고 바로 선 상" : "오목 거울·볼록 렌즈: 가까우면 크고 바로 선 상, 멀어지면 거꾸로 선 상"}</p>`;
       if (m !== null) { if (O[k][2] > 0 && m > 1) task("big"); if (O[k][2] > 0 && m < 0) task("inv"); if (O[k][2] < 0) task("small"); } };
-    left.append(seg(O.map((o, i) => [i, o[1]]), k, v => { k = v; say(); }), h("div", { class: "controls" }, range("거리", .2, 4, .1, .5, " 배", v => { d = v; say(); })));
+    left.append(seg(O.map((o, i) => [i, o[1]]), k, v => { k = v; say(); }), h("div", { class: "controls" }, range("가까이 ↔ 멀리", .2, 4, .1, .5, "", v => { d = v; say(); })));
     side(box, left, info); say();
   },
   /* 3-5 빛의 합성과 물체의 색 */

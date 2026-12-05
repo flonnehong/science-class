@@ -45,3 +45,5 @@ import { DATA1 } from "./data1.js"; // 1단원 보강판 (data3.js의 1단원을
 Object.assign(DATA, DATA1);
 import { DATA2B } from "./data2b.js"; // 2단원 보강판 (data3.js의 2단원을 덮어씀)
 Object.assign(DATA, DATA2B);
+import { DATA3B } from "./data3b.js"; // 3단원 보강판 (data3.js의 3단원을 덮어씀)
+Object.assign(DATA, DATA3B);
