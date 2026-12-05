@@ -132,22 +132,57 @@ export const SIMS = {
     const seen = new Set(); A.forEach(([n, e, w]) => { const b = h("button", { type: "button", class: "ap", onclick: () => { on.has(n) ? on.delete(n) : on.add(n); seen.add(n); b.classList.toggle("on", on.has(n)); const s = A.filter(a => on.has(a[0])).reduce((x, a) => x + a[2], 0); tot.textContent = s + " W"; bar.style.width = Math.min(100, s / 32.1) + "%"; if (seen.size >= 4) task("home"); } }, h("b", {}, n), h("span", {}, `${e} 에너지`), h("em", {}, w + " W")); list.append(b); });
     box.append(list, h("div", { class: "meter" }, h("div", { class: "mb" }, bar), h("span", {}, "지금 켜 둔 기구의 소비 전력 합: ", tot)), h("p", { class: "hint" }, "※ 소비 전력은 제품마다 달라요. 비교해 보기 위한 예시 값이에요."));
   },
-  /* 9차시: 코일 주위의 자기장 */
+  /* 9차시: 코일 주위의 자기장 (예전 「전류의 자기 작용」 앱의 실험: 스위치·전류 방향·전류 세기·나침반 끌기·자기력선) */
   coil(box, task) {
-    let I = 0; const ang = {};
-    stage(box, 720, 320, (c, dt, t) => {
-      const cx = 360, cy = 140, x0 = 250, x1 = 470, s = Math.sign(I), a = Math.abs(I);
-      for (let i = 0; i < 9; i++) { const x = x0 + i * 27; c.lineWidth = 6; c.beginPath(); c.ellipse(x, cy, 12, 44, 0, -1.57, 1.57); c.strokeStyle = "#f3cf9f"; c.stroke(); c.beginPath(); c.ellipse(x, cy, 12, 44, 0, 1.57, 4.71); c.strokeStyle = "#e08a2b"; c.stroke(); if (a) arrow(c, x - 11, cy - s * 14, x - 11, cy + s * 14, "#d93a47", 2.5); }
-      ln(c, [[x0, cy + 44], [x0, 250], [300, 250]], "#8a86a8"); ln(c, [[x1, cy + 44], [x1, 250], [420, 250]], "#8a86a8"); rr(c, 300, 230, 120, 40, 8, "#ffd23f", INK); T(c, `전류 ${I === 0 ? "0" : (a) + "단계"}`, 360, 250, 17);
-      if (a) { T(c, s > 0 ? "S" : "N", x0 - 34, cy - 44, 26, s > 0 ? N : P); T(c, s > 0 ? "N" : "S", x1 + 34, cy - 44, 26, s > 0 ? P : N); }
-      [["L", 130, cy], ["R", 590, cy], ["U", 360, 40], ["D", 560, 270]].forEach(([id, x, y]) => {
-        const dx = (x - cx) / 100, dy = (y - cy) / 100; let bx = 0, by = 0; if (a) [[1.1, 1], [-1.1, -1]].forEach(([p, q]) => { const ux = dx - p, r3 = Math.pow(ux * ux + dy * dy, 1.5); bx += s * q * ux / r3 * a; by += s * q * dy / r3 * a; }); const want = Math.atan2(by - .35, bx); ang[id] = ang[id] === undefined ? want : ang[id] + Math.atan2(Math.sin(want - ang[id]), Math.cos(want - ang[id])) * Math.min(1, dt * 5);
-        c.beginPath(); c.arc(x, y, 26, 0, 7); c.fillStyle = "#fff"; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); const q = ang[id], ex = Math.cos(q) * 20, ey = Math.sin(q) * 20; ln(c, [[x, y], [x + ex, y + ey]], P, 6); ln(c, [[x, y], [x - ex, y - ey]], N, 6);
-      });
-      const pull = a * 9; ln(c, [[650, 60], [650 - pull * 1.6, 190 - pull * .4]], "#8a86a8", 2); rr(c, 641 - pull * 1.6, 188 - pull * .4, 18, 34, 8, null, "#5a6478", 4); T(c, "클립", 676, 208, 15);
-      T(c, "나침반 바늘의 빨간 쪽이 N극이에요", 200, 305, 16, "#58547a");
+    const W = 720, H = 400, cy = 175, x0 = 250, x1 = 470, R = 52, TURNS = 9, CU = "#e08a2b", CUb = "#f3cf9f", CUR = "#d93a47", FLD = "#7b5cc4";
+    const st = { on: false, dir: 1, I: 2, lines: false, poles: false, clip: true, ph: 0, ca: 0, cv: 0 };
+    const comps = [[110, 175], [610, 270], [300, 70], [430, 70], [300, 290], [430, 290]].map(([x, y]) => ({ x, y, a: -Math.PI / 2 }));
+    /* 오른쪽 끝이 N극(dir=+1)일 때 바깥 자기장: 두 끝면에 자극을 나누어 둔 모형 */
+    const ch = []; for (let k = 0; k < 7; k++) { const y = cy - R + 2 * R * k / 6; ch.push([x1, y, 1 / 7], [x0, y, -1 / 7]); }
+    const inside = (x, y) => x > x0 && x < x1 && Math.abs(y - cy) < R;
+    const B = (x, y) => { if (inside(x, y)) return [1 / (R * R * .9), 0]; let bx = 0, by = 0; for (const [cx, cY, q] of ch) { const dx = x - cx, dy = y - cY, r2 = dx * dx + dy * dy + 25, r3 = r2 * Math.sqrt(r2); bx += q * dx / r3; by += q * dy / r3; } return [bx, by]; };
+    const trace = (xs, ys, sg, ex) => { const pts = []; let x = xs, y = ys, closed = false; for (let i = 0; i < 2500; i++) { pts.push([x, y]); const [bx, by] = B(x, y), m = Math.hypot(bx, by) || 1; x += sg * 3 * bx / m; y += sg * 3 * by / m; if (Math.abs(x - ex) < 4 && Math.abs(y - cy) < R + 1) { pts.push([ex, y]); closed = true; break; } if (inside(x, y) || x < -250 || x > W + 250 || y < -250 || y > H + 250) break; } return { pts, closed }; };
+    const lines = []; for (const yo of [-46, -28, -10]) { const f = trace(x1 + 3, cy + yo, 1, x0); lines.push(f.pts); if (!f.closed) lines.push(trace(x0 - 3, cy + yo, -1, x1).pts.reverse()); }
+    const allLines = lines.concat(lines.map(l => l.map(([x, y]) => [x, 2 * cy - y]))).concat([-34, -12, 12, 34].map(yo => [[x0, cy + yo], [x1, cy + yo]]));
+    const field = (x, y) => { const s = st.on ? st.I / 5 : 0, [bx, by] = B(x, y); return [st.dir * bx * 6e4 * s, st.dir * by * 6e4 * s - .35]; };
+    const s = stage(box, W, H, (c, dt) => {
+      st.ph += dt * .6 * (st.I / 2);
+      comps.forEach(o => { const [fx, fy] = field(o.x, o.y), d = Math.atan2(Math.sin(Math.atan2(fy, fx) - o.a), Math.cos(Math.atan2(fy, fx) - o.a)); o.a += d * Math.min(1, dt * 8); });
+      const tg = st.on ? -.07 * st.I : 0; st.cv += ((tg - st.ca) * 40 - st.cv * 4) * dt; st.ca += st.cv * dt;
+      T(c, "북 ↑", 36, 20, 14, "#58547a", "center", 500);
+      if (st.lines && st.on) { c.save(); c.strokeStyle = FLD; c.globalAlpha = .3 + .6 * st.I / 5; c.lineWidth = 1.6 + st.I / 5; c.setLineDash([7, 9]); c.lineDashOffset = -st.dir * st.ph * 40; allLines.forEach(l => { c.beginPath(); l.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }); c.restore(); T(c, "자기력선", 670, 20, 14, FLD, "center", 500); }
+      const by = 370; ln(c, [[x0, cy + R], [x0, by], [310, by]], "#8a86a8", 3); ln(c, [[x1, cy + R], [x1, by], [410, by]], "#8a86a8", 3);
+      rr(c, 310, by - 20, 100, 40, 8, "#ffd23f", INK, 2); T(c, "전원 장치", 360, by, 14);
+      T(c, st.dir > 0 ? "(+)" : "(−)", 294, by - 16, 14, st.dir > 0 ? P : N); T(c, st.dir > 0 ? "(−)" : "(+)", 426, by - 16, 14, st.dir > 0 ? N : P);
+      if (st.on) { arrow(c, x0, 335, x0, st.dir > 0 ? 312 : 352, CUR, 3); arrow(c, x1, 335, x1, st.dir > 0 ? 352 : 312, CUR, 3); T(c, "전류 " + st.I.toFixed(1) + " A", 360, 338, 15, CUR); }
+      else T(c, "스위치 열림 (전류 없음)", 360, 338, 15, "#58547a", "center", 500);
+      /* 코일 */
+      const dx = (x1 - x0) / TURNS; c.save(); c.globalAlpha = .45; rr(c, x0 - 4, cy - R, x1 - x0 + 8, 2 * R, 10, "#ece8f6"); c.restore(); c.lineCap = "round";
+      c.strokeStyle = CUb; c.lineWidth = 4; for (let i = 0; i < TURNS; i++) { const x = x0 + i * dx; c.beginPath(); c.moveTo(x + dx * .5, cy + R); c.lineTo(x + dx, cy - R); c.stroke(); }
+      c.strokeStyle = CU; c.lineWidth = 5; for (let i = 0; i < TURNS; i++) { const x = x0 + i * dx; c.beginPath(); c.moveTo(x, cy - R); c.lineTo(x + dx * .5, cy + R); c.stroke(); }
+      if (st.on) { const ang = Math.atan2(2 * R, dx * .5) + (st.dir > 0 ? 0 : Math.PI), t = ((st.ph * st.dir) % 1 + 1) % 1; for (let i = 0; i < TURNS; i++) { const x = x0 + i * dx + dx * .5 * t, y = cy - R + 2 * R * t; c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = CUR; c.beginPath(); c.moveTo(7, 0); c.lineTo(-6, 5); c.lineTo(-6, -5); c.fill(); c.restore(); } }
+      if (st.poles && st.on) { T(c, "N", st.dir > 0 ? x1 + 18 : x0 - 18, cy, 26, P, "center", 900); T(c, "S", st.dir > 0 ? x0 - 18 : x1 + 18, cy, 26, N, "center", 900); }
+      if (st.clip) { const px = 560, py = 14, L = 150, ex = px + L * Math.sin(st.ca), ey = py + L * Math.cos(st.ca); ln(c, [[525, py], [600, py]], "#8a86a8", 3); ln(c, [[px, py], [ex, ey]], "#8a86a8", 1.5); c.save(); c.translate(ex, ey + 12); c.rotate(-st.ca); rr(c, -6, -12, 12, 26, 6, null, "#5a6478", 2.4); rr(c, -3, -7, 6, 17, 3, null, "#5a6478", 2.4); c.restore(); T(c, "클립", px + 28, ey + 12, 14, "#58547a", "left", 500); }
+      comps.forEach(o => { c.save(); c.translate(o.x, o.y); c.beginPath(); c.arc(0, 0, 24, 0, 7); c.fillStyle = "#fff"; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke(); c.rotate(o.a); c.fillStyle = P; c.beginPath(); c.moveTo(19, 0); c.lineTo(0, 5.5); c.lineTo(0, -5.5); c.fill(); c.fillStyle = N; c.beginPath(); c.moveTo(-19, 0); c.lineTo(0, 5.5); c.lineTo(0, -5.5); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(0, 0, 2.5, 0, 7); c.fill(); c.restore(); });
     });
-    box.append(h("div", { class: "controls" }, range("전류의 방향과 세기", -3, 3, 1, 0, "", v => { I = v; if (v > 0) task("plus"); if (v < 0) task("minus"); if (Math.abs(v) === 3) task("strong"); })));
+    /* 나침반 끌어 옮기기 */
+    let drag = null; s.cv.style.touchAction = "none";
+    s.cv.addEventListener("pointerdown", e => { const p = s.at(e); drag = comps.find(o => Math.hypot(o.x - p.x, o.y - p.y) < 32) || null; if (drag) s.cv.setPointerCapture && s.cv.setPointerCapture(e.pointerId); });
+    s.cv.addEventListener("pointermove", e => { if (!drag) return; const p = s.at(e); drag.x = Math.max(26, Math.min(W - 26, p.x)); drag.y = Math.max(26, Math.min(H - 26, p.y)); });
+    ["pointerup", "pointercancel"].forEach(v => s.cv.addEventListener(v, () => { drag = null; }));
+    const info = h("p", { class: "out" }, "스위치를 닫아 코일에 전류를 흘려 보세요.");
+    const say = () => { info.innerHTML = !st.on ? "스위치가 열려 있어요. 나침반 바늘은 모두 <b>북쪽</b>을 가리켜요." : `코일에 전류 <b>${st.I.toFixed(1)} A</b>가 흘러요. 코일 ${st.dir > 0 ? "오른쪽" : "왼쪽"} 끝이 <b>N극</b>처럼 돼요.` + (st.flipped ? " 전류 방향을 바꾸면 나침반 바늘이 가리키는 방향도 <b>반대</b>가 돼요." : "") + (st.I >= 4 ? " 전류가 세서 클립이 <b>많이</b> 끌려 와요." : ""); };
+    const chk = () => { if (!st.on) return; task("plus"); if (st.dir < 0 || st.flipped) task("minus"); if (st.I >= 4) task("strong"); };
+    const sw = h("button", { type: "button", class: "tg pri", onclick: () => { st.on = !st.on; sw.textContent = st.on ? "스위치 열기" : "스위치 닫기"; sw.classList.toggle("pri", !st.on); sw.classList.toggle("on", st.on); chk(); say(); } }, "스위치 닫기");
+    const flip = h("button", { type: "button", class: "tg", onclick: () => { st.dir *= -1; if (st.on) st.flipped = true; chk(); say(); } }, "⇄ 전류 방향 바꾸기");
+    const tog = (t, k) => { const b = h("button", { type: "button", class: "tg" + (st[k] ? " on" : ""), onclick: () => { st[k] = !st[k]; b.classList.toggle("on", st[k]); } }, t); return b; };
+    /* 예상해 보기 */
+    const pm = h("p", { class: "hint" }, "예상을 고른 다음 실험으로 확인해 보세요.");
+    const pr = seg([["a", "그대로 있다"], ["b", "반대 방향을 가리킨다"], ["c", "빙글빙글 돈다"]], null, v => { pm.textContent = { a: "이 예상이 맞는지 전류 방향을 바꿔 확인해 보세요!", b: "좋은 예상이에요. 직접 확인해 볼까요?", c: "정말 그런지 직접 확인해 보세요!" }[v]; });
+    box.prepend(h("div", { class: "card" }, h("b", {}, "예상해 보기 "), "코일에 흐르는 전류의 방향을 반대로 바꾸면 나침반 바늘은 어떻게 될까?", pr, pm));
+    box.append(h("div", { class: "controls" }, sw, flip, range("전류 세기", .5, 5, .5, 2, " A", v => { st.I = v; chk(); say(); })),
+      h("div", { class: "controls" }, tog("자기력선 보기", "lines"), tog("코일의 N극·S극 표시", "poles"), tog("클립 매달기", "clip")),
+      h("p", { class: "hint" }, "나침반을 손가락(마우스)으로 끌어서 코일 주위 여러 곳에 놓아 보세요. 나침반 바늘의 빨간 쪽이 N극이에요."), info);
   },
   /* 10차시: 자석과 코일 */
   swing(box, task) {
