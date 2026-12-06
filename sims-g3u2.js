@@ -35,7 +35,7 @@ const dewOf = v => lerp(SAT.map(([t, s]) => [s, t]), v);
 
 export const SIMS_G3U2 = {
   /* 2-1 기상 관측 풍선: 높이에 따른 기온 변화로 대기권 4권역 찾기 */
-  layers(box, task) {
+  g3layers(box, task) {
     const P = [[0, 15], [11, -56], [20, -56], [50, -2], [80, -90], [100, -70]];
     const LY = [["대류권", 0, 11, "#e2f1ff"], ["성층권", 11, 50, "#ecefff"], ["중간권", 50, 80, "#f3ebff"], ["열권", 80, 100, "#fdeaf3"]];
     const PH = { cloud: ["구름·비·눈", 0, 5], ozone: ["오존층", 1, 27], meteor: ["유성", 2, 70], aurora: ["오로라", 3, 87], iss: ["국제 우주 정거장 (약 400 km)", 3, 99] };

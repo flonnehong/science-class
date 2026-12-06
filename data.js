@@ -59,3 +59,7 @@ import { DATA_G3U1 } from "./data-g3u1.js";
 Object.assign(DATA, DATA_G3U1);
 import { DATA_G3U2 } from "./data-g3u2.js";
 Object.assign(DATA, DATA_G3U2);
+import { DATA_G3U5 } from "./data-g3u5.js"; // 3학년 5단원 자극과 반응
+Object.assign(DATA, DATA_G3U5);
+import { DATA_G3U6 } from "./data-g3u6.js"; // 3학년 6단원 생식과 유전
+Object.assign(DATA, DATA_G3U6);

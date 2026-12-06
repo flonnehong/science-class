@@ -84,7 +84,7 @@ export const SIMS_G3U1 = {
   },
 
   /* 1-1 입자로 들여다보기: 물이 끓을 때와 물이 분해될 때 */
-  particles(box, task) {
+  g3particles(box, task) {
     const N = 6, W0 = [...Array(N)].map((_, i) => ({ x: 110 + (i % 3) * 70, y: 120 + Math.floor(i / 3) * 70 }));
     let mode = null, t = 0, seen = new Set(), msg = ""; const info = note(), left = h("div");
     /* 분해 뒤 위치: 수소 분자 6개, 산소 분자 3개 */
@@ -122,7 +122,7 @@ export const SIMS_G3U1 = {
   },
 
   /* 1-2 증거 탐정 실험실: 실험 여섯 가지에서 화학 변화의 증거 찾기 */
-  evidence(box, task) {
+  g3evidence(box, task) {
     const EV = ["기체 발생", "앙금 생성", "색 변화", "빛·열 발생"];
     const EX = [
       ["vit", "발포 비타민 + 물", 0, "발포 비타민 속 물질끼리 물에서 반응해 <b>이산화 탄소 기체</b>가 새로 생겨요."],
@@ -235,7 +235,7 @@ export const SIMS_G3U1 = {
   },
 
   /* 1-4 전자저울 실험실: 반응 전후 질량 재기 */
-  scale(box, task) {
+  g3scale(box, task) {
     const EX = {
       ppt: { n: "염화 칼슘 + 탄산 나트륨 수용액", a: 120.0, b: 120.0, why: "흰색 앙금(탄산 칼슘)이 생겼지만 드나든 물질이 없으므로 질량이 같아요." },
       open: { n: "발포 비타민 + 물 (열린 병)", a: 150.0, b: 148.8, why: "새로 생긴 이산화 탄소 기체가 병 밖으로 빠져나가 그만큼 질량이 줄었어요." },
