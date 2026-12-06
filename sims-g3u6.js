@@ -28,7 +28,9 @@ const chrom = (c, x, y, len, col, w = 9, rot = 0, band = []) => { c.save(); c.tr
 /* 교과서 모형 염색 분체 한 가닥: dir 쪽으로 꺾인 > 모양 (X자의 반쪽, 후기에는 V자) */
 const sis = (c, x, y, len, col, w, dir, d) => { c.save(); c.lineCap = "round"; c.lineJoin = "round"; const P = () => { c.beginPath(); c.moveTo(x - dir * d, y - len / 2); c.lineTo(x, y); c.lineTo(x - dir * d, y + len / 2); }; P(); c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = w + 2; c.stroke(); P(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); c.restore(); };
 /* X자 염색체: 염색 분체 두 가닥이 동원체에서 붙음 */
-const xchrom = (c, x, y, len, col, w = 9, rot = 0) => { c.save(); c.translate(x, y); c.rotate(rot); const g = w * .55; sis(c, -g, 0, len, col, w, 1, len * .22); sis(c, g, 0, len, col, w, -1, len * .22); dot(c, 0, 0, w * .45, col, "rgba(0,0,0,.45)", 1); c.restore(); };
+const xchrom = (c, x, y, len, col, w = 9, rot = 0, band = []) => { c.save(); c.translate(x, y); c.rotate(rot); const g = w * .55, d = len * .22; sis(c, -g, 0, len, col, w, 1, d); sis(c, g, 0, len, col, w, -1, d);
+  /* 띠무늬: 두 가닥의 같은 높이에 같은 무늬 */ c.strokeStyle = "rgba(255,255,255,.65)"; c.lineWidth = Math.max(2, w * .18); band.forEach(b => { const yy = -len / 2 + b * len, k = Math.abs(yy) / (len / 2); [-1, 1].forEach(sg => { const xx = sg * (g + d * k); c.beginPath(); c.moveTo(xx - w * .42, yy); c.lineTo(xx + w * .42, yy); c.stroke(); }); });
+  dot(c, 0, 0, w * .45, col, "rgba(0,0,0,.45)", 1); c.restore(); };
 const thread = (c, x, y, len, col, seed = 0) => { c.beginPath(); for (let i = 0; i <= 24; i++) { const t = i / 24; c.lineTo(x + Math.sin(t * 9 + seed) * 8, y - len * .6 + t * len * 1.2); } c.strokeStyle = col; c.lineWidth = 2; c.stroke(); };
 /* 완두 씨: 둥근/주름진, 노란/초록 */
 const seed = (c, x, y, r, round, yellow = true) => { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, rr2 = round ? r : r * (.84 + .12 * Math.sin(a * 7) + .05 * Math.sin(a * 3)); c.lineTo(x + rr2 * Math.cos(a), y + rr2 * Math.sin(a)); } c.fillStyle = yellow ? "#f2d23c" : "#86c35a"; c.fill(); c.strokeStyle = yellow ? "#b09010" : "#4a8a2a"; c.lineWidth = 1.5; c.stroke(); };
@@ -67,18 +69,18 @@ export const SIMS_G3U6 = {
     const g = stage(left, 600, 300, (c, dt, tt) => {
       c.fillStyle = "#fbfcff"; c.fillRect(0, 0, 600, 300);
       if (zoom) {
-        chrom(c, 220, 150, 200, MOM, 34, 0, [.2, .45, .7]);
-        tag(c, 200, 80, 90, 40, "염색 분체", BL); tag(c, 240, 80, 350, 40, "염색 분체", BL);
-        tag(c, 203, 150 - 100 + .45 * 200, 80, 200, "유전자", OR);
-        ln(c, [[256, 210], [330, 210]], SUB, 1.5); c.beginPath(); for (let i = 0; i < 80; i++) { const x = 340 + i * 3; c.lineTo(x, 210 + Math.sin(i * .6) * 10); } c.strokeStyle = "#7a5ad8"; c.lineWidth = 3; c.stroke(); c.beginPath(); for (let i = 0; i < 80; i++) { const x = 340 + i * 3; c.lineTo(x, 210 - Math.sin(i * .6) * 10); } c.strokeStyle = "#5aa8d8"; c.stroke();
+        xchrom(c, 220, 150, 200, MOM, 30, 0, [.2, .45, .7]);
+        tag(c, 174, 80, 90, 40, "염색 분체", BL); tag(c, 266, 80, 350, 40, "염색 분체", BL);
+        tag(c, 196, 140, 80, 200, "유전자", OR); tag(c, 228, 150, 330, 150, "동원체", SUB);
+        ln(c, [[278, 210], [334, 210]], SUB, 1.5); c.beginPath(); for (let i = 0; i < 80; i++) { const x = 340 + i * 3; c.lineTo(x, 210 + Math.sin(i * .6) * 10); } c.strokeStyle = "#7a5ad8"; c.lineWidth = 3; c.stroke(); c.beginPath(); for (let i = 0; i < 80; i++) { const x = 340 + i * 3; c.lineTo(x, 210 - Math.sin(i * .6) * 10); } c.strokeStyle = "#5aa8d8"; c.stroke();
         T(c, "DNA (유전 정보가 저장된 물질)", 460, 240, 13, "#5a3ab8");
         T(c, "염색체 = DNA + 단백질", 460, 120, 15);
         return;
       }
       T(c, "모양과 크기가 같은 염색체 두 개를 차례로 눌러 짝을 지어 보세요", 300, 16, 13, SUB);
       ln(c, [[0, 226], [600, 226]], "#e0dcef", 2);
-      pos.forEach(([x, y, p, m], i) => { if (done.has(p)) return; const [L, b] = PAIR[p]; if (i === sel) { dot(c, x, y, L / 2 + 10, "rgba(255,179,0,.18)", HI, 3); } chrom(c, x, y, L, m ? MOM : DAD, 9, 0, b); T(c, String(i + 1), x + 20, y - L / 2 + 2, 11, SUB); });
-      PAIR.forEach(([L, b], p) => { const x = 70 + p * 115; T(c, `${p + 1}번`, x, 290, 12, SUB); if (done.has(p)) { chrom(c, x - 13, 260, L * .5, MOM, 6, 0, b); chrom(c, x + 13, 260, L * .5, DAD, 6, 0, b); } else rr(c, x - 28, 236, 56, 46, 8, null, "#d8d4e8", 1.5); });
+      pos.forEach(([x, y, p, m], i) => { if (done.has(p)) return; const [L, b] = PAIR[p]; if (i === sel) { dot(c, x, y, L / 2 + 10, "rgba(255,179,0,.18)", HI, 3); } xchrom(c, x, y, L, m ? MOM : DAD, 9, 0, b); T(c, String(i + 1), x + L * .22 + 16, y - L / 2 + 2, 11, SUB); });
+      PAIR.forEach(([L, b], p) => { const x = 70 + p * 115; T(c, `${p + 1}번`, x, 290, 12, SUB); if (done.has(p)) { xchrom(c, x - 17, 260, L * .45, MOM, 6, 0, b); xchrom(c, x + 17, 260, L * .45, DAD, 6, 0, b); } else rr(c, x - 36, 236, 72, 46, 8, null, "#d8d4e8", 1.5); });
     });
     const pick = i => { if (zoom || done.has(pos[i][2])) return; if (sel < 0) { sel = i; return; } if (sel === i) { sel = -1; return; } const a = pos[sel], b = pos[i]; if (a[2] === b[2]) { done.add(a[2]); msg = `<p>⭕ 짝을 찾았어요! (${done.size} / 5)</p>`; if (done.size === 5) task("pair"); } else msg = "<p>❌ 크기와 띠무늬가 같은지 다시 보세요.</p>"; sel = -1; say(); };
     g.cv.addEventListener("pointerdown", e => { const { x, y } = g.at(e); let best = -1, bd = 40; pos.forEach(([px, py, p], i) => { if (done.has(p)) return; const d = Math.hypot(px - x, (py - y) * .5); if (d < bd) { bd = d; best = i; } }); if (best >= 0) pick(best); });
