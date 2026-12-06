@@ -129,27 +129,33 @@ export const SIMS_G3U6 = {
   /* 6-3 양파 뿌리 끝 현미경 관찰: 세포의 시기 구별하기 */
   onion(box, task) {
     const PH = ["간기", "전기", "중기", "후기", "말기"];
-    const cells = []; for (let r = 0; r < 6; r++) for (let k = 0; k < 8; k++) { const x = 140 + k * 58 + (r % 2) * 29, y = 25 + r * 46; if (Math.hypot(x + 27 - 300, y + 21 - 150) < 128) cells.push({ x, y, p: 0 }); }
-    /* 시야 안 세포 19개 중 시기를 맞힐 세포 다섯 개 (나머지는 대부분 간기) */
-    const T5 = [[3, 2], [8, 3], [11, 1], [15, 4], [6, 0]];
-    T5.forEach(([i, p]) => { cells[i].p = p; }); cells[0].p = 1; cells[17].p = 2;
+    const CW = 82, CH = 58, cells = []; for (let r = 0; r < 6; r++) for (let k = -1; k < 7; k++) { const x = 134 + k * 84 + (r % 2) * 42, y = -16 + r * 60; if (Math.hypot(x + CW / 2 - 300, y + CH / 2 - 150) < 150) cells.push({ x, y, p: 0 }); }
+    /* 시야 안 세포 14개 중 시기를 맞힐 세포 다섯 개 (나머지는 대부분 간기) */
+    const T5 = [[7, 2], [9, 3], [3, 1], [10, 4], [6, 0]];
+    T5.forEach(([i, p]) => { cells[i].p = p; }); cells[11].p = 1; cells[2].p = 2;
     let cur = 0, tally = [0, 0, 0, 0, 0], msg = "", why = false; const info = note(), left = h("div");
     const DK = "#8a2a5a";
+    /* 교과서 모형: X자 염색체(염색 분체 두 가닥이 동원체에서 붙음), 후기에는 V자 염색체가 양 끝으로 */
+    const X = (c, x, y, sz, rot = 0) => { c.save(); c.translate(x, y); c.rotate(rot); c.strokeStyle = DK; c.lineWidth = 3; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(-sz * .45, -sz); c.quadraticCurveTo(-sz * .1, 0, -sz * .45, sz); c.moveTo(sz * .45, -sz); c.quadraticCurveTo(sz * .1, 0, sz * .45, sz); c.stroke(); dot(c, 0, 0, 2, DK); c.restore(); };
+    const V = (c, x, y, sz, dir) => { c.save(); c.translate(x, y); c.strokeStyle = DK; c.lineWidth = 3; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(-dir * sz, -sz * .7); c.lineTo(0, 0); c.lineTo(-dir * sz, sz * .7); c.stroke(); c.restore(); };
+    const SP = "rgba(140,60,100,.35)";
+    const chromatin = (c, x, y, r) => { c.save(); c.fillStyle = "rgba(138,42,90,.55)"; for (let j = 0; j < 16; j++) { const t = j * 2.4, q = r * .75 * Math.sqrt((j + 1) / 17); c.beginPath(); c.arc(x + q * Math.cos(t), y + q * Math.sin(t), 1.1, 0, 7); c.fill(); } c.restore(); };
+    const spindle = (c, x0, x1, cy, ys) => { c.save(); c.strokeStyle = SP; c.lineWidth = 1; ys.forEach(dy => { c.beginPath(); c.moveTo(x0, cy); c.lineTo((x0 + x1) / 2, cy + dy); c.lineTo(x1, cy); c.stroke(); }); c.restore(); };
     const drawCell = (c, { x, y, p }) => {
-      rr(c, x, y, 56, 44, 3, "rgba(255,230,240,.9)", "#c07a9a", 1.5); const cx = x + 28, cy = y + 22;
-      if (p === 0) { dot(c, cx, cy, 10, "#d890b0", DK, 1); for (let j = 0; j < 5; j++) dot(c, cx - 5 + (j * 7) % 11, cy - 4 + (j * 5) % 9, 1.5, DK); }
-      if (p === 1) for (let j = 0; j < 6; j++) { c.save(); c.translate(cx - 9 + (j % 3) * 9, cy - 6 + Math.floor(j / 3) * 12); c.rotate(j); rr(c, -2, -5, 4, 10, 2, DK); c.restore(); }
-      if (p === 2) for (let j = 0; j < 6; j++) rr(c, cx - 6, cy - 16 + j * 5.5, 12, 4, 2, DK);
-      if (p === 3) [-1, 1].forEach(sg => { for (let j = 0; j < 4; j++) { c.save(); c.translate(cx + sg * 15, cy - 12 + j * 8); c.rotate(sg * .4); rr(c, -5, -1.5, 10, 3, 1.5, DK); c.restore(); } });
-      if (p === 4) { [-1, 1].forEach(sg => dot(c, cx + sg * 16, cy, 7, DK)); ln(c, [[cx, y + 4], [cx, y + 40]], "#c07a9a", 2, [3, 3]); }
+      rr(c, x, y, CW, CH, 4, "rgba(255,230,240,.9)", "#c07a9a", 1.6); const cx = x + CW / 2, cy = y + CH / 2;
+      if (p === 0) { /* 간기: 핵막이 뚜렷하고 염색체는 실처럼 풀려 있어 보이지 않음, 인 */ dot(c, cx, cy, 15, "#efc3d5", DK, 1.6); chromatin(c, cx, cy, 15); dot(c, cx + 4, cy - 3, 4, DK); }
+      if (p === 1) { /* 전기: 핵막이 사라지고 X자 염색체가 나타남 */ c.save(); c.setLineDash([3, 3]); dot(c, cx, cy, 21, null, "#c07a9a", 1.2); c.restore(); [[-9, -8, .5], [8, -9, -.6], [-8, 9, -.4], [9, 8, .7]].forEach(([dx, dy, r]) => X(c, cx + dx, cy + dy, 6.5, r)); }
+      if (p === 2) { /* 중기: X자 염색체가 세포 가운데에 한 줄로, 방추사 */ const ys = [-20, -7, 7, 20]; spindle(c, x + 6, x + CW - 6, cy, ys); ys.forEach(dy => X(c, cx, cy + dy, 5.5, Math.PI / 2)); }
+      if (p === 3) { /* 후기: 염색 분체가 나뉘어 양 끝으로 (V자) */ const ys = [-19, -6, 7, 20]; [-1, 1].forEach(sg => { c.save(); c.strokeStyle = SP; c.lineWidth = 1; ys.forEach(dy => { c.beginPath(); c.moveTo(cx + sg * 34, cy); c.lineTo(cx + sg * 20, cy + dy); c.stroke(); }); c.restore(); ys.forEach(dy => V(c, cx + sg * 20, cy + dy, 6, sg)); }); }
+      if (p === 4) { /* 말기: 핵 두 개가 생기고 가운데 세포판 */ [-1, 1].forEach(sg => { dot(c, cx + sg * 21, cy, 12, "#efc3d5", DK, 1.5); chromatin(c, cx + sg * 21, cy, 12); }); ln(c, [[cx, y + 6], [cx, y + CH - 6]], "#a0507a", 3); }
     };
     stage(left, 600, 300, (c, dt, tt) => {
       c.fillStyle = "#111"; c.fillRect(0, 0, 600, 300);
       c.save(); c.beginPath(); c.arc(300, 150, 140, 0, 7); c.clip(); c.fillStyle = "#fdf3f7"; c.fillRect(150, 0, 300, 300);
       cells.forEach(cl => drawCell(c, cl));
-      if (cur < T5.length) { const cl = cells[T5[cur][0]]; c.save(); c.globalAlpha = .6 + .4 * Math.sin(tt * 5); rr(c, cl.x - 3, cl.y - 3, 62, 50, 6, null, HI, 4); c.restore(); }
+      if (cur < T5.length) { const cl = cells[T5[cur][0]]; c.save(); c.globalAlpha = .6 + .4 * Math.sin(tt * 5); rr(c, cl.x - 3, cl.y - 3, CW + 6, CH + 6, 6, null, HI, 4); c.restore(); }
       c.restore();
-      if (cur < T5.length) { const cl = cells[T5[cur][0]]; arrow(c, cl.x + 28 + (cl.x < 300 ? -90 : 90), cl.y + 22, cl.x + 28 + (cl.x < 300 ? -34 : 34), cl.y + 22, HI, 4); }
+      if (cur < T5.length) { const cl = cells[T5[cur][0]]; arrow(c, cl.x + CW / 2 + (cl.x + CW / 2 < 300 ? -110 : 110), cl.y + CH / 2, cl.x + CW / 2 + (cl.x + CW / 2 < 300 ? -46 : 46), cl.y + CH / 2, HI, 4); }
       T(c, "양파 뿌리 끝 (×400)", 520, 24, 13, "#ddd");
       PH.forEach((n, i) => T(c, `${n}: ${cells.filter(x => x.p === i).length}`, 520, 60 + i * 22, 12, "#ddd"));
     });
