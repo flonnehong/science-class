@@ -25,6 +25,10 @@ const tag = (c, x, y, tx, ty, s, col = INK) => { ln(c, [[x, y], [tx, ty]], col, 
 const rod = (c, x, y, len, col, w = 9, rot = 0, band = []) => { c.save(); c.translate(x, y); c.rotate(rot); rr(c, -w / 2, -len / 2, w, len, w / 2, col, "rgba(0,0,0,.35)", 1); c.fillStyle = "rgba(255,255,255,.6)"; band.forEach(b => c.fillRect(-w / 2 + 1, -len / 2 + b * len, w - 2, 3)); c.restore(); };
 const chrom = (c, x, y, len, col, w = 9, rot = 0, band = []) => { c.save(); c.translate(x, y); c.rotate(rot); rod(c, -w / 2 - .5, 0, len, col, w, 0, band); rod(c, w / 2 + .5, 0, len, col, w, 0, band); dot(c, 0, 0, w * .5, col, "rgba(0,0,0,.45)", 1); c.restore(); };
 /* 풀어진 염색체(가는 실 모양) */
+/* 교과서 모형 염색 분체 한 가닥: dir 쪽으로 꺾인 > 모양 (X자의 반쪽, 후기에는 V자) */
+const sis = (c, x, y, len, col, w, dir, d) => { c.save(); c.lineCap = "round"; c.lineJoin = "round"; const P = () => { c.beginPath(); c.moveTo(x - dir * d, y - len / 2); c.lineTo(x, y); c.lineTo(x - dir * d, y + len / 2); }; P(); c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = w + 2; c.stroke(); P(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); c.restore(); };
+/* X자 염색체: 염색 분체 두 가닥이 동원체에서 붙음 */
+const xchrom = (c, x, y, len, col, w = 9, rot = 0) => { c.save(); c.translate(x, y); c.rotate(rot); const g = w * .55; sis(c, -g, 0, len, col, w, 1, len * .22); sis(c, g, 0, len, col, w, -1, len * .22); dot(c, 0, 0, w * .45, col, "rgba(0,0,0,.45)", 1); c.restore(); };
 const thread = (c, x, y, len, col, seed = 0) => { c.beginPath(); for (let i = 0; i <= 24; i++) { const t = i / 24; c.lineTo(x + Math.sin(t * 9 + seed) * 8, y - len * .6 + t * len * 1.2); } c.strokeStyle = col; c.lineWidth = 2; c.stroke(); };
 /* 완두 씨: 둥근/주름진, 노란/초록 */
 const seed = (c, x, y, r, round, yellow = true) => { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, rr2 = round ? r : r * (.84 + .12 * Math.sin(a * 7) + .05 * Math.sin(a * 3)); c.lineTo(x + rr2 * Math.cos(a), y + rr2 * Math.sin(a)); } c.fillStyle = yellow ? "#f2d23c" : "#86c35a"; c.fill(); c.strokeStyle = yellow ? "#b09010" : "#4a8a2a"; c.lineWidth = 1.5; c.stroke(); };
@@ -93,7 +97,7 @@ export const SIMS_G3U6 = {
       i => ({ x: P0[i][0], y: P0[i][1], r: P0[i][2], c: 0, s: 0 }),
       i => ({ x: P0[i][0] + (i % 2 ? 12 : -12), y: P0[i][1], r: P0[i][2], c: 1, s: 0 }),
       i => ({ x: 300, y: YM[i], r: 0, c: 1, s: 0 }),
-      i => ({ x: 300, y: 150 + (YM[i] - 150) * .7, r: 0, c: 1, s: 180 }),
+      i => ({ x: 300, y: 150 + (YM[i] - 150) * .95, r: 0, c: 1, s: 160 }),
       i => ({ x: 300, y: 150 + (YM[i] - 150) * .6, r: 0, c: .6, s: 190 }),
       i => ({ x: 300, y: 150 + (YM[i] - 150) * .5, r: 0, c: 0, s: 190 })];
     const NAME = ["간기", "전기", "중기", "후기", "말기", "세포질 분열"];
@@ -109,11 +113,11 @@ export const SIMS_G3U6 = {
       else { const cx = 95 * pinch, r = 118 - 38 * pinch; dot(c, 300 - cx, 150, r, "#fff1f4"); dot(c, 300 + cx, 150, r, "#fff1f4"); c.save(); c.strokeStyle = "#d98aa0"; c.lineWidth = 3; [-1, 1].forEach(sg => { c.beginPath(); c.arc(300 + sg * cx, 150, r, 0, 7); c.stroke(); }); c.restore(); if (pinch > 0 && pinch < 1) { dot(c, 300 - cx, 150, r - 2, "#fff1f4"); dot(c, 300 + cx, 150, r - 2, "#fff1f4"); } }
       const nm = stg([1, .3, 0, 0, 0, 0]); if (nm > .05) { c.save(); c.globalAlpha = nm; c.setLineDash(nm < .9 ? [6, 6] : []); dot(c, 300, 150, 58, "rgba(255,235,200,.6)", "#c49058", 2.5); c.restore(); }
       const nm2 = stg([0, 0, 0, 0, .6, 1]); if (nm2 > .05) { c.save(); c.globalAlpha = nm2; [205, 395].forEach(x => dot(c, x, 150, 42, "rgba(255,235,200,.6)", "#c49058", 2.5)); c.restore(); }
-      const sp = stg([0, .4, 1, 1, .3, 0]); if (sp > .05) { c.save(); c.globalAlpha = sp * .7; [192, 408].forEach(px => { for (let k = 0; k < 4; k++) ln(c, [[px, 150], [300 + (px < 300 ? -1 : 1) * stg([0, 0, 6, 90, 95, 95]), stg([150, 150, YM[k], 150 + (YM[k] - 150) * .7, 150 + (YM[k] - 150) * .6, 150])]], "#9aa3b8", 1.2); dot(c, px, 150, 4, "#9aa3b8"); }); c.restore(); }
+      const sp = stg([0, .4, 1, 1, .3, 0]); if (sp > .05) { c.save(); c.globalAlpha = sp * .7; [192, 408].forEach(px => { for (let k = 0; k < 4; k++) ln(c, [[px, 150], [300 + (px < 300 ? -1 : 1) * stg([0, 0, 6, 85, 95, 95]), stg([150, 150, YM[k], 150 + (YM[k] - 150) * .95, 150 + (YM[k] - 150) * .6, 150])]], "#9aa3b8", 1.2); dot(c, px, 150, 4, "#9aa3b8"); }); c.restore(); }
       for (let i = 0; i < 4; i++) {
         const A = POSE[i0](i), B = POSE[i1](i), p = { x: mix(A.x, B.x, f), y: mix(A.y, B.y, f), r: mix(A.r, B.r, f), c: mix(A.c, B.c, f), s: mix(A.s, B.s, f) };
         if (p.c < .99) { c.save(); c.globalAlpha = 1 - p.c; if (p.s > 20) { thread(c, p.x - p.s / 2 - 5, p.y, L[i] * .9, C[i], i); thread(c, p.x + p.s / 2 + 5, p.y, L[i] * .9, C[i], i + 2); } else thread(c, p.x, p.y, L[i] * 1.1, C[i], i); c.restore(); }
-        if (p.c > .01) { c.save(); c.globalAlpha = p.c; if (p.s > 2) { rod(c, p.x - p.s / 2 - 5, p.y, L[i], C[i], 9, p.r); rod(c, p.x + p.s / 2 + 5, p.y, L[i], C[i], 9, p.r); } else chrom(c, p.x, p.y, L[i], C[i], 9, p.r); c.restore(); }
+        if (p.c > .01) { c.save(); c.globalAlpha = p.c; if (p.s > 2) { sis(c, p.x - p.s / 2 - 5, p.y, L[i], C[i], 9, -1, L[i] * .26); sis(c, p.x + p.s / 2 + 5, p.y, L[i], C[i], 9, 1, L[i] * .26); } else xchrom(c, p.x, p.y, L[i], C[i], 9, p.r); c.restore(); }
       }
       const cur = Math.round(v); T(c, NAME[cur], 520, 30, 20, BL); T(c, `${cur + 1} / 6`, 520, 56, 13, SUB);
       T(c, cur >= 5 ? "딸세포마다 염색체 4개" : "염색체 4개 (2쌍)", 520, 270, 13, SUB);
