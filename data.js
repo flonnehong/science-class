@@ -57,3 +57,5 @@ applyIntro(DATA);
 /* 3학년 1단원 화학 반응의 규칙성 (2026-12-06) */
 import { DATA_G3U1 } from "./data-g3u1.js";
 Object.assign(DATA, DATA_G3U1);
+import { DATA_G3U2 } from "./data-g3u2.js";
+Object.assign(DATA, DATA_G3U2);
