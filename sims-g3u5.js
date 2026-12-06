@@ -154,8 +154,9 @@ export const SIMS_G3U5 = {
       const d = 1 - lux / 100; c.fillStyle = `rgb(${Math.round(mix(252, 70, d))},${Math.round(mix(252, 72, d))},${Math.round(mix(255, 110, d))})`; c.fillRect(0, 0, 600, 300);
       const nf = clamp((300 - dist) / 260, 0, 1), pu = 6 + 17 * d;
       drawEye(c, { ...E, pupil: pu, lens: 9 + 11 * nf, ciliary: 1 + .45 * nf });
-      const ox = 20 + 120 * clamp((Math.log10(dist) - 1.3) / 1.7, 0, 1);
-      drawRays(c, E, 1, ox);
+      /* 거리가 가까울수록 물체를 눈 쪽(오른쪽)에 그린다 */
+      const ox = 140 - 120 * clamp((Math.log10(dist) - 1.3) / 1.7, 0, 1);
+      drawRays(c, E, 1, ox); T(c, `${dist} cm`, Math.max(ox, 34), E.cy + 22, 13, d > .5 ? "#fff" : SUB);
       dot(c, 520, 110, 52, "#fff", "#c9c4dd", 2); dot(c, 520, 110, 38, "#7a5a3a"); dot(c, 520, 110, 8 + 20 * d, "#111"); dot(c, 510, 98, 5, "rgba(255,255,255,.8)");
       T(c, "앞에서 본 눈", 520, 182, 13, d > .5 ? "#fff" : SUB);
       T(c, `동공 ${d > .6 ? "커짐" : d < .3 ? "작아짐" : "보통"}`, 520, 206, 14, d > .5 ? "#fff" : INK);
