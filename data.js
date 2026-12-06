@@ -61,6 +61,8 @@ import { DATA_G3U2 } from "./data-g3u2.js";
 Object.assign(DATA, DATA_G3U2);
 import { DATA_G3U3 } from "./data-g3u3.js"; // 3학년 3단원 수권과 해수의 순환
 Object.assign(DATA, DATA_G3U3);
+import { DATA_G3U4 } from "./data-g3u4.js"; // 3학년 4단원 운동과 에너지
+Object.assign(DATA, DATA_G3U4);
 import { DATA_G3U5 } from "./data-g3u5.js"; // 3학년 5단원 자극과 반응
 Object.assign(DATA, DATA_G3U5);
 import { DATA_G3U6 } from "./data-g3u6.js"; // 3학년 6단원 생식과 유전

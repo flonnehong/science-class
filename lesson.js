@@ -16,11 +16,12 @@ import { SIMS11 } from "./sims11.js";
 import { SIMS_G3U1 } from "./sims-g3u1.js"; // 3학년 1단원
 import { SIMS_G3U2 } from "./sims-g3u2.js"; // 3학년 2단원
 import { SIMS_G3U3 } from "./sims-g3u3.js"; // 3학년 3단원
+import { SIMS_G3U4 } from "./sims-g3u4.js"; // 3학년 4단원
 import { SIMS_G3U5 } from "./sims-g3u5.js"; // 3학년 5단원
 import { SIMS_G3U6 } from "./sims-g3u6.js"; // 3학년 6단원
 /* 모형 이름이 겹치면 뒤의 것이 앞의 것을 덮어 다른 차시의 모형이 바뀌므로, 겹치는 이름이 있으면 오류로 알린다 */
 const SIMS = {};
-[S1, SIMS2, SIMS3, SIMS4, SIMS5, SIMS6, SIMS7, SIMS8, SIMS9, SIMS10, SIMS11, SIMS_G3U1, SIMS_G3U2, SIMS_G3U3, SIMS_G3U5, SIMS_G3U6].forEach(m => Object.entries(m).forEach(([k, f]) => { if (SIMS[k]) console.error("모형 이름이 겹침: " + k); SIMS[k] = f; }));
+[S1, SIMS2, SIMS3, SIMS4, SIMS5, SIMS6, SIMS7, SIMS8, SIMS9, SIMS10, SIMS11, SIMS_G3U1, SIMS_G3U2, SIMS_G3U3, SIMS_G3U4, SIMS_G3U5, SIMS_G3U6].forEach(m => Object.entries(m).forEach(([k, f]) => { if (SIMS[k]) console.error("모형 이름이 겹침: " + k); SIMS[k] = f; }));
 const id = new URLSearchParams(location.search).get("l") || "", D = DATA[id], L = lessonOf(id);
 if (!D || !L) location.replace("./");
 else {
