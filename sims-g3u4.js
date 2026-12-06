@@ -255,5 +255,74 @@ export const SIMS_G3U4 = {
     left.append(range("처음 각도", 20, 60, 5, 40, "°", v => { a0 = v; t = 0; run = false; peaks = 0; }), pickRow([[false, "공기 저항 없음"], [true, "공기 저항 있음"]], false, v => { air = v; t = 0; peaks = 0; lastS = 0; }), ctl(btn("놓기 ▶", () => { t = 0; peaks = 0; lastS = 0; run = true; }), btn("멈춤 ⏸", () => { run = false; })),
       quizRow([["그네가 가장 낮은 곳을 지날 때 가장 큰 에너지는?", ["위치 에너지", "운동 에너지"], 1, "가장 낮은 곳에서 속력이 가장 빨라요."], ["공기 저항이 없을 때 그네의 역학적 에너지는?", ["점점 줄어든다", "항상 일정하다", "점점 늘어난다"], 1, "위치 에너지와 운동 에너지의 합이 일정하게 보존돼요."], ["공기 저항이 있을 때 줄어든 역학적 에너지는?", ["사라진다", "열에너지 등으로 바뀐다"], 1, "에너지는 사라지지 않고 다른 형태로 바뀌어요."]], () => task("q"), s => { msg = s; say(); }));
     side(box, left, info); say();
+  },
+
+  /* 4-3 떨어지는 자 잡기: 자유 낙하로 내 반응 시간 재기 */
+  reactruler(box, task) {
+    let ph = "ready", t0 = 0, d = 0, tm, rec = [], msg = ""; const info = note(), left = h("div");
+    const setPh = p => { ph = p; box.dataset.ph = p; };
+    const RT = dd => Math.sqrt(dd / 490);
+    const catchIt = () => {
+      if (ph === "wait") { clearTimeout(tm); setPh("ready"); msg = "<p>❌ 너무 빨라요! 자가 떨어지기 <b>전에</b> 눌렀어요. 다시 해 보세요.</p>"; say(); return; }
+      if (ph !== "fall") return;
+      const t = (performance.now() - t0) / 1000; d = 490 * t * t; setPh("caught");
+      rec.push([d, t]); if (rec.length > 5) rec.shift();
+      const ok = rec.length; if (ok >= 3) task("try");
+      msg = `<p>✋ <b>${d.toFixed(1)} cm</b>에서 잡았어요 → 반응 시간 약 <b>${t.toFixed(2)}초</b> ${t < .18 ? "⚡ 번개 같은 반응!" : t < .25 ? "👍 빠른 편이에요." : "🙂 한 번 더 도전!"}</p><p class="sm">떨어진 거리 = 4.9 × 시간² (m) → 시간 = √(거리 ÷ 4.9)</p>`; say();
+    };
+    const st = stage(left, 600, 300, c => {
+      if (ph === "fall") { const t = (performance.now() - t0) / 1000; d = 490 * t * t; if (d >= 50) { d = 50; setPh("miss"); msg = "<p>😮 자가 손가락 사이를 빠져나갔어요! 다시 해 보세요.</p>"; say(); } }
+      c.fillStyle = "#fbfcff"; c.fillRect(0, 0, 600, 300);
+      const S = 4, top = 30 + d * S, hy = 230;
+      /* 자: 아래쪽 0 cm가 손가락 높이, 50 cm */
+      rr(c, 150, top, 50, 200, 3, "#ffe08a", "#b08a20", 2);
+      for (let k = 0; k <= 50; k++) { const y = top + 200 - k * S; ln(c, [[150, y], [150 + (k % 5 ? 8 : k % 10 ? 13 : 20), y]], "#6a5010", 1); if (k % 10 === 0) T(c, String(k), 186, y, 10, "#6a5010"); }
+      [.1, .15, .2, .25, .3].forEach(t => { const y = top + 200 - 490 * t * t * S; ln(c, [[200, y], [212, y]], RD, 1.5); T(c, `${t}s`, 228, y, 9, RD); });
+      /* 손가락 */
+      const open = ph === "caught" ? 0 : 1;
+      rr(c, 100, hy - 6, 48 - (open ? 0 : 0), 12, 6, "#fde5d6", "#d39a7c", 1.5); rr(c, 202, hy - 6, 40, 12, 6, "#fde5d6", "#d39a7c", 1.5);
+      if (!open) { rr(c, 140, hy - 7, 14, 14, 6, "#fde5d6", "#d39a7c", 1.5); rr(c, 196, hy - 7, 14, 14, 6, "#fde5d6", "#d39a7c", 1.5); }
+      T(c, ph === "wait" ? "곧 떨어져요… 집중!" : ph === "fall" ? "지금!" : ph === "caught" ? `${d.toFixed(1)} cm` : ph === "miss" ? "놓쳤다!" : "준비 버튼을 눌러요", 175, 276, 16, ph === "fall" ? RD : INK);
+      /* 기록 */
+      rr(c, 330, 20, 250, 200, 10, "#fff", "#c9c4dd", 1.5); T(c, "나의 기록", 455, 38, 13, INK);
+      T(c, "잡은 거리", 400, 62, 11, SUB); T(c, "반응 시간", 510, 62, 11, SUB);
+      rec.forEach(([a, b], i) => { T(c, `${a.toFixed(1)} cm`, 400, 86 + i * 22, 12, INK); T(c, `${b.toFixed(2)} s`, 510, 86 + i * 22, 12, RD); });
+      if (rec.length) { const av = rec.reduce((s, r) => s + r[1], 0) / rec.length; T(c, `평균 ${av.toFixed(2)} s`, 455, 205, 13, PU); }
+    });
+    st.cv.addEventListener("pointerdown", e => { e.preventDefault(); catchIt(); });
+    const say = () => { info.innerHTML = `<b class="t">떨어지는 자 잡기</b><p><b>준비</b>를 누르면 잠시 뒤 자가 갑자기 떨어져요. 떨어지는 것을 보자마자 <b>잡기!</b> 버튼(또는 그림)을 눌러요. 세 번 넘게 도전해 보세요.</p><p class="sm">자는 자유 낙하 하므로 잡은 거리로 반응 시간을 알 수 있어요.</p>${msg}`; };
+    left.append(ctl(btn("준비 🎯", () => { if (ph === "wait" || ph === "fall") return; d = 0; setPh("wait"); msg = ""; say(); tm = setTimeout(() => { t0 = performance.now(); setPh("fall"); }, 1000 + Math.random() * 1500); }), btn("✋ 잡기!", catchIt, "tg big")),
+      askRow("자를 잡은 거리가 길수록 반응 시간은?", [[0, "길다"], [1, "짧다"], [2, "관계없다"]], x => { msg = x === 0 ? (task("q"), "<p>⭕ 자는 시간이 지날수록 점점 빨라지며 더 멀리 떨어지므로, 늦게 잡을수록 거리가 길어요.</p>") : "<p>❌ 자가 떨어지는 시간이 길수록 떨어진 거리는?</p>"; say(); }));
+    setPh("ready"); side(box, left, info); say();
+  },
+
+  /* 4-7 볼링공 진자 용기 시험 */
+  noseball(box, task) {
+    const A = 45 * Math.PI / 180, L = 220, px = 330, py = 14, w = Math.sqrt(G / 2.5), Tp = 2 * Math.PI / w;
+    let mode = "놓기", t = 0, run = false, hit = false, done = false, msg = ""; const info = note(), left = h("div");
+    const th = tt => mode === "놓기" ? -A * Math.exp(-.03 * tt) * Math.cos(w * tt) : -A * Math.cos(w * tt) + .5 * A * Math.sin(w * tt);
+    stage(left, 600, 300, c => {
+      if (run) { t += 1 / 60; if (mode === "밀기" && t > Tp * .6 && th(t) < -A + .02) { run = false; hit = true; task("push"); msg = "<p>💥 쿵! 손으로 <b>밀어 주면</b> 처음보다 역학적 에너지가 커져서 처음 높이보다 더 높이 올라와 코에 부딪혀요. 절대 밀면 안 돼요!</p>"; say(); }
+        if (mode === "놓기" && t >= Tp) { t = Tp; run = false; done = true; task("release"); msg = `<p>😮‍💨 휴~ 공이 코앞에서 멈췄다가 돌아가요. 공은 처음 높이보다 <b>더 높이 올라올 수 없어요</b>(역학적 에너지 보존). 실제로는 공기 저항 때문에 조금 더 낮게 와요.</p>`; say(); } }
+      const a = th(t), bx = px + L * Math.sin(a), by = py + L * Math.cos(a);
+      const sx = px + L * Math.sin(-A), sy = py + L * Math.cos(-A);
+      c.fillStyle = "#f3f6fb"; c.fillRect(0, 0, 600, 300);
+      ln(c, [[px - 60, py], [px + 60, py]], "#8a7a52", 6);
+      ln(c, [[60, sy], [560, sy]], "rgba(217,58,71,.35)", 1.5, [6, 5]); T(c, "처음 높이", 540, sy - 10, 10, RD);
+      /* 학생 얼굴 (공 처음 위치 왼쪽) */
+      const fx = sx - 24 - 52, scared = run && a < -A * .7 && Math.cos(w * t) > 0 || hit;
+      dot(c, fx, sy, 34, "#fde5d6", "#d39a7c", 2);
+      c.beginPath(); c.moveTo(fx + 30, sy - 8); c.lineTo(fx + 50, sy + 2); c.lineTo(fx + 30, sy + 8); c.fillStyle = "#f7cdb6"; c.fill(); c.strokeStyle = "#d39a7c"; c.stroke();
+      if (scared) { ln(c, [[fx - 4, sy - 12], [fx + 8, sy - 8]], INK, 2.5); ln(c, [[fx + 14, sy - 12], [fx + 24, sy - 8]], INK, 2.5); } else { dot(c, fx + 4, sy - 10, 3.5, INK); dot(c, fx + 18, sy - 10, 3.5, INK); }
+      c.beginPath(); scared ? c.arc(fx + 10, sy + 18, 6, 0, 7) : c.arc(fx + 10, sy + 12, 7, .2, Math.PI - .2); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+      rr(c, fx - 20, sy + 34, 40, 60, 10, "#7fb2ff");
+      if (hit) { T(c, "아야!!", fx, sy - 52, 20, RD); dot(c, fx + 50, sy, 16, "rgba(255,179,0,.5)"); }
+      ln(c, [[px, py], [bx, by]], "#555", 2.5); dot(c, bx, by, 24, "#3a2a6a", "#1a1040", 2); dot(c, bx - 7, by - 8, 3, "#000"); dot(c, bx + 4, by - 10, 3, "#000"); dot(c, bx - 2, by + 2, 3, "#000");
+      const gap = (bx - 24) - (fx + 50); if (!run && done && mode === "놓기") { ln(c, [[fx + 50, sy + 40], [bx - 24, sy + 40]], OK, 2); T(c, `${Math.max(0, gap).toFixed(0)} px 남음`, (fx + bx) / 2 + 13, sy + 54, 11, OK); }
+    });
+    const say = () => { info.innerHTML = `<b class="t">볼링공 진자 용기 시험</b><p>무거운 볼링공을 줄에 매달아 코에 딱 대고 <b>가만히 놓으면</b>, 반대편까지 갔다가 돌아온 공이 코에 부딪힐까요? <b>살짝 밀어서</b> 놓을 때와 비교해 보세요.</p>${msg}`; };
+    left.append(pickRow([["놓기", "가만히 놓기 🤲"], ["밀기", "살짝 밀어서 놓기 👉"]], "놓기", v => { mode = v; t = 0; run = false; hit = false; done = false; msg = ""; say(); }), ctl(btn("공 놓기 ▶", () => { t = 0; hit = false; done = false; run = true; })),
+      askRow("가만히 놓은 공이 코에 부딪히지 않는 까닭은?", [[0, "공이 가벼워서"], [1, "처음 역학적 에너지보다 더 높이 올라갈 수 없어서"], [2, "줄이 늘어나서"]], x => { msg = x === 1 ? (task("q"), "<p>⭕ 처음 위치 에너지가 역학적 에너지 전부예요. 그보다 높이 올라가려면 에너지가 더 필요해요.</p>") : "<p>❌ 처음 높이를 나타낸 빨간 점선을 보세요.</p>"; say(); }));
+    side(box, left, info); say();
   }
 };
