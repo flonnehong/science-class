@@ -80,28 +80,57 @@ function drawRays(c, o, k, ox = 60, near = 0) {
 }
 
 /* ---------- 귀 단면 ---------- */
-const EARPATH = [[20, 150], [92, 150], [180, 151], [252, 150], [283, 134], [306, 146], [345, 182], [385, 168], [440, 150], [492, 150]];
-const EARSEG = ["귓바퀴", "외이도", "고막", "귓속뼈", "귓속뼈", "달팽이관", "청각 신경", "청각 신경", "뇌"];
+/* 소리 경로: 귓바퀴 → 외이도 → 고막 → 귓속뼈(망치·모루·등자) → 달팽이관 → 청각 신경 → 뇌 */
+const EARPATH = [[10, 150], [92, 150], [200, 150], [250, 150], [266, 132], [286, 126], [314, 150], [346, 170], [400, 200], [448, 168], [500, 156], [548, 150]];
+const EARSEG = ["귓바퀴", "외이도", "고막", "귓속뼈", "귓속뼈", "귓속뼈", "달팽이관", "달팽이관", "청각 신경", "청각 신경", "뇌"];
+/* 관 모양(바깥선 + 속) */
+const tube = (c, draw, out, inn, w) => { c.save(); c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); draw(); c.strokeStyle = out; c.lineWidth = w; c.stroke(); c.beginPath(); draw(); c.strokeStyle = inn; c.lineWidth = w * .45; c.stroke(); c.restore(); };
+/* 교과서식 귀 단면(오른쪽이 머리 안쪽) */
 function drawEar(c, hi, tt, swirl = 0, tilt = 0) {
   c.lineCap = "round";
-  c.beginPath(); c.moveTo(112, 64); c.bezierCurveTo(20, 40, 10, 230, 104, 244); c.strokeStyle = "#e9b08f"; c.lineWidth = 26; c.stroke(); c.strokeStyle = "#f6cdb3"; c.lineWidth = 18; c.stroke();
-  rr(c, 104, 137, 148, 27, 10, "#f8dccb", "#d8a88c", 2);
-  rr(c, 256, 116, 60, 76, 12, "#fff4e0", "#e2cfa9", 2);
-  ln(c, [[290, 188], [276, 245], [246, 292]], "#d8a88c", 14); ln(c, [[290, 188], [276, 245], [246, 292]], "#f8dccb", 9);
-  ln(c, [[250, 126], [256, 174]], "#c0506a", 4);
-  ln(c, [[258, 146], [282, 132], [304, 144]], "#bfa76a", 5); dot(c, 262, 146, 5, "#efe0b4", INK, 1.5); dot(c, 283, 132, 5, "#efe0b4", INK, 1.5); rr(c, 299, 138, 10, 13, 3, "#efe0b4", INK, 1.5);
-  dot(c, 348, 186, 30, "#ffe3ec", "#d887a0", 2);
-  c.beginPath(); for (let a = 0; a < 4 * Math.PI; a += .1) { const r = 26 - a * 1.8; c.lineTo(348 + r * Math.cos(a), 186 + r * Math.sin(a)); } c.strokeStyle = "#d06a8a"; c.lineWidth = 3; c.stroke();
-  c.save(); c.translate(355, 98);
-  [[-14, 2, 15, 26, 0], [6, -8, 24, 13, 0], [12, 10, 11, 22, .5]].forEach(([x, y, a, b, r]) => { c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.strokeStyle = "#9f86e6"; c.lineWidth = 6; c.stroke(); });
-  c.restore();
-  ell(c, 328, 140, 18, 13, "#d7cbff", "#9f86e6", 2);
-  ln(c, [[372, 172], [440, 150], [480, 150]], "#e0b440", 8); ln(c, [[340, 146], [372, 166]], "#e0b440", 6);
-  rr(c, 480, 104, 104, 92, 30, "#ffd9e4", "#d887a0", 2); T(c, "뇌", 532, 150, 18);
-  if (swirl) { c.save(); c.translate(355, 98); c.strokeStyle = BL; c.lineWidth = 3; for (let i = 0; i < 3; i++) { const a = tt * 4 + i * 2.1; arrow(c, 22 * Math.cos(a), 18 * Math.sin(a), 22 * Math.cos(a + .5), 18 * Math.sin(a + .5), BL, 2.5); } c.restore(); }
-  if (tilt) { c.save(); c.translate(328, 140); c.rotate(Math.sin(tt * 3) * .35); rr(c, -9, -4, 18, 8, 3, "#fff", INK, 1.5); c.restore(); }
-  const P = { "귓바퀴": [62, 110], "외이도": [180, 150], "고막": [253, 150], "귓속뼈": [283, 138], "달팽이관": [348, 186], "청각 신경": [420, 156], "뇌": [532, 150], "반고리관": [355, 96], "전정 기관": [328, 140], "귀인두관": [276, 245] };
-  if (hi && P[hi]) { glow(c, P[hi][0], P[hi][1], 22, tt); }
+  /* 머리(피부)와 측두골 */
+  c.fillStyle = "#fde6d6"; c.fillRect(94, 0, 506, 300); ln(c, [[94, 0], [94, 300]], "#e3b598", 2);
+  c.beginPath(); c.moveTo(222, 300); c.bezierCurveTo(206, 220, 206, 70, 236, 18); c.quadraticCurveTo(420, 4, 600, 14); c.lineTo(600, 300); c.closePath(); c.fillStyle = "#f2e4c4"; c.fill(); c.strokeStyle = "#d9c493"; c.lineWidth = 2; c.stroke();
+  c.save(); c.fillStyle = "#e4d1a4"; for (let i = 0; i < 70; i++) { const x = 236 + (i * 97) % 360, y = 26 + (i * 53) % 268; c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } c.restore();
+  /* 귓바퀴 */
+  c.beginPath(); c.moveTo(95, 102); c.bezierCurveTo(62, 26, 8, 36, 12, 126); c.bezierCurveTo(14, 206, 36, 282, 78, 274); c.bezierCurveTo(94, 268, 96, 244, 95, 214); c.closePath();
+  c.fillStyle = "#f9d6c0"; c.fill(); c.strokeStyle = "#d39a7c"; c.lineWidth = 2.5; c.stroke();
+  c.beginPath(); c.moveTo(86, 108); c.bezierCurveTo(60, 50, 28, 58, 28, 128); c.bezierCurveTo(30, 196, 46, 254, 76, 256); c.strokeStyle = "#e7ad8f"; c.lineWidth = 4; c.stroke();
+  /* 외이도 (입구는 깔때기 모양) */
+  c.beginPath(); c.moveTo(56, 118); c.quadraticCurveTo(90, 132, 120, 136); c.bezierCurveTo(170, 134, 210, 126, 248, 122); c.lineTo(258, 178); c.bezierCurveTo(210, 172, 170, 166, 120, 164); c.quadraticCurveTo(90, 168, 56, 184); c.closePath();
+  c.fillStyle = "#fffaf5"; c.fill(); c.strokeStyle = "#d39a7c"; c.lineWidth = 2; c.stroke();
+  /* 귀인두관 (가운데귀 → 목) */
+  tube(c, () => { c.moveTo(300, 196); c.bezierCurveTo(306, 236, 296, 266, 312, 300); }, "#d9a98c", "#fffaf5", 18);
+  /* 가운데귀 공간 */
+  rr(c, 254, 100, 66, 102, 20, "#eaf4ff", "#cdb98a", 2);
+  /* 고막 */
+  ln(c, [[248, 120], [258, 180]], "#c0506a", 5);
+  /* 귓속뼈: 망치뼈 · 모루뼈 · 등자뼈 */
+  const BN = "#fbf1d2", BS = "#8a7448";
+  ln(c, [[256, 164], [268, 126]], BS, 10); ln(c, [[256, 164], [268, 126]], BN, 6); dot(c, 269, 116, 11, BN, BS, 2);
+  dot(c, 288, 116, 11, BN, BS, 2); ln(c, [[290, 124], [295, 148]], BS, 10); ln(c, [[290, 124], [295, 148]], BN, 6);
+  c.beginPath(); c.moveTo(294, 150); c.lineTo(318, 140); c.moveTo(294, 150); c.lineTo(318, 160); c.strokeStyle = BS; c.lineWidth = 4.5; c.stroke();
+  rr(c, 315, 136, 7, 28, 2, BN, BS, 2);
+  /* 반고리관 (세 개의 고리) */
+  const P1 = "#8f73dd", P2 = "#e9e1ff";
+  tube(c, () => c.ellipse(350, 80, 16, 34, -.2, 0, 7), P1, P2, 10);
+  tube(c, () => c.ellipse(382, 68, 32, 17, .3, 0, 7), P1, P2, 10);
+  tube(c, () => c.ellipse(394, 104, 25, 13, -.1, 0, 7), P1, P2, 10);
+  tube(c, () => { c.moveTo(344, 134); c.lineTo(352, 112); }, P1, P2, 10);
+  /* 달팽이관 */
+  tube(c, () => { c.moveTo(352, 162); c.quadraticCurveTo(360, 196, 368, 200); for (let t = 0; t <= Math.PI * 5; t += .08) { const r = 32 - t * 1.75; c.lineTo(400 + r * Math.cos(Math.PI + t), 200 + r * Math.sin(Math.PI + t)); } }, "#cf5f84", "#ffe3ec", 11);
+  /* 전정 기관 */
+  ell(c, 342, 150, 21, 17, "#ddd2ff", P1, 2.5);
+  /* 청각 신경(전정 신경과 함께 뇌로) */
+  c.save(); c.lineCap = "round"; c.strokeStyle = "#e0b440";
+  c.lineWidth = 6; c.beginPath(); c.moveTo(360, 146); c.quadraticCurveTo(420, 150, 450, 166); c.stroke();
+  c.lineWidth = 9; c.beginPath(); c.moveTo(400, 200); c.quadraticCurveTo(430, 176, 452, 168); c.lineTo(500, 156); c.lineTo(532, 152); c.stroke(); c.restore();
+  rr(c, 532, 120, 62, 62, 22, "#ffd9e4", "#d887a0", 2); T(c, "뇌", 563, 151, 18);
+  T(c, "바깥", 46, 290, 12, SUB); T(c, "머리 안쪽 →", 560, 290, 12, SUB);
+  if (swirl) { c.save(); c.translate(372, 82); for (let i = 0; i < 3; i++) { const a = tt * 4 + i * 2.1; arrow(c, 26 * Math.cos(a), 20 * Math.sin(a), 26 * Math.cos(a + .5), 20 * Math.sin(a + .5), BL, 2.5); } c.restore(); }
+  if (tilt) { c.save(); c.translate(342, 150); c.rotate(Math.sin(tt * 3) * .35); rr(c, -10, -4, 20, 8, 3, "#fff", INK, 1.5); c.restore(); }
+  const P = { "귓바퀴": [40, 96], "외이도": [170, 150], "고막": [253, 150], "귓속뼈": [284, 132], "달팽이관": [400, 200], "청각 신경": [470, 162], "뇌": [563, 151], "반고리관": [372, 80], "전정 기관": [342, 150], "귀인두관": [304, 250] };
+  if (hi && P[hi]) { glow(c, P[hi][0], P[hi][1], hi === "반고리관" || hi === "달팽이관" ? 40 : 22, tt); }
   return P;
 }
 
@@ -199,8 +228,8 @@ export const SIMS_G3U5 = {
       else if (mode === "spin") { drawEar(c, "반고리관", tt, 1); cap = "반고리관"; if (k > 3) { mode = ""; task("spin"); msg = "<p>몸이 <b>회전</b>하면 <b>반고리관</b> 속 림프가 움직여 회전을 느껴요. 빙글빙글 돈 뒤 멈춰도 어지러운 까닭이에요.</p>"; say(); } }
       else if (mode === "tilt") { drawEar(c, "전정 기관", tt, 0, 1); cap = "전정 기관"; if (k > 3) { mode = ""; task("tilt"); msg = "<p>몸이 <b>기울어지면</b> <b>전정 기관</b>이 느껴요. 눈을 감고도 몸이 기울어진 것을 알 수 있어요.</p>"; say(); } }
       else drawEar(c, hi, tt);
-      const P = { 귓바퀴: [62, 26], 외이도: [180, 116], 고막: [236, 205], 귓속뼈: [283, 92], 달팽이관: [372, 250], "청각 신경": [430, 205], 반고리관: [404, 40], "전정 기관": [270, 64], 귀인두관: [190, 272] };
-      const loc = { 귓바퀴: [62, 70], 외이도: [180, 138], 고막: [253, 174], 귓속뼈: [283, 128], 달팽이관: [348, 214], "청각 신경": [420, 160], 반고리관: [368, 74], "전정 기관": [320, 130], 귀인두관: [262, 262] };
+      const P = { 귓바퀴: [56, 20], 외이도: [160, 96], 고막: [196, 222], 귓속뼈: [262, 40], 달팽이관: [450, 264], "청각 신경": [496, 214], 반고리관: [470, 26], "전정 기관": [470, 94], 귀인두관: [390, 282] };
+      const loc = { 귓바퀴: [40, 70], 외이도: [160, 146], 고막: [256, 172], 귓속뼈: [270, 112], 달팽이관: [418, 222], "청각 신경": [480, 160], 반고리관: [404, 60], "전정 기관": [360, 146], 귀인두관: [310, 272] };
       Object.keys(P).forEach(n => { const on = n === cap; c.save(); c.globalAlpha = on || !mode ? 1 : .45; tag(c, loc[n][0], loc[n][1], P[n][0], P[n][1], n, on ? BL : SUB); c.restore(); });
     });
     const go = m => { if (mode) return; mode = m; t0 = now; hi = ""; msg = ""; say(); };
