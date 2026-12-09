@@ -11,7 +11,7 @@
 - `teacher.html`: 통합 교사용
   - `?l=차시id`: 로그인 뒤 그 차시 화면으로 바로 갑니다.
   - `&c=3`을 붙이면 3반까지 골라서 엽니다.
-- 놀이: `rock.html`(u2-12), `laser.html`(u3-8), `escape.html`(u3-9), `game.html`(u4-7), `body.html`(u6-10)
+- 놀이: `rock.html`(u2-12), `laser.html`(u3-8), `escape.html`(u3-9), `game.html`(u4-7, 3학년은 `?l=g3u1-0`), `body.html`(u6-10)
 - `qr/차시id.svg`: 차시별 학생 접속 QR코드
   - `qr/home.svg`: 처음 화면 QR코드
   - 인쇄용 모음은 상위 폴더의 `전체차시-QR.html`입니다(저장소 밖).

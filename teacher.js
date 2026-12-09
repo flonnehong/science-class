@@ -6,9 +6,10 @@ import { connect, ls, day, h, clock, fontControl, signInWithEmailAndPassword, cr
 import { UNITS, LESSONS, HOME, GRADES, unitOf } from "./catalog.js";
 import { DATA } from "./data.js";
 const ID = "teacher@science-class.example.com", BRIDGE = "https://script.google.com/macros/s/AKfycbyhtaCm2c_xI7PT_7rsvYYks-WDyg6GFWry774lU-Wkgw5XJGoSRoX5CqwYZ-2jYbMwYw/exec";
-const STEPS = { "u2-12": 1, "u3-8": 1, "u3-9": 1, "u4-7": 3, "u6-10": 1, "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10": 6, "u8-11": 6 };
+const STEPS = { "u2-12": 1, "u3-8": 1, "u3-9": 1, "u4-7": 3, "g3u1-0": 3, "u6-10": 1, "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10": 6, "u8-11": 6 };
 const stepsOf = id => DATA[id] ? DATA[id].length : STEPS[id] || 5, titlesOf = id => DATA[id] ? DATA[id].map(s => s.t) : TITLES[id] || null;
 const TITLES = { "u2-12": ["암석 분류 상자"], "u3-8": ["레이저 거울 퍼즐"], "u3-9": ["과학 방탈출"], "u4-7": ["원소 빙고", "60초 타임어택", "이온 시소 퍼즐"], "u6-10": ["기관계 스티커북"] };
+TITLES["g3u1-0"] = TITLES["u4-7"];
 /* 놀이 차시(l.game)의 랭킹: [저장 이름, 제목, 단위, 작을수록 잘함] */
 let rk = 0, rkBig = false; // 랭킹 종류·크게 보기 (반을 바꿔도 그대로)
 const RKS = {
@@ -18,6 +19,7 @@ const RKS = {
   "u4-7": [["quiz_all", "타임어택 · 전체", "점"], ["quiz_el", "타임어택 · 원소기호", "점"], ["quiz_ion", "타임어택 · 이온", "점"], ["quiz_mol", "타임어택 · 분자·화합물", "점"], ["bingo_t", "원소 빙고 최단 시간", "초", 1], ["bingo_it", "이온 빙고 최단 시간", "초", 1], ["puzzle_n", "이온 퍼즐 완성 수", "개"]],
   "u6-10": [["body_t", "인체 완성 최단 시간", "초", 1], ["body_m", "가장 적은 실수", "회", 1], ["body_n", "인체 완성 횟수", "회"]]
 };
+RKS["g3u1-0"] = RKS["u4-7"];
 /* 학생 이름: 학생이 로그인할 때 적은 이름(접속 신청 req의 nm)을 먼저 쓰고,
    없으면 이 컴퓨터에만 저장한 2학년 이름 명단을 쓴다 (명단은 Firebase·구글 시트로 보내지 않음) */
 const roster = () => { try { return JSON.parse(ls.get("troster") || "{}"); } catch (e) { return {}; } };
@@ -76,7 +78,7 @@ async function enter() { try { if (!(await get(R("cfg/admins/" + fb.auth.current
 function lessons() {
   clear(); $.className = "tp scroll"; crumb.textContent = "차시 선택";
   view(h("div", { class: "pgt" }, h("h1", {}, "오늘 수업할 차시를 골라 주세요"), h("span", { class: "sp" }), btn("QR·주소", qr), btn(bridge ? "시트 연결됨 ✓" : "시트 연결하기", pair, bridge ? "" : "warn"), btn("로그아웃", async () => { clear(); await signOut(fb.auth); login(); })),
-    LESSONS.some(l => l.game) ? h("section", { class: "games" }, h("h2", {}, "놀이 랭킹"), LESSONS.filter(l => l.game).map(l => btn([h("b", {}, "🏆 " + l.title + " 랭킹"), h("small", {}, `${l.unit}단원 놀이 · 반별 순위 보기`)], () => lesson(l), "gbtn"))) : null,
+    LESSONS.some(l => l.game) ? h("section", { class: "games" }, h("h2", {}, "놀이 랭킹"), LESSONS.filter(l => l.game).map(l => btn([h("b", {}, "🏆 " + l.title + " 랭킹"), h("small", {}, `${l.g}학년 ${l.unit}단원 놀이 · 반별 순위 보기`)], () => lesson(l), "gbtn"))) : null,
     ...GRADES.flatMap(g => { const us = UNITS.filter(u => u.g === g && u.n && LESSONS.some(l => l.g === g && l.unit === u.n && !l.hidden)); return [h("h2", { class: "grade" }, g + "학년"), ...us.map(u => [u.n, u, g])]; }).concat([[0, unitOf(2, 0), 2]]).map(x => { if (!Array.isArray(x)) return x; const [n, u, g] = x, ls_ = LESSONS.filter(l => l.g === g && l.unit === n && !l.hidden); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${g}학년 ${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, DATA[l.id] ? `${noOf(l)} · ${stepsOf(l.id)}단계` : noOf(l)), h("b", {}, l.title), introOf(l.id) ? h("span", { class: "iq" }, introOf(l.id)) : null], () => lesson(l))))); }));
 }
 

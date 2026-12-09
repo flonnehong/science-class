@@ -407,8 +407,9 @@ function onShow(){
 addEventListener('sc-page',onShow);
 newBingo();zNew();
 
+const LID=new URLSearchParams(location.search).get('l')==='g3u1-0'?'g3u1-0':'u4-7'; // 3학년은 g3u1-0
 run({
-  lesson:'u4-7',main:$('#gm'),titles:['원소 빙고','60초 타임어택','이온 시소 퍼즐'],prefix:'ato-',
+  lesson:LID,main:$('#gm'),titles:['원소 빙고','60초 타임어택','이온 시소 퍼즐'],prefix:'ato-',
   done:()=>true,
   collect:()=>FIELDS.map(([k,l,f])=>({k,l,v:f()?String(f()):''})),
   ready:c=>{if(!c.demo)restore(k=>c.saved(k))}
