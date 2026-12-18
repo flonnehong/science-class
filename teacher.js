@@ -27,13 +27,18 @@ const nameOn = () => ls.get("tnames") !== "0";
 let LIVE_NM = {}, CUR_G = 2; // 지금 보는 반의 번호 → 학생이 적은 이름, 지금 차시의 학년
 const nameOf = (c, n) => nameOn() ? (LIVE_NM[n] || (CUR_G === 2 ? (roster()[c] || {})[n] : "") || "") : "";
 const who = (c, n) => { const m = nameOf(c, n); return m ? `${n}번 ${m}` : n + "번"; };
-function rosterDlg(c0, after) {
+function rosterDlg(c0, after, live) {
   let c = c0 || 1; const NL = String.fromCharCode(10);
+  /* live: 지금 보는 반에 로그인한 학생 [{n, nm}] (학생이 로그인할 때 적은 이름) */
+  const lv = (live || []).slice().sort((a, b) => a.n - b.n);
+  const liveBox = lv.length || live ? h("section", { class: "rosl" }, h("h3", {}, `${c0}반 로그인한 학생 ${lv.length}명`),
+    lv.length ? h("ol", {}, lv.map(x => h("li", {}, h("i", {}, x.n + "번"), h("b", { class: x.nm ? "" : "no" }, x.nm || "이름 없음")))) : h("p", { class: "hint" }, "아직 로그인한 학생이 없어요."),
+    lv.some(x => x.nm) ? btn("이 이름들을 아래 명단에 넣기", () => { if (c !== c0) { save(false); c = c0; load(); } const o = parse(ta.value); lv.forEach(x => { if (x.nm) o[x.n] = x.nm; }); ta.value = Object.keys(o).sort((a, b) => a - b).map(n => n + " " + o[n]).join(NL); }) : null) : null;
   const ta = h("textarea", { rows: 14, "aria-label": "번호와 이름 명단", placeholder: ["한 줄에 한 명씩", "1 김가영", "2 이나래", "…", "(엑셀에서 번호·이름 두 칸을 복사해 붙여도 돼요)"].join(NL) }), tabs = h("div", { class: "seg" }), info = h("p", { class: "hint" });
   const load = () => { const r = roster()[c] || {}; ta.value = Object.keys(r).sort((a, b) => a - b).map(n => n + " " + r[n]).join(NL); tabs.textContent = ""; for (let n = 1; n <= 7; n++) tabs.append(btn(n + "반", () => { save(false); c = n; load(); }, n === c ? "on" : "")); info.textContent = `${c}반 ${Object.keys(r).length}명 저장됨`; };
   const parse = t => { const o = {}; t.split(/\r?\n/).map(x => x.trim()).filter(Boolean).forEach((x, i) => { const m = /^(\d{1,2})\s*(?:번)?[\s,.]*\s(.+)$|^(\d{1,2})\s*(?:번)?[,.](.+)$/.exec(x); const n = m ? +(m[1] || m[3]) : i + 1, nm = (m ? (m[2] || m[4]) : x).trim().slice(0, 12); if (n >= 1 && n <= 40 && nm) o[n] = nm; }); return o; };
   const save = (msg) => { const all = roster(), o = parse(ta.value); if (Object.keys(o).length) all[c] = o; else delete all[c]; ls.set("troster", JSON.stringify(all)); if (msg) toast(`${c}반 명단 ${Object.keys(o).length}명을 이 컴퓨터에 저장했어요.`); };
-  const d = h("dialog", { class: "rosd" }, h("form", { method: "dialog" }, h("h2", {}, "학생 이름 명단"), h("p", {}, "명단은 이 컴퓨터의 브라우저에만 저장돼요. 학생 화면, 서버, 구글 시트에는 올라가지 않아요."), tabs, ta, info,
+  const d = h("dialog", { class: "rosd" }, h("form", { method: "dialog" }, h("h2", {}, "학생 이름 명단"), h("p", {}, "명단은 이 컴퓨터의 브라우저에만 저장돼요. 학생 화면, 서버, 구글 시트에는 올라가지 않아요."), liveBox, tabs, ta, info,
     h("div", { class: "row" }, btn("저장", () => { save(true); load(); }, "pri"), btn("이 반 명단 지우기", () => { if (confirm(`${c}반 명단을 이 컴퓨터에서 지울까요?`)) { ta.value = ""; save(false); load(); } }), btn("닫기", () => { save(false); d.close(); }))));
   document.body.append(d); d.onclose = () => { d.remove(); if (after) after(); }; load(); d.showModal();
 }
@@ -184,15 +189,14 @@ function board(l, c, U) {
     ok.forEach(x => { const raw = ((ans[x.u] || {})[k] || {}).v; if (raw === undefined || raw === "") return; const v = +raw; if (!isFinite(v) || v < 0) return; if (!(x.n in top) || (asc ? v < top[x.n] : v > top[x.n])) top[x.n] = v; });
     const rows = Object.entries(top).map(([n, v]) => ({ n: +n, v })).sort((a, b) => (asc ? a.v - b.v : b.v - a.v) || a.n - b.n);
     rows.forEach((x, i) => { x.r = i && rows[i - 1].v === x.v ? rows[i - 1].r : i + 1; });
-    const joined = new Set(ok.map(x => x.n)).size, top5 = rows.filter(x => x.r <= 5), mx = Math.max(1, ...top5.map(x => x.v));
-    // 가로 막대: 5등까지, 막대 길이 = 기록 값 (공동 순위는 모두 표시)
-    const bars = h("ol", { class: "rkb", "aria-label": `${c}반 ${t} 5등까지` }, top5.map(x => h("li", { title: `${x.r}등 · ${who(c, x.n)} · ${x.v}${u}` }, h("i", { class: "rr" + (x.r <= 3 ? " m" + x.r : "") }, x.r + "등"), h("b", {}, who(c, x.n)), h("span", { class: "bt" }, h("u", { style: `width:${Math.max(2, x.v / mx * 100)}%` })), h("em", {}, x.v + u))));
+    const joined = new Set(ok.map(x => x.n)).size;
+    // 기록한 학생 모두를 순위대로 (막대·점수는 보이지 않음, 공동 순위는 같은 등수)
+    const bars = h("ol", { class: "rkb", "aria-label": `${c}반 ${t} 순위` }, rows.map(x => h("li", { title: `${x.r}등 · ${who(c, x.n)}` }, h("i", { class: "rr" + (x.r <= 3 ? " m" + x.r : "") }, x.r + "등"), h("b", {}, who(c, x.n)))));
     stu.append(h("div", { class: "rk" + (rkBig ? " big" : "") },
       h("div", { class: "row" }, h("div", { class: "seg" }, RK.map(([, tt], i) => btn(tt, () => { rk = i; draw(); }, i === rk ? "on" : ""))), h("span", { class: "sp" }), h("span", { class: "hint" }, `기록한 학생 ${rows.length}명 · 참여 ${joined}명`), btn(rkBig ? "작게 보기" : "크게 보기", () => { rkBig = !rkBig; draw(); }, "pri")),
-      h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : "")), h("span", { class: "sp" }), btn("이름 명단", () => rosterDlg(c, draw)), roster()[c] ? btn(nameOn() ? "이름 가리기" : "이름 보이기", () => { ls.set("tnames", nameOn() ? "0" : "1"); draw(); }) : null),
+      h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : "")), h("span", { class: "sp" }), btn("이름 명단", () => { const m = {}; Object.values(req).forEach(r => { if (r && r.n) m[r.n] = r.nm || m[r.n] || ""; }); rosterDlg(c, draw, Object.entries(m).map(([n, nm]) => ({ n: +n, nm }))); }), roster()[c] || Object.keys(LIVE_NM).length ? btn(nameOn() ? "이름 가리기" : "이름 보이기", () => { ls.set("tnames", nameOn() ? "0" : "1"); draw(); }) : null),
       h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, asc ? (u === "초" ? " (빠를수록 위)" : " (적을수록 위)") : " (많을수록 위)")),
-      rows.length ? bars : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요."),
-      rows.length > top5.length ? h("p", { class: "hint rkm" }, `6등부터 ${rows.length - top5.length}명은 줄여서 숨겼어요.`) : null));
+      rows.length ? bars : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요.")));
   }
   function answers(ok) {
     const qs = {}; Object.values(ans).forEach(a => Object.entries(a || {}).forEach(([k, v]) => { if (!qs[k]) qs[k] = { l: v.l || k, o: v.o || 0 }; })); const ks = Object.keys(qs).sort((a, b) => qs[a].o - qs[b].o || (a < b ? -1 : 1));
