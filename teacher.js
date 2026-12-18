@@ -200,9 +200,13 @@ function board(l, c, U) {
   }
   /* 놀이 기록 초기화: 이 반·이 수업의 답(놀이 기록)을 모두 지우고, live.reset 신호로 학생 화면을 새로 연다 */
   async function resetRec() {
-    if (!sid) return; if (!confirm(`${c}반 학생들의 놀이 기록을 모두 지울까요?\n랭킹이 비고, 학생들은 처음부터 다시 기록해요. 학생 화면은 저절로 새로 열려요.\n(되돌릴 수 없어요)`)) return;
-    const ss = sid; await sync(true);
-    await write(async () => { await set(R(`ans/${key}/${ss}`), null); await setLive({ reset: Date.now() }); toast(`${c}반 놀이 기록을 지웠어요. 학생들이 다시 기록할 수 있어요.`); });
+    if (!sid) return; if (!confirm(`${c}반 학생들의 놀이 기록을 모두 지울까요?\n지금 기록은 결과 시트에 이번 회차로 남고, 랭킹이 비어 학생들은 다음 회차로 다시 기록해요. 학생 화면은 저절로 새로 열려요.\n(되돌릴 수 없어요)`)) return;
+    const ss = sid;
+    if (bridge) { // 지우기 전에 이번 회차 기록을 결과 시트에 먼저 저장한다
+      for (let i = 0; syncing && i < 60; i++) await new Promise(r => setTimeout(r, 500));
+      if ((await sync(true)) === false && !confirm("결과 시트에 저장하지 못했어요. 그래도 기록을 지울까요?")) return;
+    }
+    await write(async () => { await set(R(`ans/${key}/${ss}`), null); await setLive({ reset: Date.now(), round: Math.min(99, ((isToday() && +live.round) || 1) + 1) }); toast(`${c}반 놀이 기록을 지웠어요. 학생들이 다시 기록할 수 있어요.`); });
     setTimeout(() => { if (sid === ss) set(R(`ans/${key}/${ss}`), null).catch(() => {}); }, 4000); // 새로 열리기 전에 들어온 예전 기록도 지운다
   }
   function answers(ok) {
@@ -213,14 +217,16 @@ function board(l, c, U) {
     stu.append(h("div", { class: "row aq" }, btn("◀ 이전 질문", () => { q--; ap = 0; draw(); }), h("b", {}, `${q + 1}/${ks.length} · ${qs[k].l}`), btn("다음 질문 ▶", () => { q++; ap = 0; draw(); })), h("div", { class: "alist" }, rows.slice(ap * PER, ap * PER + PER).map(r => h("div", {}, hide ? null : h("b", {}, who(c, r.n)), h("span", {}, r.v)))), h("div", { class: "row aq" }, btn("◀", () => { ap--; draw(); }), h("span", {}, `${ap + 1}/${pgs}쪽 · ${rows.length}명`), btn("▶", () => { ap++; draw(); }), btn(hide ? "번호 보이기" : "번호 가리기", () => { ls.set("thide", hide ? "0" : "1"); draw(); })));
   }
   async function sync(force) {
-    if (!bridge || !sid || syncing) return; const ss = sid, L = list().filter(x => x.s === "ok"), tm = x => Math.max(x.p.t || 0, ...Object.values(ans[x.u] || {}).map(v => v.t || 0)), need = L.filter(x => force || tm(x) > (syn[x.u] || 0)).slice(0, 60); if (!need.length) { if (force) toast("저장할 새 답이 없어요."); return; }
+    if (!bridge || !sid || syncing) return null; const ss = sid, L = list().filter(x => x.s === "ok" && (!l.game || Object.keys(ans[x.u] || {}).length)), tm = x => Math.max(x.p.t || 0, ...Object.values(ans[x.u] || {}).map(v => v.t || 0)), need = L.filter(x => force || tm(x) > (syn[x.u] || 0)).slice(0, 60); if (!need.length) { if (force) toast("저장할 새 답이 없어요."); return null; }
     syncing = true; const cols = {}; need.forEach(x => Object.entries(ans[x.u] || {}).forEach(([k, v]) => { cols[k] = [v.l || k, v.o || 0]; })); if (need.some(x => x.nm)) cols.nm = ["이름", -1];
     try {
       const f = t => t ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(t) : "";
-      const r = await post({ a: "sync", token: bridge, sheet: l.sheet, cols: Object.entries(cols).sort((a, b) => a[1][1] - b[1][1]).map(([k, v]) => [k, v[0]]), rows: need.map(x => ({ id: `${ss}-${c}-${x.u.slice(0, 10)}`, date: `${ss.slice(0, 4)}-${ss.slice(4, 6)}-${ss.slice(6, 8)}${ss.slice(8)}`, cls: c, n: x.n, step: (x.p.step || 0) + 1, done: x.p.done || 0, time: f(tm(x)), ans: Object.assign(x.nm ? { nm: x.nm } : {}, Object.fromEntries(Object.entries(ans[x.u] || {}).map(([k, v]) => [k, v.v]))) })) });
+      const rnd = l.game ? Math.max(1, (isToday() && +live.round) || 1) : 0;
+      const r = await post({ a: "sync", token: bridge, g: l.g || 2, sheet: l.sheet, cols: Object.entries(cols).sort((a, b) => a[1][1] - b[1][1]).map(([k, v]) => [k, v[0]]), rows: need.map(x => ({ id: `${ss}-${c}-${x.u.slice(0, 10)}` + (rnd ? "-r" + rnd : ""), round: rnd ? rnd + "차" : "", date: `${ss.slice(0, 4)}-${ss.slice(4, 6)}-${ss.slice(6, 8)}${ss.slice(8)}`, cls: c, n: x.n, step: (x.p.step || 0) + 1, done: x.p.done || 0, time: f(tm(x)), ans: Object.assign(x.nm ? { nm: x.nm } : {}, Object.fromEntries(Object.entries(ans[x.u] || {}).map(([k, v]) => [k, v.v]))) })) });
       if (!r.ok) throw new Error(r.error); await update(R(`sync/${key}/${ss}`), Object.fromEntries(need.map(x => [x.u, tm(x)]))); lastSync = `시트: ${f(Date.now())} 저장 ✓`; if (force) toast(`${need.length}명의 결과를 시트에 저장했어요.`);
+      syncing = false; if (!dead) draw(); return true;
     } catch (e) { lastSync = "시트: 저장하지 못함"; if (e.message === "auth") { toast("시트 연결을 다시 해 주세요.", true); } else if (force) toast("시트에 저장하지 못했어요. 잠시 뒤 자동으로 다시 해요.", true); }
-    syncing = false; if (!dead) draw();
+    syncing = false; if (!dead) draw(); return false;
   }
   draw();
   return () => { dead = true; clearInterval(timer); subs.forEach(f => f()); sub.forEach(f => f()); bw.classList.remove("wide"); };
