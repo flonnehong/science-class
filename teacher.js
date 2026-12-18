@@ -6,9 +6,9 @@ import { connect, ls, day, h, clock, fontControl, signInWithEmailAndPassword, cr
 import { UNITS, LESSONS, HOME, GRADES, unitOf } from "./catalog.js";
 import { DATA } from "./data.js";
 const ID = "teacher@science-class.example.com", BRIDGE = "https://script.google.com/macros/s/AKfycbyhtaCm2c_xI7PT_7rsvYYks-WDyg6GFWry774lU-Wkgw5XJGoSRoX5CqwYZ-2jYbMwYw/exec";
-const STEPS = { "u2-12": 1, "u3-8": 1, "u3-9": 1, "u4-7": 3, "g3u1-0": 3, "u6-10": 1, "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10": 6, "u8-11": 6 };
+const STEPS = { "u2-12": 1, "u3-8": 1, "u3-9": 1, "u4-7": 8, "g3u1-0": 8, "u6-10": 1, "u5-9": 6, "u6-9": 7, "u7-2": 6, "u7-12": 6, "u8-10": 6, "u8-11": 6 };
 const stepsOf = id => DATA[id] ? DATA[id].length : STEPS[id] || 5, titlesOf = id => DATA[id] ? DATA[id].map(s => s.t) : TITLES[id] || null;
-const TITLES = { "u2-12": ["암석 분류 상자"], "u3-8": ["레이저 거울 퍼즐"], "u3-9": ["과학 방탈출"], "u4-7": ["원소 빙고", "60초 타임어택", "이온 시소 퍼즐"], "u6-10": ["기관계 스티커북"] };
+const TITLES = { "u2-12": ["암석 분류 상자"], "u3-8": ["레이저 거울 퍼즐"], "u3-9": ["과학 방탈출"], "u4-7": ["원소 카드", "원소 빙고", "이온 빙고", "타임어택 · 원소기호", "타임어택 · 이온", "타임어택 · 분자·화합물", "타임어택 · 전체", "이온 시소 퍼즐"], "u6-10": ["기관계 스티커북"] };
 TITLES["g3u1-0"] = TITLES["u4-7"];
 /* 놀이 차시(l.game)의 랭킹: [저장 이름, 제목, 단위, 작을수록 잘함] */
 let rk = 0, rkBig = false; // 랭킹 종류·크게 보기 (반을 바꿔도 그대로)
