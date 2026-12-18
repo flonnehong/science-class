@@ -170,7 +170,7 @@ export function run(o) {
     if (me !== who) return; clear();
     on("live/" + key, async v => {
       const good = v && v.sid && String(v.sid).slice(0, 8) === day();
-      if (accepted && good && v.sid === sid) { const old = live; live = v; over = !v.open; moved(old); return; }
+      if (accepted && good && v.sid === sid) { const old = live; live = v; over = !v.open; if (resetSeen(v)) { location.reload(); return; } moved(old); return; }
       if (accepted && (!good || v.sid !== sid)) { location.reload(); return; }
       if (!good || !v.open) { live = v; wait(good ? "수업이 끝났어요" : "아직 수업이 열리지 않았어요", "선생님이 수업을 열면 자동으로 들어가요."); return; }
       live = v; if (sid !== v.sid) { sid = v.sid; path = `${key}/${sid}/${uid}`; ask(); }
@@ -187,8 +187,10 @@ export function run(o) {
     try { const s = (await get(ref(fb.db, "st/" + p))).val(); if (s !== "ok") await set(ref(fb.db, "req/" + p), { n: me.n, nm: me.nm, t: serverTimestamp() }); if (s === null) await set(ref(fb.db, "st/" + p), "ok"); }
     catch (e) { if (p === path && !accepted) wait("들어가지 못했어요", "인터넷을 확인하고 다시 눌러 보세요.", h("button", { type: "button", onclick: ask }, "다시 들어가기")); }
   }
+  /* 선생님이 놀이 기록을 초기화하면(live.reset) 기기에 남은 백업을 지운다. 처음 보는 신호면 true */
+  function resetSeen(v) { if (!v || !v.reset || !path) return false; const tag = path + ":" + v.reset; if (ls.get("rs") === tag) return false; ls.set("rs", tag); ls.del("bk"); return true; }
   async function begin() {
-    accepted = true;
+    accepted = true; resetSeen(live);
     const own = uid + sid, mark = "own-" + o.lesson;
     if (ls.get(mark) !== own) { // 이 기기를 쓰던 다른 학생의 기록을 지운다
       let hit = false; if (o.prefix) try { Object.keys(localStorage).filter(x => x.startsWith(o.prefix) && !x.endsWith("theme")).forEach(x => { localStorage.removeItem(x); hit = true; }); } catch (e) {}

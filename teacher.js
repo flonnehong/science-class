@@ -194,9 +194,16 @@ function board(l, c, U) {
     const bars = h("ol", { class: "rkb", "aria-label": `${c}반 ${t} 순위` }, rows.map(x => h("li", { title: `${x.r}등 · ${who(c, x.n)}` }, h("i", { class: "rr" + (x.r <= 3 ? " m" + x.r : "") }, x.r + "등"), h("b", {}, who(c, x.n)))));
     stu.append(h("div", { class: "rk" + (rkBig ? " big" : "") },
       h("div", { class: "row" }, h("div", { class: "seg" }, RK.map(([, tt], i) => btn(tt, () => { rk = i; draw(); }, i === rk ? "on" : ""))), h("span", { class: "sp" }), h("span", { class: "hint" }, `기록한 학생 ${rows.length}명 · 참여 ${joined}명`), btn(rkBig ? "작게 보기" : "크게 보기", () => { rkBig = !rkBig; draw(); }, "pri")),
-      h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : "")), h("span", { class: "sp" }), btn("이름 명단", () => { const m = {}; Object.values(req).forEach(r => { if (r && r.n) m[r.n] = r.nm || m[r.n] || ""; }); rosterDlg(c, draw, Object.entries(m).map(([n, nm]) => ({ n: +n, nm }))); }), roster()[c] || Object.keys(LIVE_NM).length ? btn(nameOn() ? "이름 가리기" : "이름 보이기", () => { ls.set("tnames", nameOn() ? "0" : "1"); draw(); }) : null),
+      h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : "")), h("span", { class: "sp" }), btn("기록 초기화", () => resetRec(), "warn"), btn("이름 명단", () => { const m = {}; Object.values(req).forEach(r => { if (r && r.n) m[r.n] = r.nm || m[r.n] || ""; }); rosterDlg(c, draw, Object.entries(m).map(([n, nm]) => ({ n: +n, nm }))); }), roster()[c] || Object.keys(LIVE_NM).length ? btn(nameOn() ? "이름 가리기" : "이름 보이기", () => { ls.set("tnames", nameOn() ? "0" : "1"); draw(); }) : null),
       h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, asc ? (u === "초" ? " (빠를수록 위)" : " (적을수록 위)") : " (많을수록 위)")),
       rows.length ? bars : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요.")));
+  }
+  /* 놀이 기록 초기화: 이 반·이 수업의 답(놀이 기록)을 모두 지우고, live.reset 신호로 학생 화면을 새로 연다 */
+  async function resetRec() {
+    if (!sid) return; if (!confirm(`${c}반 학생들의 놀이 기록을 모두 지울까요?\n랭킹이 비고, 학생들은 처음부터 다시 기록해요. 학생 화면은 저절로 새로 열려요.\n(되돌릴 수 없어요)`)) return;
+    const ss = sid; await sync(true);
+    await write(async () => { await set(R(`ans/${key}/${ss}`), null); await setLive({ reset: Date.now() }); toast(`${c}반 놀이 기록을 지웠어요. 학생들이 다시 기록할 수 있어요.`); });
+    setTimeout(() => { if (sid === ss) set(R(`ans/${key}/${ss}`), null).catch(() => {}); }, 4000); // 새로 열리기 전에 들어온 예전 기록도 지운다
   }
   function answers(ok) {
     const qs = {}; Object.values(ans).forEach(a => Object.entries(a || {}).forEach(([k, v]) => { if (!qs[k]) qs[k] = { l: v.l || k, o: v.o || 0 }; })); const ks = Object.keys(qs).sort((a, b) => qs[a].o - qs[b].o || (a < b ? -1 : 1));
