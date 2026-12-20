@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>원소 주소 찾기</title>
+<title>원소주소찾기: 주기율표</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,11 +42,13 @@ body{background:#e8fbf7;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 .home{background:#fff;border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
 .home h2{margin:0;font:400 34px Jua,sans-serif;color:var(--teal)}
 .home p{margin:0;font-weight:700;color:var(--soft)}
-.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:640px}
-#gm .mode{border:0;border-radius:22px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);position:relative}
-#gm .mode b{font:400 26px Jua,sans-serif}
+.modes{display:flex;flex-direction:column;gap:10px;width:100%;max-width:640px}
+#gm .mode{border:0;border-radius:22px;padding:10px 16px;display:grid;grid-template-columns:auto auto minmax(0,1fr) 28px;align-items:center;gap:4px 14px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);text-align:left}
+#gm .mode i{font:400 40px/1 Jua,sans-serif;font-style:normal}
+#gm .mode b{font:400 26px/1.1 Jua,sans-serif;white-space:nowrap}
 #gm .mode small{font-size:13.5px;font-weight:700;opacity:.96;line-height:1.35}
-#gm .mode .st{position:absolute;right:12px;top:8px;font-size:20px}
+#gm .mode .st{font-size:20px;text-align:center}
+@media(max-width:600px){#gm .mode{grid-template-columns:auto minmax(0,1fr) 24px;gap:0 10px}#gm .mode small{grid-column:2/4;grid-row:2}#gm .mode i{grid-row:1/3}#gm .mode b{font-size:23px}}
 #gm .mode.m1{background:#11a27a}
 #gm .mode.m2{background:#4a90d9}
 #gm .mode.m3{background:#8b6cf0}
@@ -141,7 +143,7 @@ body{background:#e8fbf7;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
   .ask .q{font-size:19px}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.choices.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
   #gm .ch2{font-size:18px;min-height:46px}#gm .ch2.bx{font-size:20px}#gm .ch2.bx small{font-size:10.5px}
 }
-@media(max-width:600px){.hsteps{grid-template-columns:1fr}.hstep{flex-direction:row;text-align:left}.hstep svg{width:84px;height:52px;flex:none}.modes{grid-template-columns:1fr}}
+@media(max-width:600px){.hsteps{grid-template-columns:1fr}.hstep{flex-direction:row;text-align:left}.hstep svg{width:84px;height:52px;flex:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -154,13 +156,13 @@ body{background:#e8fbf7;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
       <div class="row"><button class="btn" id="howbtn">놀이 방법</button><button class="btn" id="homebtn">처음 화면</button><button class="btn" id="snd">소리 켬</button></div>
     </div>
     <div class="home" id="home">
-      <h2>원소 주소 찾기</h2>
+      <h2>원소주소찾기: 주기율표</h2>
       <p>주기율표에서 원소의 주소는 <b style="color:#173b36">몇 주기 몇 족</b>!</p>
       <div class="modes">
-        <button class="mode m1" data-m="1"><span class="st" id="st1"></span><b>① 주소 읽기</b><small>원소의 주소를 읽고,<br>주소를 보고 원소를 찾아요 · 10문제</small></button>
-        <button class="mode m2" data-m="2"><span class="st" id="st2"></span><b>② 단서 탐정</b><small>양성자 수, 이웃 칸, 쓰임 단서로<br>숨은 원소를 찾아요 · 8문제</small></button>
-        <button class="mode m3" data-m="3"><span class="st" id="st3"></span><b>③ 같은 족 친구</b><small>1족 친구일까, 18족 친구일까?<br>나누고 OX로 마무리 · 12문제</small></button>
-        <button class="mode c" data-m="c"><b>60초 도전</b><small>①~③ 문제가 섞여 나와요<br>연속으로 맞히면 보너스</small></button>
+        <button class="mode m1" data-m="1"><i>①</i><b>주소 읽기</b><small>원소의 주소를 읽고, 주소를 보고 원소를 찾아요 · 10문제</small><span class="st" id="st1"></span></button>
+        <button class="mode m2" data-m="2"><i>②</i><b>단서 탐정</b><small>양성자 수, 이웃 칸, 쓰임 단서로 숨은 원소를 찾아요 · 8문제</small><span class="st" id="st2"></span></button>
+        <button class="mode m3" data-m="3"><i>③</i><b>같은 족 친구</b><small>1족 친구일까, 18족 친구일까? 나누고 OX로 마무리 · 12문제</small><span class="st" id="st3"></span></button>
+        <button class="mode c" data-m="c"><i>④</i><b>60초 도전</b><small>①~③ 문제가 섞여 나와요 · 연속으로 맞히면 보너스</small><span class="st"></span></button>
       </div>
       <div class="best" id="best"></div>
     </div>
@@ -346,11 +348,11 @@ const bits=m=>(m&1)+(m>>1&1)+(m>>2&1);
 const changed=()=>dispatchEvent(new Event('sc-change'));
 function showBest(){
   for(let i=1;i<=3;i++)$('#st'+i).textContent=MASK>>(i-1)&1?'⭐':'';
-  $('#best').innerHTML=REC.s?`60초 도전 최고 기록: <b>${REC.s}점</b> (${REC.n}개 맞힘)`:'처음이라면 <b style="font-size:18px;color:#11a27a">① 주소 읽기</b>부터 해 봐요!';
+  $('#best').innerHTML=REC.s?`60초 도전 최고 기록: <b>${REC.s}점</b> (${REC.n}개 맞힘)`:'①부터 ④까지 차례로 해 봐요!';
 }
 
 /* ---------- 놀이 ---------- */
-const NAMES={'1':'① 주소 읽기','2':'② 단서 탐정','3':'③ 같은 족 친구',c:'60초 도전'};
+const NAMES={'1':'① 주소 읽기','2':'② 단서 탐정','3':'③ 같은 족 친구',c:'④ 60초 도전'};
 const G={mode:'',deck:[],i:0,cur:null,score:0,ok:0,combo:0,maxc:0,first:0,miss:[],wrong:false,busy:false,t:60,tick:0};
 function screen(w){$('#home').hidden=w!=='home';$('#play').hidden=w!=='play';$('#result').hidden=w!=='result'}
 function stats(){$('#sc').textContent=G.score;$('#ok').textContent=G.ok;$('#cb').textContent=G.combo}
@@ -465,7 +467,7 @@ window.__pt={EL,CLUES,FRIENDS,OX,G,answer,start,deck};
 /* ---------- 시작 ---------- */
 home();how(true);
 run({
-  lesson:'u4-8',main:$('#gm'),titles:['원소 주소 찾기'],prefix:'pt-',
+  lesson:'u4-8',main:$('#gm'),titles:['원소주소찾기: 주기율표'],prefix:'pt-',
   done:()=>true,
   collect:()=>[{k:'pt_s',l:'60초 도전 최고 점수',v:REC.s?String(REC.s):''},{k:'pt_n',l:'60초 도전 최고 맞힌 개수',v:REC.s?String(REC.n):''},{k:'pt_st',l:'끝낸 단계 (3단계 중)',v:REC.st?String(REC.st):''}],
   ready:c=>{if(c.demo)return;const s=+c.saved('pt_s')||0,n=+c.saved('pt_n')||0,st=+c.saved('pt_st')||0;if(s>REC.s){REC.s=s;REC.n=n}if(st>REC.st)REC.st=st;REC.st=Math.max(REC.st,bits(MASK));showBest()}
