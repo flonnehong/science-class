@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>원소 주소 찾기</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class.css">
+<style>
+/* 4단원 정리 놀이: 주기율표(원자 번호 1~20)에서 원소의 주소(몇 주기 몇 족)를 읽고 찾는다
+   교과서 142~148쪽(비상교육 중학교 과학 2), 지도서: 주기율표를 외우게 하지 않는다 → 표는 늘 보이게 둔다 */
+:root{color-scheme:light;--ink:#173b36;--soft:#5b7d77;--line:#bfe9e0;--mint:#11a27a;--teal:#0f8f80;--pink:#ff4f8b;--coral:#ff6b5e;--lemon:#ffd23f;--lav:#8b6cf0;--g1:#ff8a3d;--g18:#8b6cf0;--gx:#4a90d9}
+*{box-sizing:border-box;min-width:0}
+body{background:#e8fbf7;color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;margin:0}
+.sc-stage{background:#e8fbf7}
+#gm button{font:inherit;color:inherit;cursor:pointer}
+#gm>section{font-size:16px;line-height:1.45}
+.rw{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.side{display:flex;flex-direction:column;gap:10px}
+.host{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ch{width:96px;aspect-ratio:120/132}
+.ch svg{width:100%;height:100%;display:block}
+.hop{animation:hop .5s ease 2}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px 12px;width:100%;min-height:7em;font-size:15px}
+.bubble::before{content:"";position:absolute;left:50%;top:-10px;width:16px;height:16px;background:#fff;border-left:2px solid var(--line);border-top:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.bubble b{font:400 1.15em/1.2 Jua,sans-serif;color:var(--teal)}
+.bubble .ok{color:var(--mint);font-weight:700}
+.bubble .no{color:var(--coral);font-weight:700}
+.bubble .call{display:block;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.stats span{background:#fff;border-radius:14px;padding:4px 0;font-weight:700;color:var(--soft);font-size:13px}
+.stats b{display:block;color:var(--ink);font:400 24px/1.1 Jua,sans-serif}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+#gm .btn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;min-height:40px;font-weight:700;font-size:14px}
+.mainw{display:flex;flex-direction:column;gap:10px}
+.mainw[hidden],.home[hidden],.result[hidden],.prog[hidden],.timer[hidden],.tag[hidden],.choices[hidden]{display:none}
+/* 처음 화면 */
+.home{background:#fff;border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.home h2{margin:0;font:400 34px Jua,sans-serif;color:var(--teal)}
+.home p{margin:0;font-weight:700;color:var(--soft)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:640px}
+#gm .mode{border:0;border-radius:22px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);position:relative}
+#gm .mode b{font:400 26px Jua,sans-serif}
+#gm .mode small{font-size:13.5px;font-weight:700;opacity:.96;line-height:1.35}
+#gm .mode .st{position:absolute;right:12px;top:8px;font-size:20px}
+#gm .mode.m1{background:#11a27a}
+#gm .mode.m2{background:#4a90d9}
+#gm .mode.m3{background:#8b6cf0}
+#gm .mode.c{background:var(--pink)}
+#gm .mode:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.best{font-weight:700;color:var(--soft)}
+.best b{color:var(--pink);font:400 22px Jua,sans-serif}
+/* 놀이 화면 */
+.bar{display:flex;align-items:center;gap:10px;font-weight:700}
+.bar .tag{background:#fff;border-radius:999px;padding:3px 12px;font:400 18px Jua,sans-serif;white-space:nowrap}
+.timer{flex:1;height:16px;background:#fff;border-radius:999px;overflow:hidden;border:2px solid var(--line)}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3fd8a8,#ffd23f);transition:width .25s linear}
+.timer.low i{background:var(--coral)}
+.prog{flex:1;display:flex;gap:4px}
+.prog i{flex:1;height:12px;border-radius:999px;background:#fff;border:2px solid var(--line)}
+.prog i.ok{background:var(--mint);border-color:var(--mint)}
+.prog i.re{background:#ffd23f;border-color:#f0b400}
+.ask{background:#fff;border-radius:20px;padding:10px 14px;text-align:center;box-shadow:0 0 0 3px var(--line) inset;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.ask .k{font-size:13px;font-weight:900;color:var(--soft)}
+.ask .q{font:400 23px/1.3 Jua,sans-serif}
+.ask .q em{font-style:normal;color:var(--pink)}
+.ask.pop{animation:pop .3s ease}
+/* 주기율표 */
+.pt{display:grid;grid-template-columns:52px repeat(2,minmax(0,1fr)) 22px repeat(6,minmax(0,1fr));gap:4px;background:#fff;border-radius:20px;padding:8px;user-select:none;-webkit-user-select:none}
+.pt .hd{font:400 15px/1 Jua,sans-serif;color:var(--soft);display:grid;place-items:center;border-radius:8px;padding:3px 0;transition:background .2s}
+.pt .hd.corner{font-size:11px;font-family:"Noto Sans KR",sans-serif;font-weight:900;line-height:1.15}
+.pt .gap{grid-row:2/6;grid-column:4;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:var(--soft);writing-mode:vertical-rl;letter-spacing:1px}
+.pt .hd.on{background:#fff3b0;color:var(--ink)}
+#gm .el{border:0;border-radius:10px;background:#f2fbf9;box-shadow:0 0 0 2px var(--line) inset;padding:3px 1px 4px;display:flex;flex-direction:column;align-items:center;line-height:1.05;position:relative;min-height:56px;transition:transform .15s,background .2s}
+#gm .el .z{font-size:10.5px;font-weight:900;color:var(--soft);align-self:flex-start;padding-left:5px}
+#gm .el .s{font:400 22px/1 Jua,sans-serif}
+#gm .el .n{font-size:11px;font-weight:700;color:var(--soft);white-space:nowrap}
+#gm .el.on{background:#fff3b0}
+#gm .el.tgt{background:#ffe2ec;box-shadow:0 0 0 3px var(--pink) inset;transform:scale(1.06);z-index:2}
+#gm .el.right{animation:glow 1s ease-in-out infinite;background:#fff3b0;z-index:2}
+#gm .el.good{background:#d4f5ea;box-shadow:0 0 0 3px var(--mint) inset;animation:pop .35s ease;z-index:2}
+#gm .el.wrong{animation:shake .4s;background:#ffe5e2}
+.pt.tap .el{cursor:pointer}
+.pt:not(.tap) .el{cursor:default}
+.pt.tap .el:hover{transform:translateY(-2px)}
+/* 고르기 단추 */
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.choices.c2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px;width:100%;margin:0 auto}
+.choices.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gm .ch2{border:0;border-radius:16px;background:#fff;box-shadow:0 0 0 3px var(--line) inset,0 4px 0 var(--line);padding:8px 4px;min-height:52px;font:400 20px/1.15 Jua,sans-serif}
+#gm .ch2.ox{font-size:34px}
+#gm .ch2.bx{--c:var(--gx);box-shadow:0 0 0 3px var(--c) inset,0 5px 0 var(--c);color:var(--c);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:24px;padding:8px 4px 10px}
+#gm .ch2.bx small{font:700 12px/1.3 "Noto Sans KR",sans-serif;color:var(--ink)}
+#gm .ch2.b1{--c:var(--g1)}#gm .ch2.b18{--c:var(--g18)}#gm .ch2.bx0{--c:var(--gx)}
+#gm .ch2.right{animation:glow2 1s ease-in-out infinite;background:#fff3b0}
+#gm .ch2.good{background:#d4f5ea;animation:pop .35s ease}
+#gm .ch2.wrong{animation:shake .4s;background:#ffe5e2}
+#gm .ch2:active{transform:translateY(3px)}
+.lock .ch2,.lock .el{pointer-events:none}
+.hint{margin:0;text-align:center;font-weight:700;color:var(--soft);font-size:14px}
+/* 결과 */
+.result{background:#fff;border:3px solid #ffd23f;border-radius:26px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.result h2{margin:0;font:400 32px Jua,sans-serif;color:var(--pink)}
+.result .big{font:400 54px/1 Jua,sans-serif;color:var(--teal)}
+.result .sub{font-weight:700;color:var(--soft)}
+.miss{width:100%;max-width:600px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.miss h3{margin:0;font:400 20px Jua,sans-serif}
+.miss div{background:#e8fbf7;border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700}
+.miss div i{font-style:normal;border-radius:999px;padding:0 8px;color:#fff;margin-left:4px;background:var(--teal)}
+.result .row{justify-content:center}
+#gm .go{border:0;border-radius:999px;padding:10px 24px;font:400 21px Jua,sans-serif;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+#gm .go.p{background:#11a27a}
+#gm .go.c{background:var(--pink)}
+#gm .go.h{background:#0f8f80}
+/* 놀이 방법 */
+#how{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:rgba(232,251,247,.85);padding:16px}
+#how[hidden]{display:none!important}
+.hbox{background:#fff;border:3px solid #4fd6be;border-radius:28px;padding:18px 22px;max-width:700px;width:100%;font-family:"Noto Sans KR",sans-serif;color:#173b36;text-align:center;max-height:calc(100vh - 32px);overflow:auto}
+.hbox h2{font:400 34px Jua,sans-serif;margin:0 0 10px;color:#0f8f80}
+.hsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hstep{background:#e8fbf7;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:14.5px;line-height:1.4}
+.hstep i{font:400 26px Jua,sans-serif;font-style:normal;color:#fff;background:#ff4f8b;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.hstep svg{width:120px;height:72px}
+#howgo{margin-top:14px;font:400 24px Jua,sans-serif;padding:10px 40px;border:0;border-radius:999px;background:#ff4f8b;color:#fff;cursor:pointer}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes glow{50%{box-shadow:0 0 0 3px #f0b400 inset,0 0 0 5px #ffd23f}}
+@keyframes glow2{50%{box-shadow:0 0 0 3px #f0b400 inset,0 0 0 6px #ffd23f}}
+@media(max-width:760px){
+  .rw{grid-template-columns:1fr;gap:8px}.host{flex-direction:row}.ch{width:56px;flex:none}
+  .bubble{min-height:4.8em;font-size:14px}.bubble::before{left:-10px;top:50%;transform:translateY(-50%) rotate(-45deg)}
+  .pt{grid-template-columns:24px repeat(2,minmax(0,1fr)) 10px repeat(6,minmax(0,1fr));gap:3px;padding:5px;border-radius:14px}
+  .pt .hd{font-size:13px}.pt .hd.corner{font-size:8.5px}.pt .gap{font-size:0;border-width:1.5px}
+  #gm .el{min-height:48px;border-radius:8px;padding:2px 0 3px}#gm .el .z{font-size:9px;padding-left:3px}#gm .el .s{font-size:18px}#gm .el .n{font-size:8.5px;letter-spacing:-.5px}
+  .ask .q{font-size:19px}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.choices.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #gm .ch2{font-size:18px;min-height:46px}#gm .ch2.bx{font-size:20px}#gm .ch2.bx small{font-size:10.5px}
+}
+@media(max-width:600px){.hsteps{grid-template-columns:1fr}.hstep{flex-direction:row;text-align:left}.hstep svg{width:84px;height:52px;flex:none}.modes{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="gm">
+  <section id="s-pt"><div class="rw" data-keep>
+    <div class="side">
+      <div class="host"><div class="ch" id="ch"></div><div class="bubble" id="say" aria-live="polite"></div></div>
+      <div class="stats"><span>점수<b id="sc">0</b></span><span>맞힘<b id="ok">0</b></span><span>연속<b id="cb">0</b></span></div>
+      <div class="row"><button class="btn" id="howbtn">놀이 방법</button><button class="btn" id="homebtn">처음 화면</button><button class="btn" id="snd">소리 켬</button></div>
+    </div>
+    <div class="home" id="home">
+      <h2>원소 주소 찾기</h2>
+      <p>주기율표에서 원소의 주소는 <b style="color:#173b36">몇 주기 몇 족</b>!</p>
+      <div class="modes">
+        <button class="mode m1" data-m="1"><span class="st" id="st1"></span><b>① 주소 읽기</b><small>원소의 주소를 읽고,<br>주소를 보고 원소를 찾아요 · 10문제</small></button>
+        <button class="mode m2" data-m="2"><span class="st" id="st2"></span><b>② 단서 탐정</b><small>양성자 수, 이웃 칸, 쓰임 단서로<br>숨은 원소를 찾아요 · 8문제</small></button>
+        <button class="mode m3" data-m="3"><span class="st" id="st3"></span><b>③ 같은 족 친구</b><small>1족 친구일까, 18족 친구일까?<br>나누고 OX로 마무리 · 12문제</small></button>
+        <button class="mode c" data-m="c"><b>60초 도전</b><small>①~③ 문제가 섞여 나와요<br>연속으로 맞히면 보너스</small></button>
+      </div>
+      <div class="best" id="best"></div>
+    </div>
+    <div class="mainw" id="play" hidden>
+      <div class="bar"><span class="tag" id="mtag"></span><div class="timer" id="timer"><i id="tbar"></i></div><div class="prog" id="prog"></div><span class="tag" id="left"></span></div>
+      <div class="ask" id="ask"></div>
+      <div class="pt" id="pt" aria-label="주기율표 (원자 번호 1~20)"></div>
+      <div class="choices" id="choices"></div>
+      <p class="hint" id="hint"></p>
+    </div>
+    <div class="result" id="result" hidden></div>
+  </div></section>
+</main>
+<div id="how" class="celebrate" hidden><div class="hbox" role="dialog" aria-labelledby="howt"><h2 id="howt">놀이 방법</h2><div class="hsteps">
+  <div class="hstep"><i>1</i><svg viewBox="0 0 120 72" aria-hidden="true"><rect x="4" y="4" width="112" height="64" rx="8" fill="#fff" stroke="#bfe9e0" stroke-width="3"/><rect x="4" y="26" width="112" height="16" fill="#fff3b0"/><text x="10" y="38" font-size="10" font-weight="900" fill="#173b36">가로줄 = 주기</text></svg><span>주기율표의 <b>가로줄은 주기</b>예요. 위에서부터 1주기, 2주기…</span></div>
+  <div class="hstep"><i>2</i><svg viewBox="0 0 120 72" aria-hidden="true"><rect x="4" y="4" width="112" height="64" rx="8" fill="#fff" stroke="#bfe9e0" stroke-width="3"/><rect x="84" y="4" width="18" height="64" fill="#fff3b0"/><text x="10" y="40" font-size="10" font-weight="900" fill="#173b36">세로줄 = 족</text></svg><span><b>세로줄은 족</b>이에요. 같은 족 원소는 성질이 비슷해요.</span></div>
+  <div class="hstep"><i>3</i><svg viewBox="0 0 120 72" aria-hidden="true"><rect x="36" y="8" width="48" height="56" rx="8" fill="#ffe2ec" stroke="#ff4f8b" stroke-width="3"/><text x="42" y="22" font-size="10" font-weight="900" fill="#5b7d77">13</text><text x="60" y="46" text-anchor="middle" font-size="22" font-family="Jua" fill="#173b36">Al</text><text x="60" y="58" text-anchor="middle" font-size="9" font-weight="700" fill="#5b7d77">알루미늄</text></svg><span>알루미늄의 주소는 <b>3주기 13족</b>! 달력에서 ‘몇째 주 무슨 요일’을 찾는 것과 같아요.</span></div>
+</div><p style="margin:12px 0 0;font-weight:700;color:#5b7d77">주기율표는 외우지 않아도 돼요. 늘 화면에 있으니 <b style="color:#173b36">보고 찾으면</b> 돼요.<br>칸 위의 작은 숫자는 <b style="color:#173b36">원자 번호 = 양성자 수</b>예요.</p><button id="howgo">알겠어요!</button></div></div>
+<canvas id="fx" class="celebrate"></canvas>
+<script type="module">
+import { run } from "./core.js";
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28>0};
+const eun=w=>w+(bat(w)?'은':'는'),ul=w=>w+(bat(w)?'을':'를'),gwa=w=>w+(bat(w)?'과':'와');
+
+/* ---------- 캐릭터 아토 (아토의 원소 놀이터와 같은 친구) ---------- */
+function ato(e='smile'){
+  const eyes=e==='joy'?`<path d="M38 70q7-10 14 0M68 70q7-10 14 0" fill="none" stroke="#3b1236" stroke-width="4" stroke-linecap="round"/>`
+    :e==='oops'?`<circle cx="45" cy="69" r="5" fill="#3b1236"/><circle cx="75" cy="69" r="5" fill="#3b1236"/><path d="M99 50q6 9 0 13q-6-4 0-13z" fill="#7cc8ff"/>`
+    :`<ellipse cx="45" cy="68" rx="6" ry="8" fill="#3b1236"/><ellipse cx="75" cy="68" rx="6" ry="8" fill="#3b1236"/><circle cx="47.5" cy="64.5" r="2.6" fill="#fff"/><circle cx="77.5" cy="64.5" r="2.6" fill="#fff"/>`;
+  const mouth=e==='joy'?`<path d="M50 81q10 15 20 0z" fill="#e8326f"/>`:e==='oops'?`<ellipse cx="60" cy="86" rx="4" ry="5" fill="#e8326f"/>`:`<path d="M53 82q7 7 14 0" fill="none" stroke="#3b1236" stroke-width="3" stroke-linecap="round"/>`;
+  const el=RM?'<circle cx="3" cy="58" r="5" fill="#ffd23f" stroke="#fff" stroke-width="1.5"/>':'<circle r="5" fill="#ffd23f" stroke="#fff" stroke-width="1.5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M3,58a57,17 0 1,0 114,0a57,17 0 1,0 -114,0"/></circle>';
+  return `<svg viewBox="0 0 120 132" aria-hidden="true">
+  <path d="M41 100h38l14 30H27z" fill="#ff4f8b"/><path d="M48 100h24l-12 12z" fill="#fff"/>
+  <circle cx="30" cy="112" r="6" fill="#ffe0cf"/><circle cx="92" cy="110" r="6" fill="#ffe0cf"/>
+  <path d="M93 108l10-18" stroke="#8b6cf0" stroke-width="3" stroke-linecap="round"/><path d="M104 76l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd23f"/>
+  <g transform="rotate(-15 60 58)"><ellipse cx="60" cy="58" rx="57" ry="17" fill="none" stroke="#8b6cf0" stroke-width="2.5" stroke-dasharray="5 5"/>${el}</g>
+  <circle cx="30" cy="27" r="15" fill="#5b2a86"/><circle cx="90" cy="27" r="15" fill="#5b2a86"/>
+  <path d="M22 22l-6-6M98 22l6-6" stroke="#ff4f8b" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="60" cy="62" r="44" fill="#5b2a86"/><path d="M17 64q-3 30 10 38l8-30zM103 64q3 30-10 38l-8-30z" fill="#5b2a86"/>
+  <circle cx="60" cy="65" r="38" fill="#ffe0cf"/>
+  <path d="M21 62C19 32 40 20 60 20s41 12 39 42C92 48 80 41 71 45 64 36 53 37 47 45 38 41 27 48 21 62z" fill="#5b2a86"/>
+  <path d="M40 32q8-6 16-4" stroke="#8a5bc0" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="36" cy="80" rx="7" ry="4.5" fill="#ff8fb1" opacity=".75"/><ellipse cx="84" cy="80" rx="7" ry="4.5" fill="#ff8fb1" opacity=".75"/>
+  ${eyes}${mouth}</svg>`;
+}
+let face='',faceT=0;
+function say(html,e='smile'){
+  $('#say').innerHTML=html;const ch=$('#ch');
+  if(face!==e){ch.innerHTML=ato(e);face=e}
+  if(e!=='smile'){ch.classList.remove('hop');void ch.offsetWidth;ch.classList.add('hop');clearTimeout(faceT);faceT=setTimeout(()=>{ch.innerHTML=ato('smile');face='smile'},1500)}
+}
+const PRAISE=['딩동댕!','주소 찾기 성공!','정확해!','주기율표 박사!','최고야!','완벽해!'];
+
+/* ---------- 소리 ---------- */
+let ac=null,soundOn=true;
+function au(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(fr,at=0,d=.15,type='sine',v=.16){const a=au();if(!a||!soundOn)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const SFX={
+  tap:()=>tone(700,0,.06,'triangle',.07),
+  go:()=>{tone(523,0,.1,'triangle',.1);tone(659,.08,.1,'triangle',.1);tone(784,.16,.16,'triangle',.1)},
+  no:()=>{tone(260,0,.13,'square',.04);tone(200,.12,.2,'square',.04)},
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.15));[1047,1319,1568].forEach(f=>tone(f,.55,.8,'sine',.1))}
+};
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'소리 켬':'소리 끔';if(soundOn)SFX.tap()};
+
+/* ---------- 색종이 ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const COLS=['#4fd6be','#ff8a3d','#ffd23f','#8b6cf0','#ff4f8b','#4a90d9'];
+function fit(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d}
+fit();addEventListener('resize',fit);
+function add(p){parts.push({r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:7+Math.random()*9,c:pick(COLS),k:rnd(3),life:0,...p});if(!raf)raf=requestAnimationFrame(step)}
+function rain(n=140){n=RM?20:n;for(let i=0;i<n;i++)add({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,g:.04})}
+function shape(p){const s=p.s/2;cx.beginPath();if(p.k===0){cx.rect(-s,-s/2,p.s,s)}else if(p.k===1){cx.arc(0,0,s*.6,0,6.3)}else{for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?s*.45:s;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath()}cx.fill()}
+function step(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+40&&p.life<300);for(const p of parts){p.life++;p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;shape(p);cx.restore()}raf=parts.length?requestAnimationFrame(step):0}
+
+/* ---------- 원소 (원자 번호 1~20, 교과서 그림 4-10 주기율표의 이름) ---------- */
+const NM='수소 H,헬륨 He,리튬 Li,베릴륨 Be,붕소 B,탄소 C,질소 N,산소 O,플루오린 F,네온 Ne,나트륨 Na,마그네슘 Mg,알루미늄 Al,규소 Si,인 P,황 S,염소 Cl,아르곤 Ar,칼륨 K,칼슘 Ca'.split(',');
+const GR=[1,18,1,2,13,14,15,16,17,18,1,2,13,14,15,16,17,18,1,2];
+const PE=[1,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,4,4];
+const EL=NM.map((s,i)=>{const [n,y]=s.split(' ');return{z:i+1,n,y,p:PE[i],g:GR[i]}});
+const E=z=>EL[z-1];
+const GROUPS=[1,2,13,14,15,16,17,18];
+const colOf=g=>g<=2?g+1:g-8;  /* 1족→2열, 2족→3열, (4열=3~12족 생략), 13족→5열 … 18족→10열 */
+const addr=e=>`${e.p}주기 ${e.g}족`;
+const full=e=>`${e.n}(${e.y})`;
+
+function table(){
+  let h=`<div class="hd corner" style="grid-row:1;grid-column:1">주기＼족</div>`;
+  for(const g of GROUPS)h+=`<div class="hd" data-g="${g}" style="grid-row:1;grid-column:${colOf(g)}">${g}</div>`;
+  h+=`<div class="hd" style="grid-row:1;grid-column:4;font-size:10px">⋯</div><div class="gap" aria-hidden="true">3~12족은 생략</div>`;
+  for(let p=1;p<=4;p++)h+=`<div class="hd" data-p="${p}" style="grid-row:${p+1};grid-column:1">${p}</div>`;
+  for(const e of EL)h+=`<button class="el" data-z="${e.z}" data-p="${e.p}" data-g="${e.g}" style="grid-row:${e.p+1};grid-column:${colOf(e.g)}" aria-label="원자 번호 ${e.z} ${e.n} ${e.y}"><span class="z">${e.z}</span><span class="s">${e.y}</span><span class="n">${e.n}</span></button>`;
+  $('#pt').innerHTML=h;
+}
+const cell=z=>$(`.el[data-z="${z}"]`);
+function clearMarks(){$$('#pt .el').forEach(b=>b.classList.remove('on','tgt','right','good','wrong'));$$('#pt .hd').forEach(b=>b.classList.remove('on'))}
+function band(e){ /* 그 원소의 가로줄(주기)과 세로줄(족)을 밝힌다 */
+  $$(`#pt [data-p="${e.p}"],#pt [data-g="${e.g}"]`).forEach(b=>b.classList.add('on'));
+}
+
+/* ---------- ② 단서 (교과서 142~147쪽: 원자 번호 = 양성자 수, 같은 족·같은 주기, 1족·18족의 성질과 이용) ---------- */
+const CLUES=[
+  {c:'양성자 수가 <em>8개</em>인 원소',a:8,w:'원자 번호는 양성자 수와 같아요. 원자 번호 8번은 산소(O)예요.'},
+  {c:'양성자 수가 <em>11개</em>인 원소',a:11,w:'양성자가 11개이면 원자 번호 11번, 나트륨(Na)이에요.'},
+  {c:'양성자 수가 <em>17개</em>인 원소',a:17,w:'양성자가 17개이면 원자 번호 17번, 염소(Cl)예요.'},
+  {c:'양성자 수가 <em>6개</em>인 원소',a:6,w:'양성자가 6개이면 원자 번호 6번, 탄소(C)예요.'},
+  {c:'양성자 수가 가장 <em>적은</em> 원소',a:1,w:'수소(H)는 양성자가 1개뿐이라 원자 번호 1번이에요.'},
+  {c:'<em>리튬과 같은 족</em>, 바로 아래 칸',a:11,w:'리튬(Li)은 2주기 1족, 바로 아래 3주기 1족은 나트륨(Na)이에요.'},
+  {c:'<em>나트륨과 같은 족</em>, 바로 아래 칸',a:19,w:'나트륨(Na)은 3주기 1족, 바로 아래 4주기 1족은 칼륨(K)이에요.'},
+  {c:'<em>산소와 같은 주기</em>, 바로 오른쪽 칸',a:9,w:'산소(O)는 2주기 16족, 오른쪽 옆 2주기 17족은 플루오린(F)이에요.'},
+  {c:'<em>탄소와 같은 족</em>, 바로 아래 칸',a:14,w:'탄소(C)는 2주기 14족, 바로 아래 3주기 14족은 규소(Si)예요.'},
+  {c:'<em>염소와 같은 족</em>, 바로 위 칸',a:9,w:'염소(Cl)는 3주기 17족, 바로 위 2주기 17족은 플루오린(F)이에요.'},
+  {c:'<em>마그네슘과 같은 주기</em>의 마지막 칸',a:18,w:'마그네슘(Mg)은 3주기, 3주기의 마지막 칸(18족)은 아르곤(Ar)이에요.'},
+  {c:'<em>질소보다 양성자가 1개 많은</em> 원소',a:8,w:'질소(N)는 원자 번호 7번, 양성자가 1개 더 많으면 8번 산소(O)예요.'},
+  {c:'<em>2주기의 첫 번째 칸</em>에 있는 원소',a:3,w:'2주기는 리튬(Li)부터 시작해요. 리튬은 2주기 1족이에요.'},
+  {c:'공기보다 가벼워 <em>비행선</em>을 띄우는 데 쓰는 1주기 원소',a:2,w:'헬륨(He)은 다른 물질과 거의 반응하지 않고 공기보다 밀도가 작아 비행선에 써요. 1주기 18족이에요.'},
+  {c:'전류가 흐르면 색을 내서 <em>광고판</em>에 쓰는 2주기 원소',a:10,w:'네온(Ne)은 다른 물질과 거의 반응하지 않고 전류가 흐르면 빛을 내요. 2주기 18족이에요.'},
+  {c:'<em>용접</em>할 때 금속을 보호하는 기체로 쓰는 3주기 원소',a:18,w:'아르곤(Ar)은 다른 물질과 잘 반응하지 않아 용접할 때 보호 기체로 써요. 3주기 18족이에요.'},
+  {c:'물과 반응하여 <em>수소 기체</em>를 내놓는 3주기 원소',a:11,w:'나트륨(Na) 같은 1족 원소는 물과 활발하게 반응해 수소 기체를 내놓아요. 3주기 1족이에요.'}
+];
+
+/* ---------- ③ 같은 족 친구 (교과서 146~147쪽 탐구, 그림 4-12) ---------- */
+const BOX={b1:'1족',b18:'18족',bx0:'다른 족'};
+const BOXTXT={b1:'리튬·나트륨·칼륨…',b18:'헬륨·네온·아르곤…',bx0:'1족도 18족도 아님'};
+const FRIENDS=[
+  {t:'b1',z:3},{t:'b1',z:11},{t:'b1',z:19},
+  {t:'b1',c:'칼로 쉽게 자를 수 있을 만큼 물러요',w:'리튬·나트륨·칼륨 같은 1족 원소는 무른 금속이라 칼로 쉽게 잘려요.'},
+  {t:'b1',c:'물과 반응하여 수소 기체를 발생시켜요',w:'1족 원소는 물과 활발하게 반응해 수소 기체를 내놓아요.'},
+  {t:'b1',c:'산소나 물과 활발하게 반응해서 석유에 넣어 보관해요',w:'1족 원소는 산소·물과 잘 반응하므로 닿지 않게 석유에 넣어 보관해요.'},
+  {t:'b1',c:'은백색 광택이 있고, 다른 금속보다 밀도가 작고 물러요',w:'1족 원소(리튬·나트륨·칼륨…)의 공통된 성질이에요.'},
+  {t:'b18',z:2},{t:'b18',z:10},{t:'b18',z:18},
+  {t:'b18',c:'다른 물질과 거의 반응하지 않아요',w:'헬륨·네온·아르곤 같은 18족 원소의 공통된 성질이에요.'},
+  {t:'b18',c:'공기보다 밀도가 작아 비행선을 띄우는 데 이용해요',w:'헬륨(18족)은 반응을 거의 하지 않아 안전하고 가벼워 비행선에 써요.'},
+  {t:'b18',c:'전류가 흐르면 색을 나타내서 광고판에 이용해요',w:'네온(18족)은 다른 물질과 거의 반응하지 않고 전류가 흐르면 빛을 내요.'},
+  {t:'b18',c:'용접할 때 금속이 다른 물질과 반응하지 않게 막는 보호 기체로 써요',w:'아르곤(18족)은 잘 반응하지 않아서 용접할 때 보호 기체로 써요.'},
+  {t:'bx0',z:17},{t:'bx0',z:8},{t:'bx0',z:13},{t:'bx0',z:9},{t:'bx0',z:12},{t:'bx0',z:6}
+];
+FRIENDS.forEach(f=>{if(f.z){const e=E(f.z);f.c=`${full(e)}`;f.w=f.t==='bx0'?`${full(e)}${'은는'[bat(e.n)?0:1]} ${addr(e)} 원소예요. 1족도 18족도 아니에요.`:`${full(e)}${'은는'[bat(e.n)?0:1]} ${addr(e)} 원소예요.`}});
+const OX=[
+  {s:'주기율표의 가로줄을 족, 세로줄을 주기라고 해요.',a:'X',w:'거꾸로예요! 가로줄이 주기, 세로줄이 족이에요.'},
+  {s:'원자 번호는 원자의 양성자 수에 따라 붙인 번호예요.',a:'O',w:'맞아요. 원자 번호 = 양성자 수예요.'},
+  {s:'리튬과 플루오린은 같은 가로줄에 있으므로 성질이 비슷해요.',a:'X',w:'성질이 비슷한 원소는 같은 세로줄(같은 족)에 있어요. 리튬과 플루오린은 같은 주기일 뿐이에요.'},
+  {s:'나트륨과 염소는 주기율표에서 다른 족에 있어서 성질이 서로 달라요.',a:'O',w:'맞아요. 나트륨은 1족, 염소는 17족이라 성질이 서로 달라요.'},
+  {s:'주기율표는 원소의 성질이 규칙적으로 나타나도록 원소들을 배열한 표예요.',a:'O',w:'맞아요. 이것이 주기율표의 뜻이에요.'},
+  {s:'주기율표에서 원소는 원자 번호 순서대로 오른쪽에서 왼쪽으로 놓여요.',a:'X',w:'원자 번호 순서대로 왼쪽에서 오른쪽으로 놓다가, 성질이 비슷한 원소가 같은 세로줄에 오도록 줄을 바꿔요.'},
+  {s:'수소는 1족에 있지만 리튬·나트륨과 달리 금속이 아니에요.',a:'O',w:'맞아요. 수소는 1족 자리에 있지만 다른 1족 원소와 성질이 달라요.'},
+  {s:'같은 족 원소들은 성질이 비슷해요.',a:'O',w:'맞아요. 그래서 원소의 위치를 보면 성질을 대략 예측할 수 있어요.'}
+];
+
+/* ---------- 문제 만들기 ---------- */
+function addrChoices(e){
+  const ans=addr(e),set=new Set([ans]);
+  const near=shuffle(EL.filter(x=>x.z!==e.z&&(x.p===e.p||x.g===e.g)));
+  for(const x of near){if(set.size>=3)break;set.add(addr(x))}
+  /* 주기와 족을 바꿔 읽는 실수 (예: 2주기 1족 ↔ 1주기 2족) */
+  const sw=`${e.g}주기 ${e.p}족`;if(e.g<=4&&GROUPS.includes(e.p)&&!set.has(sw)&&set.size<4)set.add(sw);
+  for(const x of shuffle(EL)){if(set.size>=4)break;set.add(addr(x))}
+  return shuffle([...set]);
+}
+const qAddr=e=>({k:'addr',e,ans:addr(e),opts:addrChoices(e)});
+const qCell=e=>({k:'cell',e,ans:e.z,c:`<em>${addr(e)}</em>에 있는 원소는?`,w:`${full(e)}${'은는'[bat(e.n)?0:1]} ${addr(e)} 원소예요.`});
+const qClue=c=>({k:'cell',e:E(c.a),ans:c.a,c:c.c,w:c.w,clue:true});
+const qBox=f=>({k:'box',f,ans:f.t});
+const qOX=o=>({k:'ox',o,ans:o.a});
+function deck(m){
+  if(m==='1'){const es=shuffle(EL).slice(0,10);return es.map((e,i)=>i%2?qCell(e):qAddr(e))}
+  if(m==='2')return shuffle(CLUES).slice(0,8).map(qClue);
+  if(m==='3'){const by=t=>shuffle(FRIENDS.filter(f=>f.t===t)).slice(0,3);return [...shuffle([...by('b1'),...by('b18'),...by('bx0')]).map(qBox),...shuffle(OX).slice(0,3).map(qOX)]}
+  /* 60초 도전: 섞어서 */
+  const out=[];
+  for(let i=0;i<60;i++){const r=i%5;out.push(r===0?qAddr(pick(EL)):r===1?qCell(pick(EL)):r===2?qClue(pick(CLUES)):r===3?qBox(pick(FRIENDS)):qOX(pick(OX)))}
+  return shuffle(out);
+}
+
+/* ---------- 기록 ---------- */
+const REC={s:0,n:0,st:0};
+let MASK=0;try{MASK=+localStorage.getItem('sc-pt-mask')||0}catch(e){}
+const bits=m=>(m&1)+(m>>1&1)+(m>>2&1);
+const changed=()=>dispatchEvent(new Event('sc-change'));
+function showBest(){
+  for(let i=1;i<=3;i++)$('#st'+i).textContent=MASK>>(i-1)&1?'⭐':'';
+  $('#best').innerHTML=REC.s?`60초 도전 최고 기록: <b>${REC.s}점</b> (${REC.n}개 맞힘)`:'처음이라면 <b style="font-size:18px;color:#11a27a">① 주소 읽기</b>부터 해 봐요!';
+}
+
+/* ---------- 놀이 ---------- */
+const NAMES={'1':'① 주소 읽기','2':'② 단서 탐정','3':'③ 같은 족 친구',c:'60초 도전'};
+const G={mode:'',deck:[],i:0,cur:null,score:0,ok:0,combo:0,maxc:0,first:0,miss:[],wrong:false,busy:false,t:60,tick:0};
+function screen(w){$('#home').hidden=w!=='home';$('#play').hidden=w!=='play';$('#result').hidden=w!=='result'}
+function stats(){$('#sc').textContent=G.score;$('#ok').textContent=G.ok;$('#cb').textContent=G.combo}
+function start(mode){
+  clearInterval(G.tick);
+  Object.assign(G,{mode,i:0,score:0,ok:0,combo:0,maxc:0,first:0,miss:[],wrong:false,busy:false,t:60});
+  G.deck=deck(mode);table();screen('play');stats();
+  $('#mtag').textContent=NAMES[mode];
+  $('#timer').hidden=mode!=='c';$('#prog').hidden=mode==='c';$('#left').hidden=mode!=='c';
+  if(mode!=='c'){$('#prog').innerHTML=G.deck.map(()=>'<i></i>').join('')}
+  else{$('#left').textContent='60초';$('#tbar').style.width='100%';$('#timer').classList.remove('low');
+    G.tick=setInterval(()=>{if(!$('#how').hidden||document.hidden)return;G.t-=.25;$('#tbar').style.width=Math.max(0,G.t/60*100)+'%';$('#left').textContent=Math.ceil(Math.max(0,G.t))+'초';$('#timer').classList.toggle('low',G.t<=10);if(G.t<=10&&Math.abs(G.t-Math.round(G.t))<.01&&G.t>0)SFX.tap();if(G.t<=0)finish()},250)}
+  say({'1':`<span><b>가로줄 = 주기</b>, <b>세로줄 = 족</b>!</span><span class="call">표 왼쪽과 위쪽의 숫자를 읽어 봐.</span>`,
+       '2':`<span>단서를 읽고 <b>숨은 원소</b>를 표에서 눌러 줘!</span><span class="call">칸 위의 작은 숫자 = 원자 번호 = 양성자 수야.</span>`,
+       '3':`<span>이 원소(성질)는 <b>1족</b> 친구일까, <b>18족</b> 친구일까?</span><span class="call">이름 카드는 표에서 세로줄을 찾아봐.</span>`,
+       c:`<span><b>60초 도전</b> 시작!</span><span class="call">연속 3개째부터는 보너스 +5점!</span>`}[mode]);
+  deal();
+}
+function deal(){
+  if(G.mode!=='c'&&G.i>=G.deck.length){finish();return}
+  if(G.mode==='c'&&G.i>=G.deck.length){G.deck=deck('c');G.i=0}
+  const q=G.cur=G.deck[G.i];G.wrong=false;G.busy=false;
+  clearMarks();$('#play').classList.remove('lock');
+  const pt=$('#pt');pt.classList.toggle('tap',q.k==='cell');
+  const ch=$('#choices');ch.className='choices';ch.hidden=q.k==='cell';
+  let k='',h='',hint='';
+  if(q.k==='addr'){k='주소 읽기';h=`<em>${full(q.e)}</em>의 주소는?`;cell(q.e.z).classList.add('tgt');
+    ch.innerHTML=q.opts.map(o=>`<button class="ch2" data-a="${o}">${o}</button>`).join('');hint='분홍 칸이 몇째 가로줄(주기), 몇 번 세로줄(족)에 있는지 읽어요.'}
+  else if(q.k==='cell'){k=q.clue?'단서 탐정':'원소 찾기';h=q.c;ch.innerHTML='';hint=q.clue?'단서에 맞는 원소 칸을 눌러요.':'주기(왼쪽 숫자)와 족(위쪽 숫자)이 만나는 칸을 눌러요.'}
+  else if(q.k==='box'){k='같은 족 친구';h=q.f.z?`<em>${q.f.c}</em>${bat(E(q.f.z).n)?'은':'는'} 어느 족 친구?`:`“${q.f.c}”`;if(q.f.z)cell(q.f.z).classList.add('tgt');
+    ch.classList.add('c3');ch.innerHTML=Object.keys(BOX).map(t=>`<button class="ch2 bx ${t}" data-a="${t}">${BOX[t]}<small>${BOXTXT[t]}</small></button>`).join('');hint=q.f.z?'분홍 칸의 세로줄(족)을 확인해요.':'이런 성질(쓰임)을 가진 원소는 몇 족일까요?'}
+  else{k='OX 퀴즈';h=q.o.s;ch.classList.add('c2');ch.innerHTML=['O','X'].map(t=>`<button class="ch2 ox" data-a="${t}">${t}</button>`).join('');hint='맞으면 O, 틀리면 X!'}
+  const a=$('#ask');a.innerHTML=`<span class="k">${k}</span><span class="q">${h}</span>`;a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop');
+  $('#hint').textContent=hint;
+}
+function why(q){
+  if(q.k==='addr')return `${full(q.e)}${'은는'[bat(q.e.n)?0:1]} ${q.e.p}번째 가로줄(<b>${q.e.p}주기</b>), ${q.e.g}번 세로줄(<b>${q.e.g}족</b>)에 있어요.`;
+  if(q.k==='cell')return q.w;
+  if(q.k==='box')return q.f.w;
+  return q.o.w;
+}
+function rightEl(q){
+  if(q.k==='cell')return cell(q.ans);
+  return $(`#choices [data-a="${q.ans}"]`);
+}
+function answer(v,el){
+  if(G.busy||!G.cur)return;const q=G.cur;
+  if(String(v)===String(q.ans)){
+    G.busy=true;$('#play').classList.add('lock');
+    let gain=0,bonus=0;
+    if(!G.wrong){G.ok++;G.combo++;G.maxc=Math.max(G.maxc,G.combo);gain=10;if(G.mode==='c'&&G.combo>=3)bonus=5;G.score+=gain+bonus;G.first++}
+    if(G.mode!=='c'){const d=$$('#prog i')[G.i];if(d)d.className=G.wrong?'re':'ok'}
+    el.classList.remove('right');el.classList.add('good');SFX.go();stats();
+    if(q.e){band(q.e);if(q.k!=='cell')cell(q.e.z).classList.add('good')}
+    if(q.k==='box'&&q.f.z)band(E(q.f.z));
+    const head=G.wrong?`<span class="ok">그렇지! 이번엔 맞았어.</span>`:`<span class="ok">${pick(PRAISE)}${gain?` +${gain}점`:''}${bonus?` <b>보너스 +${bonus}</b>`:''}</span>`;
+    say(`${head}<span class="call">${why(q)}</span>`,'joy');
+    if(G.combo&&G.combo%5===0&&!G.wrong)rain(40);
+    G.i++;setTimeout(deal,G.mode==='c'?750:1400);
+    return;
+  }
+  /* 틀림 */
+  SFX.no();el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');
+  if(G.wrong)return;
+  G.wrong=true;G.combo=0;stats();if(!G.miss.includes(q))G.miss.push(q);
+  const r=rightEl(q);if(r)r.classList.add('right');
+  let mine='';
+  if(q.k==='cell'){const e=E(+v);mine=`${full(e)}${'은는'[bat(e.n)?0:1]} ${addr(e)}이야. `}
+  else if(q.k==='addr')mine=`${v}이 아니야. `;
+  else if(q.k==='box')mine=`${BOX[v]} 친구가 아니야. `;
+  else mine=`정답은 ${q.ans}야. `;
+  say(`<span class="no">아쉬워! ${mine}</span><span class="call">${why(q)}${G.mode!=='c'?' 반짝이는 곳을 눌러 봐!':''}</span>`,'oops');
+  if(G.mode==='c'){G.busy=true;$('#play').classList.add('lock');setTimeout(()=>{if(G.mode!=='c'||G.cur!==q||$('#play').hidden)return;G.busy=false;$('#play').classList.remove('lock');answer(q.ans,rightEl(q))},1800)}
+}
+function missText(q){
+  if(q.k==='addr')return `<b>${full(q.e)}</b> → <i>${q.ans}</i>`;
+  if(q.k==='cell')return `${q.c.replace(/<\/?em>/g,'')} → <i>${full(q.e)}</i>`;
+  if(q.k==='box')return `${q.f.c} → <i>${BOX[q.f.t]}</i>`;
+  return `${q.o.s} → <i>${q.o.a}</i>`;
+}
+function finish(){
+  clearInterval(G.tick);G.busy=true;G.cur=null;$('#play').classList.add('lock');
+  let rec=false;
+  if(G.mode==='c'&&(G.score>REC.s||(G.score===REC.s&&G.ok>REC.n))){REC.s=G.score;REC.n=G.ok;rec=G.score>0;changed()}
+  if(G.mode!=='c'){const b=1<<(+G.mode-1);if(!(MASK&b)){MASK|=b;try{localStorage.setItem('sc-pt-mask',String(MASK))}catch(e){}}if(bits(MASK)>REC.st){REC.st=bits(MASK);changed()}}
+  showBest();SFX.win();rain(rec?160:90);
+  const miss=G.miss.length?`<div class="miss"><h3>다시 보면 좋은 문제</h3>${G.miss.map(q=>`<div>${missText(q)}</div>`).join('')}</div>`:'';
+  if(G.mode!=='c'){
+    const nx=+G.mode<3?String(+G.mode+1):'c',all=G.first===G.deck.length;
+    $('#result').innerHTML=`<h2>${NAMES[G.mode]} 끝! ⭐</h2><div class="big">${G.first} / ${G.deck.length}</div><div class="sub">한 번에 맞힌 문제 수예요.</div>${miss}<div class="row"><button class="go ${nx==='c'?'c':'p'}" data-go="${nx}">${nx==='c'?'60초 도전하기':NAMES[nx]+' 하기'}</button><button class="go p" data-go="${G.mode}">한 번 더</button><button class="go h" data-go="h">처음 화면</button></div>`;
+    say(all?`<span class="ok">모두 한 번에 맞혔어! 대단해!</span><span class="call">다음 단계로 가 볼까?</span>`:`<span>잘했어! 틀린 문제를 한 번 더 읽어 봐.</span><span class="call">준비되면 다음 단계로!</span>`,'joy');
+  }else{
+    $('#result').innerHTML=`<h2>${rec?'최고 기록!':'시간 끝!'}</h2><div class="big">${G.score}점</div><div class="sub">맞힌 문제 ${G.ok}개 · 최고 연속 ${G.maxc}번${REC.s?` · 내 최고 ${REC.s}점`:''}</div>${miss}<div class="row"><button class="go c" data-go="c">다시 도전</button><button class="go h" data-go="h">처음 화면</button></div>`;
+    say(rec?`<span class="ok">새 최고 기록이야!</span><span class="call">${G.score}점을 기록했어.</span>`:`<span>수고했어!</span><span class="call">틀린 문제를 읽고 다시 도전해 봐.</span>`,'joy');
+  }
+  screen('result');
+}
+
+/* ---------- 단추 ---------- */
+$('#choices').addEventListener('click',e=>{const b=e.target.closest('.ch2');if(b)answer(b.dataset.a,b)});
+$('#pt').addEventListener('click',e=>{const b=e.target.closest('.el');if(!b||!G.cur||G.cur.k!=='cell')return;answer(+b.dataset.z,b)});
+$('.modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;au();SFX.tap();start(b.dataset.m)});
+$('#result').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.tap();const g=b.dataset.go;if(g==='h')home();else start(g)});
+function home(){clearInterval(G.tick);G.cur=null;G.mode='';screen('home');showBest();say(`<span>나는 <b>아토</b>야!</span><span class="call">주기율표에서 원소의 주소(몇 주기 몇 족)를 같이 찾아보자.</span>`)}
+$('#homebtn').onclick=()=>{SFX.tap();home()};
+function how(o){$('#how').hidden=!o;if(o)$('#howgo').focus()}
+$('#howbtn').onclick=()=>{SFX.tap();how(true)};
+$('#howgo').onclick=e=>{e.stopPropagation();au();SFX.tap();how(false)};
+$('#how').addEventListener('click',e=>{if(e.target.id==='how')how(false)});
+window.__pt={EL,CLUES,FRIENDS,OX,G,answer,start,deck};
+
+/* ---------- 시작 ---------- */
+home();how(true);
+run({
+  lesson:'u4-8',main:$('#gm'),titles:['원소 주소 찾기'],prefix:'pt-',
+  done:()=>true,
+  collect:()=>[{k:'pt_s',l:'60초 도전 최고 점수',v:REC.s?String(REC.s):''},{k:'pt_n',l:'60초 도전 최고 맞힌 개수',v:REC.s?String(REC.n):''},{k:'pt_st',l:'끝낸 단계 (3단계 중)',v:REC.st?String(REC.st):''}],
+  ready:c=>{if(c.demo)return;const s=+c.saved('pt_s')||0,n=+c.saved('pt_n')||0,st=+c.saved('pt_st')||0;if(s>REC.s){REC.s=s;REC.n=n}if(st>REC.st)REC.st=st;REC.st=Math.max(REC.st,bits(MASK));showBest()}
+});
+</script>
+</body>
+</html>
