@@ -44,6 +44,8 @@ body{background:#fff3e2;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 #gm .it .chem{font-size:22px}
 #gm .it small{font-size:12px;font-weight:700;color:var(--soft);line-height:1.2;text-align:center}
 #gm .it:hover{border-color:var(--org)}
+.ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ph h3{flex:1}:is(#gm) .btn.nm{font-size:14px;padding:4px 12px}
+.pool.hide .it small{display:none}
 #gm .it.used{opacity:.35;background:#f3efe9}
 #gm .it.used::after{content:"✓ 판에 있음";font-size:10.5px;font-weight:800;color:var(--mint)}
 .bside{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
@@ -154,7 +156,7 @@ function rain(n=150){n=RM?20:n;for(let i=0;i<n;i++)parts.push({x:Math.random()*i
 function step(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+40);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});raf=parts.length?requestAnimationFrame(step):0}
 
 /* ---------- 상태 ---------- */
-const S={n:4,k:'el',cells:[],sel:0,phase:'make',caller:'app',deck:[],called:[],marks:new Set,won:false,msg:''};
+const S={n:4,k:'el',cells:[],sel:0,phase:'make',caller:'app',deck:[],called:[],marks:new Set,won:false,msg:'',hide:false};
 const REC={c:0,w:0}; // 앱이 부를 때만 기록: c 빙고까지 가장 적게 부른 횟수, w 빙고 성공 횟수
 const changed=()=>dispatchEvent(new Event('sc-change'));
 const items=()=>POOL[S.k];
@@ -174,8 +176,8 @@ function draw(){
 }
 function drawPool(){
   const used=new Set(S.cells.filter(x=>x>=0)),cnt=S.cells.filter(x=>x>=0).length;
-  $('#left').innerHTML=`<h3>${KNAME[S.k]} 목록<small>눌러서 빙고판에 넣어요 · ${items().length}개</small></h3>
-  <div class="pool">${items().map((it,i)=>`<button class="it${used.has(i)?' used':''}" data-i="${i}" aria-label="${it.n} ${plain(it)}">${chem(it.f,it.q)}<small>${it.n}</small></button>`).join('')}</div>`;
+  $('#left').innerHTML=`<div class="ph"><h3>${KNAME[S.k]} 목록<small>눌러서 빙고판에 넣어요 · ${items().length}개</small></h3><button class="btn nm" id="hideb" aria-pressed="${S.hide}">${S.hide?'👀 '+KWORD[S.k]+' 이름 보이기':'🙈 '+KWORD[S.k]+' 이름 지우기'}</button></div>
+  <div class="pool${S.hide?' hide':''}">${items().map((it,i)=>`<button class="it${used.has(i)?' used':''}" data-i="${i}" aria-label="${S.hide?'':it.n+' '}${plain(it)}">${chem(it.f,it.q)}<small>${it.n}</small></button>`).join('')}</div>`;
   $('#binfo').innerHTML=`<span>${S.n}×${S.n} 빙고판 · <b>${cnt}</b> / ${N2()}칸 채움</span>`;
   $('#acts').innerHTML=`<button class="btn" id="rnd">🎲 빈칸 무작위로 채우기</button><button class="btn" id="clr"${cnt?'':' disabled'}>모두 비우기</button><button class="btn go" id="start"${full()?'':' disabled'}>빙고 시작!</button>`;
 }
@@ -241,6 +243,7 @@ function after(){
 $('#segN').onclick=e=>{const b=e.target.closest('button');if(!b||S.phase!=='make'||+b.dataset.v===S.n)return;if(S.cells.some(x=>x>=0)&&!confirm('판 크기를 바꾸면 지금 판이 비워져요. 바꿀까요?'))return;S.n=+b.dataset.v;au();SFX.tap();reset()};
 $('#segK').onclick=e=>{const b=e.target.closest('button');if(!b||S.phase!=='make'||b.dataset.v===S.k)return;if(S.cells.some(x=>x>=0)&&!confirm('내용을 바꾸면 지금 판이 비워져요. 바꿀까요?'))return;S.k=b.dataset.v;au();SFX.tap();reset()};
 $('#left').addEventListener('click',e=>{
+  if(e.target.closest('#hideb')){S.hide=!S.hide;SFX.tap();draw();return}
   const it=e.target.closest('.it');if(it){au();put(+it.dataset.i);return}
   const sc=e.target.closest('#segC button');if(sc&&sc.dataset.v!==S.caller){S.caller=sc.dataset.v;S.msg='';SFX.tap();draw();return}
   if(e.target.closest('#next')){au();callNext()}
