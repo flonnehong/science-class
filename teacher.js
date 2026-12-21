@@ -190,14 +190,14 @@ function board(l, c, U) {
     ok.forEach(x => { const raw = ((ans[x.u] || {})[k] || {}).v; if (raw === undefined || raw === "") return; const v = +raw; if (!isFinite(v) || v < 0) return; if (!(x.n in top) || (asc ? v < top[x.n] : v > top[x.n])) top[x.n] = v; });
     const rows = Object.entries(top).map(([n, v]) => ({ n: +n, v })).sort((a, b) => (asc ? a.v - b.v : b.v - a.v) || a.n - b.n);
     rows.forEach((x, i) => { x.r = i && rows[i - 1].v === x.v ? rows[i - 1].r : i + 1; });
-    const joined = new Set(ok.map(x => x.n)).size;
-    // 기록한 학생 모두를 순위대로 (막대·점수는 보이지 않음, 공동 순위는 같은 등수)
-    const bars = h("ol", { class: "rkb", "aria-label": `${c}반 ${t} 순위` }, rows.map(x => h("li", { title: `${x.r}등 · ${who(c, x.n)}` }, h("i", { class: "rr" + (x.r <= 3 ? " m" + x.r : "") }, x.r + "등"), h("b", {}, who(c, x.n)))));
+    const nums = [...new Set(ok.map(x => x.n))].sort((a, b) => a - b), joined = nums.length, rOf = {}; rows.forEach(x => { rOf[x.n] = x.r; });
+    // 로그인한 학생 모두를 번호 순서대로, 기록이 있으면 이름 뒤에 등수 (점수는 보이지 않음, 공동 순위는 같은 등수)
+    const bars = h("ol", { class: "rkb", "aria-label": `${c}반 ${t} 순위 (번호 순서)` }, nums.map(n => { const r = rOf[n]; return h("li", { class: r ? "" : "nr", title: `${who(c, n)} · ${r ? r + "등" : "기록 없음"}` }, h("b", {}, who(c, n)), r ? h("i", { class: "rr" + (r <= 3 ? " m" + r : "") }, r + "등") : h("i", { class: "rr no" }, "-")); }));
     stu.append(h("div", { class: "rk" + (rkBig ? " big" : "") },
       h("div", { class: "row" }, h("div", { class: "seg" }, RK.map(([, tt], i) => btn(tt, () => { rk = i; draw(); }, i === rk ? "on" : ""))), h("span", { class: "sp" }), h("span", { class: "hint" }, `기록한 학생 ${rows.length}명 · 참여 ${joined}명`), btn(rkBig ? "작게 보기" : "크게 보기", () => { rkBig = !rkBig; draw(); }, "pri")),
       h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : "")), h("span", { class: "sp" }), btn("기록 초기화", () => resetRec(), "warn"), btn("이름 명단", () => { const m = {}; Object.values(req).forEach(r => { if (r && r.n) m[r.n] = r.nm || m[r.n] || ""; }); rosterDlg(c, draw, Object.entries(m).map(([n, nm]) => ({ n: +n, nm }))); }), roster()[c] || Object.keys(LIVE_NM).length ? btn(nameOn() ? "이름 가리기" : "이름 보이기", () => { ls.set("tnames", nameOn() ? "0" : "1"); draw(); }) : null),
-      h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, asc ? (u === "초" ? " (빠를수록 위)" : " (적을수록 위)") : " (많을수록 위)")),
-      rows.length ? bars : h("p", { class: "empty" }, "아직 기록이 없어요. 학생이 놀이를 마치면 바로 올라와요.")));
+      h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, " (번호 순서 · " + (asc ? (u === "초" ? "빠를수록" : "적을수록") : "많을수록") + " 높은 등수)")),
+      nums.length ? bars : h("p", { class: "empty" }, "아직 로그인한 학생이 없어요. 학생이 로그인하면 번호 순서대로 나오고, 놀이를 마치면 이름 뒤에 등수가 붙어요.")));
   }
   /* 놀이 기록 초기화: 이 반·이 수업의 답(놀이 기록)을 모두 지우고, live.reset 신호로 학생 화면을 새로 연다 */
   async function resetRec() {

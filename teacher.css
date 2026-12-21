@@ -79,7 +79,8 @@ dialog{border:0;border-radius:28px;padding:24px;max-width:94vw;max-height:94vh;c
 .rkb li:hover{border-color:#7a5cff}
 .rkb .rr{font-style:normal;font-weight:900;text-align:center;border-radius:999px;background:#f1effa;color:#232046;padding:.1em 0;flex:none;width:2.9em;font-size:.95em}
 .rkb .rr.m1{background:#ffd23f}.rkb .rr.m2{background:#e3e6ef}.rkb .rr.m3{background:#f6c89a}
-.rkb b{font-size:1.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkb b{font-size:1.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.rkb .rr.no{background:none;color:#a7a3c2}.rkb li.nr{background:#faf9fe}.rkb li.nr b{color:#8a86a8}
 .rk.big .rkb{max-width:none;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr))}.rk.big .rkb li{padding:.45em .7em}
 
 /* 이름 명단 창 */
