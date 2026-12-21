@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>화학빙고</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Fredoka:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class.css">
+<style>
+/* 4단원 정리 놀이: 화학빙고 (초안)
+   왼쪽 목록에서 골라 오른쪽 빙고판(4×4 또는 5×5)을 채우고, 이름을 부르면 그 기호·식을 찾아 표시한다
+   내용: 원소 기호 / 이온식 / 화학식 (교과서 134~155쪽, 비상교육 중학교 과학 2) */
+:root{color-scheme:light;--ink:#3a2410;--soft:#86674a;--line:#f4d6b0;--org:#ff8a3d;--orgd:#e0661b;--lemon:#ffd23f;--mint:#11a27a;--pink:#ff4f8b;--lav:#8b6cf0;--blue:#4a90d9}
+*{box-sizing:border-box;min-width:0}
+body{background:#fff3e2;color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;margin:0}
+.sc-stage{background:#fff3e2}
+:is(#gm,#win) button{font:inherit;color:inherit;cursor:pointer}
+#gm>section{font-size:16px;line-height:1.45}
+.chem{font-family:Fredoka,"Noto Sans KR",sans-serif;font-weight:600;white-space:nowrap}
+.chem sub,.chem sup{font-size:.6em;line-height:0}
+.wrap{display:flex;flex-direction:column;gap:12px;height:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.top h2{font:400 30px/1.1 Jua,sans-serif;margin:0 6px 0 0;color:var(--orgd)}
+.seg{display:inline-flex;background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+#gm .seg button{border:0;background:none;border-radius:999px;padding:5px 14px;font-weight:800;color:var(--soft)}
+#gm .seg button.on{background:var(--org);color:#fff}
+#gm .seg button:disabled{cursor:not-allowed;opacity:.55}
+.lab{font-weight:800;font-size:14px;color:var(--soft)}
+.sp{flex:1}
+:is(#gm,#win) .btn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:800}
+:is(#gm,#win) .btn.pri{background:var(--org);border-color:var(--org);color:#fff}
+:is(#gm,#win) .btn.go{background:var(--mint);border-color:var(--mint);color:#fff;font-size:18px;padding:9px 22px}
+:is(#gm,#win) .btn:disabled{opacity:.45;cursor:not-allowed}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;flex:1;min-height:0}
+.panel{background:#fff;border:2px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.panel h3{margin:0;font:400 21px/1.2 Jua,sans-serif;color:var(--ink)}
+.panel h3 small{font:700 13px "Noto Sans KR",sans-serif;color:var(--soft);margin-left:6px}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px;overflow:auto;padding:2px;align-content:start}
+#gm .it{border:2px solid #f0e2cf;background:#fffaf3;border-radius:12px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:1px}
+#gm .it .chem{font-size:22px}
+#gm .it small{font-size:12px;font-weight:700;color:var(--soft);line-height:1.2;text-align:center}
+#gm .it:hover{border-color:var(--org)}
+#gm .it.used{opacity:.35;background:#f3efe9}
+#gm .it.used::after{content:"✓ 판에 있음";font-size:10.5px;font-weight:800;color:var(--mint)}
+.bside{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
+.binfo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:800;color:var(--soft)}
+.binfo b{color:var(--orgd);font-size:1.2em}
+.board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;width:min(100%,62vh,560px);aspect-ratio:1;background:#ffe2c2;padding:8px;border-radius:20px;border:3px solid #ffc999}
+#gm .cell{position:relative;border:2px dashed #e8c49a;background:#fffaf3;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:2px;overflow:hidden}
+#gm .cell .chem{font-size:var(--fs,30px)}
+#gm .cell.f{border:2px solid #f0d2ae;background:#fff}
+#gm .cell.sel{border:3px solid var(--org);background:#fff1e0;box-shadow:0 0 0 3px #ffd9b8}
+#gm .cell .plus{color:#e3b987;font-weight:900;font-size:20px}
+#gm .cell.mk{background:#ffd23f;border-color:#f0b400}
+#gm .cell.mk::after{content:"";position:absolute;inset:12%;border:4px solid rgba(224,102,27,.75);border-radius:50%}
+#gm .cell.ln{background:#ff8a3d;border-color:#e0661b;color:#fff}
+#gm .cell.ln::after{border-color:rgba(255,255,255,.9)}
+#gm .cell.no{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.call{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:8px 0}
+.call .now{font:400 clamp(30px,5vw,46px)/1.15 Jua,sans-serif;color:var(--orgd);min-height:1.2em}
+.call .cnt{font-weight:800;color:var(--soft)}
+.hist{display:flex;flex-wrap:wrap;gap:6px;overflow:auto;align-content:flex-start}
+.hist span{background:#fff3e2;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-weight:700;font-size:14px}
+.hist span:first-child{background:#ffe2c2;border-color:var(--org)}
+.msg{min-height:2.6em;font-weight:700;text-align:center;color:var(--soft)}
+.msg .ok{color:var(--mint)}.msg .bad{color:#d93b2b}
+.tinfo{background:#fff8ee;border:2px dashed var(--line);border-radius:14px;padding:12px;font-weight:700;color:var(--soft)}
+.tinfo b{color:var(--ink)}
+#win{position:fixed;inset:0;z-index:50;background:rgba(58,36,16,.35);display:flex;align-items:center;justify-content:center}
+#win[hidden]{display:none!important}
+#win .box{background:#fff;border-radius:24px;padding:24px 30px;text-align:center;max-width:92vw;border:4px solid var(--org)}
+#win h2{font:400 54px/1 Jua,sans-serif;margin:0 0 8px;color:var(--orgd)}
+#win p{margin:0 0 16px;font-weight:700;font-size:18px}
+canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@media(max-width:760px){
+  .main{grid-template-columns:1fr;grid-template-rows:auto auto}
+  .pool{max-height:30vh;grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+  #gm .it .chem{font-size:18px}#gm .it small{font-size:10.5px}
+  .board{width:min(100%,560px)}
+  .top h2{font-size:26px}
+  #gm .seg button{padding:4px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="gm">
+  <section id="s-cb"><div class="wrap" data-keep>
+    <div class="top">
+      <h2>화학빙고</h2>
+      <span class="lab">판 크기</span><div class="seg" id="segN"><button data-v="4" class="on">4×4</button><button data-v="5">5×5</button></div>
+      <span class="lab">내용</span><div class="seg" id="segK"><button data-v="el" class="on">원소 기호</button><button data-v="ion">이온식</button><button data-v="mol">화학식</button></div>
+      <span class="sp"></span>
+      <button class="btn" id="snd">🔊 소리 켬</button>
+      <button class="btn" id="newb" hidden>새 판 만들기</button>
+    </div>
+    <div class="main">
+      <div class="panel" id="left"></div>
+      <div class="bside">
+        <div class="binfo" id="binfo"></div>
+        <div class="board" id="board" aria-label="빙고판"></div>
+        <div class="acts" id="acts"></div>
+      </div>
+    </div>
+  </div></section>
+</main>
+<div id="win" class="celebrate" hidden><div class="box" role="dialog" aria-labelledby="wint"><h2 id="wint">빙고!</h2><p id="winp"></p><div class="acts"><button class="btn" id="wgo">계속 표시하기</button><button class="btn go" id="wnew">새 판 만들기</button></div></div></div>
+<canvas id="fx" class="fx celebrate"></canvas>
+<script type="module">
+import { run } from "./core.js";
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28>0};
+const eun=w=>w+(bat(w)?'은':'는');
+const qs=c=>c>0?(c>1?c:'')+'+':c<0?(c<-1?-c:'')+'−':'';
+const chem=(f,q='')=>`<span class="chem">${f.replace(/(\d+)/g,'<sub>$1</sub>')}${q?`<sup>${q}</sup>`:''}</span>`;
+const plain=it=>it.f+(it.q||'');
+
+/* ---------- 자료 (교과서 4단원에 나온 것 중심) ---------- */
+const EL='수소 H,헬륨 He,리튬 Li,베릴륨 Be,붕소 B,탄소 C,질소 N,산소 O,플루오린 F,네온 Ne,나트륨 Na,마그네슘 Mg,알루미늄 Al,규소 Si,인 P,황 S,염소 Cl,아르곤 Ar,칼륨 K,칼슘 Ca,망가니즈 Mn,철 Fe,구리 Cu,아연 Zn,은 Ag,아이오딘 I,금 Au'
+  .split(',').map(s=>{const [n,f]=s.split(' ');return{n,f,q:''}});
+const ION=[['수소 이온','H',1],['리튬 이온','Li',1],['나트륨 이온','Na',1],['칼륨 이온','K',1],['은 이온','Ag',1],['암모늄 이온','NH4',1],['마그네슘 이온','Mg',2],['칼슘 이온','Ca',2],['구리 이온','Cu',2],['아연 이온','Zn',2],['바륨 이온','Ba',2],['납 이온','Pb',2],['알루미늄 이온','Al',3],
+  ['플루오린화 이온','F',-1],['염화 이온','Cl',-1],['브로민화 이온','Br',-1],['아이오딘화 이온','I',-1],['수산화 이온','OH',-1],['질산 이온','NO3',-1],['과망가니즈산 이온','MnO4',-1],['탄산수소 이온','HCO3',-1],['산화 이온','O',-2],['황화 이온','S',-2],['탄산 이온','CO3',-2],['황산 이온','SO4',-2]]
+  .map(([n,f,c])=>({n,f,q:qs(c)}));
+const MOL='수소 H2,산소 O2,질소 N2,염소 Cl2,오존 O3,물 H2O,과산화 수소 H2O2,이산화 탄소 CO2,일산화 탄소 CO,암모니아 NH3,메테인 CH4,염화 수소 HCl,이산화 질소 NO2,이산화 황 SO2,포도당 C6H12O6,염화 나트륨 NaCl,염화 칼륨 KCl,염화 칼슘 CaCl2,염화 마그네슘 MgCl2,염화 은 AgCl,탄산 칼슘 CaCO3,탄산 나트륨 Na2CO3,탄산수소 나트륨 NaHCO3,질산 칼륨 KNO3,질산 은 AgNO3,황산 구리 CuSO4,과망가니즈산 칼륨 KMnO4,수산화 나트륨 NaOH,산화 마그네슘 MgO,산화 칼슘 CaO'
+  .split(',').map(s=>{const i=s.lastIndexOf(' ');return{n:s.slice(0,i),f:s.slice(i+1),q:''}});
+const POOL={el:EL,ion:ION,mol:MOL};
+const KNAME={el:'원소 기호',ion:'이온식',mol:'화학식'};
+const KWORD={el:'원소',ion:'이온',mol:'물질'};
+const GOAL={4:2,5:3};
+
+/* ---------- 소리 ---------- */
+let soundOn=true,ac=null;
+function au(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function tone(fr,at=0,d=.15,type='sine',v=.16){const a=au();if(!a||!soundOn)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+const SFX={tap:()=>tone(660,0,.07,'triangle',.1),put:()=>tone(520,0,.08,'triangle',.12),ok:()=>{tone(660);tone(880,.09)},no:()=>tone(200,0,.25,'square',.08),call:()=>{tone(523,0,.12);tone(784,.1,.16)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.25,'triangle',.18))};
+function speak(t){if(!soundOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'🔊 소리 켬':'🔈 소리 끔';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel()};
+
+/* ---------- 꽃가루 ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const COLS=['#ff8a3d','#ffd23f','#11a27a','#8b6cf0','#ff4f8b','#4a90d9'];
+function fit(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d}
+addEventListener('resize',fit);fit();
+function rain(n=150){n=RM?20:n;for(let i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:7+Math.random()*9,c:pick(COLS)});if(!raf)raf=requestAnimationFrame(step)}
+function step(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.y<innerHeight+40);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});raf=parts.length?requestAnimationFrame(step):0}
+
+/* ---------- 상태 ---------- */
+const S={n:4,k:'el',cells:[],sel:0,phase:'make',caller:'app',deck:[],called:[],marks:new Set,won:false,msg:''};
+const REC={c:0,w:0}; // 앱이 부를 때만 기록: c 빙고까지 가장 적게 부른 횟수, w 빙고 성공 횟수
+const changed=()=>dispatchEvent(new Event('sc-change'));
+const items=()=>POOL[S.k];
+const N2=()=>S.n*S.n;
+function reset(){S.cells=Array(N2()).fill(-1);S.sel=0;S.phase='make';S.deck=[];S.called=[];S.marks=new Set;S.won=false;S.msg='';$('#win').hidden=true;draw()}
+const firstEmpty=(from=0)=>{for(let i=0;i<N2();i++){const j=(from+i)%N2();if(S.cells[j]<0)return j}return -1};
+const full=()=>S.cells.every(x=>x>=0);
+function lines(){const n=S.n,L=[];for(let r=0;r<n;r++)L.push([...Array(n)].map((_,c)=>r*n+c));for(let c=0;c<n;c++)L.push([...Array(n)].map((_,r)=>r*n+c));L.push([...Array(n)].map((_,i)=>i*n+i));L.push([...Array(n)].map((_,i)=>i*n+n-1-i));return L.filter(l=>l.every(i=>S.marks.has(i)))}
+
+/* ---------- 그리기 ---------- */
+function draw(){
+  $$('#segN button').forEach(b=>{b.classList.toggle('on',+b.dataset.v===S.n);b.disabled=S.phase==='play'});
+  $$('#segK button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.k);b.disabled=S.phase==='play'});
+  $('#newb').hidden=S.phase!=='play';
+  S.phase==='make'?drawPool():drawCaller();
+  drawBoard();
+}
+function drawPool(){
+  const used=new Set(S.cells.filter(x=>x>=0)),cnt=S.cells.filter(x=>x>=0).length;
+  $('#left').innerHTML=`<h3>${KNAME[S.k]} 목록<small>눌러서 빙고판에 넣어요 · ${items().length}개</small></h3>
+  <div class="pool">${items().map((it,i)=>`<button class="it${used.has(i)?' used':''}" data-i="${i}" aria-label="${it.n} ${plain(it)}">${chem(it.f,it.q)}<small>${it.n}</small></button>`).join('')}</div>`;
+  $('#binfo').innerHTML=`<span>${S.n}×${S.n} 빙고판 · <b>${cnt}</b> / ${N2()}칸 채움</span>`;
+  $('#acts').innerHTML=`<button class="btn" id="rnd">🎲 빈칸 무작위로 채우기</button><button class="btn" id="clr"${cnt?'':' disabled'}>모두 비우기</button><button class="btn go" id="start"${full()?'':' disabled'}>빙고 시작!</button>`;
+}
+function drawCaller(){
+  const goal=GOAL[S.n],ln=lines().length;
+  const seg=`<div class="seg" id="segC"><button data-v="app"${S.caller==='app'?' class="on"':''}>앱이 불러요</button><button data-v="t"${S.caller==='t'?' class="on"':''}>선생님이 불러요</button></div>`;
+  if(S.caller==='app'){
+    const last=S.called.length?items()[S.called[S.called.length-1]]:null,left=S.deck.length;
+    $('#left').innerHTML=`<h3>이름 부르기<small>${KWORD[S.k]} 이름을 듣고 빙고판에서 찾아 눌러요</small></h3>${seg}
+    <div class="call"><div class="cnt">${S.called.length?`${S.called.length}번째로 부른 ${KWORD[S.k]}`:'아래 단추를 누르면 시작해요'}</div><div class="now" aria-live="polite">${last?last.n:'?'}</div>
+    <button class="btn pri" id="next"${left?'':' disabled'} style="font-size:18px;padding:9px 24px">${left?(S.called.length?'다음 부르기 ▶':'처음 부르기 ▶'):'모두 불렀어요'}</button></div>
+    <div class="msg" id="msg">${S.msg}</div>
+    <h3 style="font-size:17px">지금까지 부른 이름<small>${S.called.length}개</small></h3>
+    <div class="hist">${S.called.slice().reverse().map(i=>`<span>${items()[i].n}</span>`).join('')}</div>`;
+  }else{
+    $('#left').innerHTML=`<h3>이름 부르기<small>선생님이 부르는 이름을 들어요</small></h3>${seg}
+    <div class="tinfo">선생님이 <b>${KWORD[S.k]} 이름</b>을 부르면, 그 ${KNAME[S.k]}을 빙고판에서 찾아 눌러 표시해요.<br>잘못 눌렀으면 한 번 더 누르면 지워져요.</div>
+    <div class="msg" id="msg">${S.msg}</div>`;
+  }
+  $('#binfo').innerHTML=`<span>빙고 <b>${ln}</b>줄 / 목표 ${goal}줄</span>${S.caller==='app'?`<span>· 부른 횟수 <b>${S.called.length}</b></span>`:''}`;
+  $('#acts').innerHTML=REC.w?`<span class="lab">빙고 성공 ${REC.w}번${REC.c?` · 가장 빨리 ${REC.c}번 만에 빙고`:''}</span>`:'';
+}
+function drawBoard(){
+  const b=$('#board'),ln=new Set(lines().flat());b.style.setProperty('--n',S.n);
+  b.innerHTML=S.cells.map((x,i)=>{
+    if(x<0)return `<button class="cell${S.phase==='make'&&S.sel===i?' sel':''}" data-c="${i}" aria-label="빈칸"><span class="plus">+</span></button>`;
+    const it=items()[x],mk=S.marks.has(i);
+    return `<button class="cell f${mk?' mk':''}${ln.has(i)?' ln':''}" data-c="${i}" aria-label="${plain(it)}${S.phase==='make'?' (누르면 빼기)':mk?' 표시함':''}">${chem(it.f,it.q)}</button>`;
+  }).join('');
+  fitCells();
+}
+/* 칸 크기에 맞춰 글자 크기를 정하고, 긴 식은 칸 안에 들어갈 때까지 줄인다 */
+function fitCells(){$$("#board .cell .chem").forEach(t=>{const w=t.parentElement.clientWidth;let f=Math.round(w*.4);t.style.fontSize=f+"px";while(t.scrollWidth>w*.86&&f>10){f--;t.style.fontSize=f+"px"}})}
+addEventListener("resize",fitCells);
+
+/* ---------- 판 만들기 ---------- */
+function put(i){
+  if(S.cells.includes(i)){const c=S.cells.indexOf(i);S.sel=c;S.cells[c]=-1;SFX.tap();draw();return} // 이미 판에 있으면 빼기
+  let t=S.cells[S.sel]<0?S.sel:firstEmpty(S.sel);if(t<0)return;
+  S.cells[t]=i;SFX.put();const nx=firstEmpty(t+1);S.sel=nx<0?t:nx;draw();
+}
+function fillRandom(){const used=new Set(S.cells),free=shuffle(items().map((_,i)=>i).filter(i=>!used.has(i)));S.cells=S.cells.map(x=>x<0?free.pop():x);S.sel=0;SFX.put();draw()}
+function startPlay(){if(!full())return;S.phase='play';S.deck=shuffle(items().map((_,i)=>i));S.called=[];S.marks=new Set;S.won=false;S.msg=S.caller==='app'?'「처음 부르기」를 눌러 시작해요.':'';SFX.ok();draw()}
+function callNext(){if(!S.deck.length)return;const i=S.deck.pop();S.called.push(i);S.msg='';SFX.call();speak(items()[i].n);draw()}
+
+/* ---------- 빙고 표시 ---------- */
+function mark(c){
+  const x=S.cells[c],it=items()[x];
+  if(S.caller==='t'){if(S.marks.has(c)){S.marks.delete(c);SFX.tap()}else{S.marks.add(c);SFX.ok()}S.msg='';after();return}
+  if(S.marks.has(c))return;
+  if(S.called.includes(x)){S.marks.add(c);SFX.ok();S.msg=`<span class="ok">맞아요! ${chem(it.f,it.q)} = ${it.n}</span>`;after();return}
+  SFX.no();const el=$(`.cell[data-c="${c}"]`);el.classList.remove('no');void el.offsetWidth;el.classList.add('no');
+  S.msg=`<span class="bad">이 칸(${chem(it.f,it.q)})은 「${it.n}」${bat(it.n)?'이에요':'예요'}. 아직 안 불렀어요.</span>`;
+  $('#msg').innerHTML=S.msg;
+}
+function after(){
+  draw();const ln=lines().length;
+  if(!S.won&&ln>=GOAL[S.n]){S.won=true;if(S.caller==='app'){REC.w++;if(!REC.c||S.called.length<REC.c)REC.c=S.called.length;changed()} // 기록은 앱이 불러서 맞는지 확인한 빙고만
+    setTimeout(()=>{SFX.win();rain();$('#winp').innerHTML=`${ln}줄 완성!${S.caller==='app'?` ${S.called.length}번 불렀을 때 빙고했어요.`:''}`;$('#win').hidden=false;$('#wnew').focus();draw()},250)}
+}
+
+/* ---------- 단추 ---------- */
+$('#segN').onclick=e=>{const b=e.target.closest('button');if(!b||S.phase!=='make'||+b.dataset.v===S.n)return;if(S.cells.some(x=>x>=0)&&!confirm('판 크기를 바꾸면 지금 판이 비워져요. 바꿀까요?'))return;S.n=+b.dataset.v;au();SFX.tap();reset()};
+$('#segK').onclick=e=>{const b=e.target.closest('button');if(!b||S.phase!=='make'||b.dataset.v===S.k)return;if(S.cells.some(x=>x>=0)&&!confirm('내용을 바꾸면 지금 판이 비워져요. 바꿀까요?'))return;S.k=b.dataset.v;au();SFX.tap();reset()};
+$('#left').addEventListener('click',e=>{
+  const it=e.target.closest('.it');if(it){au();put(+it.dataset.i);return}
+  const sc=e.target.closest('#segC button');if(sc&&sc.dataset.v!==S.caller){S.caller=sc.dataset.v;S.msg='';SFX.tap();draw();return}
+  if(e.target.closest('#next')){au();callNext()}
+});
+$('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();if(b.id==='rnd')fillRandom();else if(b.id==='clr'){S.cells=S.cells.map(()=>-1);S.sel=0;SFX.tap();draw()}else if(b.id==='start')startPlay()});
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;au();const c=+b.dataset.c;
+  if(S.phase==='make'){if(S.cells[c]>=0){S.cells[c]=-1;S.sel=c;SFX.tap()}else{S.sel=c;SFX.tap()}draw();return}
+  mark(c)});
+$('#newb').onclick=()=>{if(!S.won&&S.marks.size&&!confirm('지금 빙고를 그만두고 새 판을 만들까요?'))return;SFX.tap();reset()};
+$('#wgo').onclick=()=>{$('#win').hidden=true};
+$('#wnew').onclick=()=>{reset()};
+window.__cb={S,POOL,put,fillRandom,startPlay,callNext,mark,lines};
+
+/* ---------- 시작 ---------- */
+reset();
+run({
+  lesson:'u4-9',main:$('#gm'),titles:['화학빙고'],prefix:'cb-',
+  done:()=>true,
+  collect:()=>[{k:'cb_w',l:'빙고 성공 횟수',v:REC.w?String(REC.w):''},{k:'cb_c',l:'가장 빨리 빙고한 부른 횟수',v:REC.c?String(REC.c):''}],
+  ready:c=>{if(c.demo)return;const w=+c.saved('cb_w')||0,k=+c.saved('cb_c')||0;if(w>REC.w)REC.w=w;if(k&&(!REC.c||k<REC.c))REC.c=k;draw()}
+});
+</script>
+</body>
+</html>
