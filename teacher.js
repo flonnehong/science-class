@@ -121,6 +121,13 @@ function lesson(l, c0) {
   if (c0 >= 1 && c0 <= 7) choose(c0);
 }
 
+/* 크게 보기: 스크롤 없이 한 화면에 다 들어가도록 단추·명단 글자를 함께 줄인다 (작아지면 한 줄에 더 많이 들어감) */
+function fitBig() {
+  const el = document.querySelector(".rk.big"); if (!el) return;
+  let f = 1.35; el.style.fontSize = "";
+  while (el.scrollHeight > el.clientHeight + 1 && f > .6) { f -= .05; el.style.fontSize = f.toFixed(2) + "em"; }
+}
+addEventListener("resize", () => fitBig());
 /* ---------- 한 반의 현황 ---------- */
 function board(l, c, U) {
   const { stu, det, bw, N, TT, peekTo, choose } = U, key = `${l.id}_${c}`, subs = [];
@@ -198,6 +205,7 @@ function board(l, c, U) {
       h("div", { class: "row rkc" }, h("b", {}, "반 바꾸기"), [1, 2, 3, 4, 5, 6, 7].map(n => btn(n + "반", () => { if (n !== c) choose(n); }, n === c ? "on" : "")), h("span", { class: "sp" }), btn("기록 초기화", () => resetRec(), "warn"), btn("이름 명단", () => { const m = {}; Object.values(req).forEach(r => { if (r && r.n) m[r.n] = r.nm || m[r.n] || ""; }); rosterDlg(c, draw, Object.entries(m).map(([n, nm]) => ({ n: +n, nm }))); }), roster()[c] || Object.keys(LIVE_NM).length ? btn(nameOn() ? "이름 가리기" : "이름 보이기", () => { ls.set("tnames", nameOn() ? "0" : "1"); draw(); }) : null),
       h("h2", { class: "rkt" }, `${c}반 ${t} 랭킹`, h("small", {}, " (번호 순서 · " + (asc ? (u === "초" ? "빠를수록" : "적을수록") : "많을수록") + " 높은 등수)")),
       nums.length ? bars : h("p", { class: "empty" }, "아직 로그인한 학생이 없어요. 학생이 로그인하면 번호 순서대로 나오고, 놀이를 마치면 이름 뒤에 등수가 붙어요.")));
+    fitBig();
   }
   /* 놀이 기록 초기화: 이 반·이 수업의 답(놀이 기록)을 모두 지우고, live.reset 신호로 학생 화면을 새로 연다 */
   async function resetRec() {
