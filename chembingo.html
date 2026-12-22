@@ -54,6 +54,10 @@ body{background:#fff3e2;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 .board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;width:min(100%,62vh,560px);aspect-ratio:1;background:#ffe2c2;padding:8px;border-radius:20px;border:3px solid #ffc999}
 #gm .cell{position:relative;border:2px dashed #e8c49a;background:#fffaf3;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:2px;overflow:hidden}
 #gm .cell .chem{font-size:var(--fs,30px)}
+#gm .cell.f{flex-direction:column;gap:0}
+#gm .cell .cn{display:block;font-weight:700;color:var(--soft);line-height:1.15;text-align:center;word-break:keep-all;max-width:100%;z-index:1}
+#gm .cell.ln .cn{color:#fff}
+.board.hide .cell .cn{display:none}
 #gm .cell.f{border:2px solid #f0d2ae;background:#fff}
 #gm .cell.sel{border:3px solid var(--org);background:#fff1e0;box-shadow:0 0 0 3px #ffd9b8}
 #gm .cell .plus{color:#e3b987;font-weight:900;font-size:20px}
@@ -197,20 +201,22 @@ function drawCaller(){
     <div class="tinfo">선생님이 <b>${KWORD[S.k]} 이름</b>을 부르면, 그 ${KNAME[S.k]}을 빙고판에서 찾아 눌러 표시해요.<br>잘못 눌렀으면 한 번 더 누르면 지워져요.</div>
     <div class="msg" id="msg">${S.msg}</div>`;
   }
-  $('#binfo').innerHTML=`<span>빙고 <b>${ln}</b>줄 / 목표 ${goal}줄</span>${S.caller==='app'?`<span>· 부른 횟수 <b>${S.called.length}</b></span>`:''}`;
+  $('#binfo').innerHTML=`<span>빙고 <b>${ln}</b>줄 / 목표 ${goal}줄</span>${S.caller==='app'?`<span>· 부른 횟수 <b>${S.called.length}</b></span>`:''}<button class="btn nm" id="hideb2" aria-pressed="${S.hide}">${S.hide?'👀 이름 보이기':'🙈 이름 지우기'}</button>`;
   $('#acts').innerHTML=REC.w?`<span class="lab">빙고 성공 ${REC.w}번${REC.c?` · 가장 빨리 ${REC.c}번 만에 빙고`:''}</span>`:'';
 }
 function drawBoard(){
-  const b=$('#board'),ln=new Set(lines().flat());b.style.setProperty('--n',S.n);
+  const b=$('#board'),ln=new Set(lines().flat());b.style.setProperty('--n',S.n);b.classList.toggle('hide',S.hide);
   b.innerHTML=S.cells.map((x,i)=>{
     if(x<0)return `<button class="cell${S.phase==='make'&&S.sel===i?' sel':''}" data-c="${i}" aria-label="빈칸"><span class="plus">+</span></button>`;
     const it=items()[x],mk=S.marks.has(i);
-    return `<button class="cell f${mk?' mk':''}${ln.has(i)?' ln':''}" data-c="${i}" aria-label="${plain(it)}${S.phase==='make'?' (누르면 빼기)':mk?' 표시함':''}">${chem(it.f,it.q)}</button>`;
+    return `<button class="cell f${mk?' mk':''}${ln.has(i)?' ln':''}" data-c="${i}" aria-label="${plain(it)}${S.phase==='make'?' (누르면 빼기)':mk?' 표시함':''}">${chem(it.f,it.q)}<small class="cn">${it.n}</small></button>`;
   }).join('');
   fitCells();
 }
 /* 칸 크기에 맞춰 글자 크기를 정하고, 긴 식은 칸 안에 들어갈 때까지 줄인다 */
-function fitCells(){$$("#board .cell .chem").forEach(t=>{const w=t.parentElement.clientWidth;let f=Math.round(w*.4);t.style.fontSize=f+"px";while(t.scrollWidth>w*.86&&f>10){f--;t.style.fontSize=f+"px"}})}
+function fitCells(){$$("#board .cell .chem").forEach(t=>{const c=t.parentElement,w=c.clientWidth,h=c.clientHeight,nm=c.querySelector('.cn'),on=nm&&nm.offsetParent;
+  if(on){let g=Math.max(9,Math.round(w*.14));nm.style.fontSize=g+"px";while((nm.scrollWidth>w*.94||nm.offsetHeight>h*.4)&&g>8){g--;nm.style.fontSize=g+"px"}}
+  const nh=on?nm.offsetHeight:0;let f=Math.round(w*(on?.34:.4));t.style.fontSize=f+"px";while((t.scrollWidth>w*.86||t.offsetHeight+nh>h*.92)&&f>10){f--;t.style.fontSize=f+"px"}})}
 addEventListener("resize",fitCells);
 
 /* ---------- 판 만들기 ---------- */
@@ -242,6 +248,7 @@ function after(){
 /* ---------- 단추 ---------- */
 $('#segN').onclick=e=>{const b=e.target.closest('button');if(!b||S.phase!=='make'||+b.dataset.v===S.n)return;if(S.cells.some(x=>x>=0)&&!confirm('판 크기를 바꾸면 지금 판이 비워져요. 바꿀까요?'))return;S.n=+b.dataset.v;au();SFX.tap();reset()};
 $('#segK').onclick=e=>{const b=e.target.closest('button');if(!b||S.phase!=='make'||b.dataset.v===S.k)return;if(S.cells.some(x=>x>=0)&&!confirm('내용을 바꾸면 지금 판이 비워져요. 바꿀까요?'))return;S.k=b.dataset.v;au();SFX.tap();reset()};
+$('#binfo').addEventListener('click',e=>{if(e.target.closest('#hideb2')){S.hide=!S.hide;SFX.tap();draw()}});
 $('#left').addEventListener('click',e=>{
   if(e.target.closest('#hideb')){S.hide=!S.hide;SFX.tap();draw();return}
   const it=e.target.closest('.it');if(it){au();put(+it.dataset.i);return}
