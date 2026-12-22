@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>공포의 성 방탈출</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class.css">
+<style>
+/* 5단원 정리 놀이: 드라큘라 성의 방 4개(4단계, 15문제)를 차례로 풀어 비밀번호 4자리를 모아 탈출한다 */
+:root{--night:#140a1f;--plum:#2c1539;--blood:#b81f38;--moon:#f6dc8c;--paper:#f3e6c8;--paper2:#fff9ea;--ink:#2b1a14;--soft:#6b5140;--edge:#c9ab77;--good:#2f7d3b;--bad:#b81f38;--disp:"East Sea Dokdo","Noto Sans KR",cursive}
+*{box-sizing:border-box;min-width:0}
+body{word-break:keep-all;overflow-wrap:break-word;background:var(--night);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;margin:0}
+.sc-stage{background:linear-gradient(#140a1f,#33173f 62%,#4b1c36);transition:background 1s}
+.sc-bar{background:#241030;color:#f6e7c4;border-bottom:2px solid #5d2a4d}
+.sc-fs{color:#232046}
+.sc-foot{background:#241030;color:#f6e7c4;border-top-color:#5d2a4d}
+.sc-gate{background:linear-gradient(#140a1f,#33173f 60%,#5a1d36)}
+#gm button{font:inherit;color:inherit;cursor:pointer}
+#gm button:focus-visible,#how button:focus-visible{outline:3px solid #58c4ff;outline-offset:2px}
+#gm>section{font-size:16px;line-height:1.45}
+/* 뒤 배경: 달, 성, 거미줄, 박쥐 */
+#bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#bg>svg.land{position:absolute;inset:0;width:100%;height:100%}
+.web{position:absolute;width:min(230px,34vw);opacity:.5}
+.web.a{left:0;top:0}.web.b{right:0;top:0;transform:scaleX(-1)}
+.bat{position:absolute;left:-80px;width:58px;animation:fly var(--d,16s) linear var(--w,0s) infinite}
+.bat svg{display:block;width:100%;overflow:visible}
+.wing{transform-box:fill-box;animation:flap .28s ease-in-out infinite alternate}
+.wing.l{transform-origin:100% 50%}.wing.r{transform-origin:0 50%}
+@keyframes flap{to{transform:scaleX(.45) skewY(12deg)}}
+@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(30vw,-34px)}50%{transform:translate(58vw,26px)}75%{transform:translate(84vw,-22px)}100%{transform:translate(calc(100vw + 170px),10px)}}
+.dawn .sc-stage{background:linear-gradient(#3f3a78,#d9688a 52%,#ffc46b)}
+.dawn #moon{display:none}.dawn #sun{display:block}#sun{display:none}
+/* 틀 */
+.rw{display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px;align-items:start}
+.rw.solo{grid-template-columns:minmax(0,1fr)}.rw.solo .side{display:none}
+.side{display:flex;flex-direction:column;gap:10px;color:#f6e7c4}
+.ch{width:168px;margin:0 auto -14px}
+.ch svg{width:100%;display:block}
+.bubble{position:relative;background:#1b0d27;border:2px solid #7a3a5c;border-radius:14px;padding:10px 12px;min-height:5.6em;font-size:15px}
+.bubble b{color:var(--moon)}
+.inv{background:#1b0d27;border:2px solid #5d2a4d;border-radius:14px;padding:8px 10px;text-align:center}
+.inv small{font-weight:700;font-size:13px}
+.digits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.digits span{background:#3d1d49;border-radius:8px;font-weight:900;font-size:24px;line-height:1.5;color:var(--moon)}
+.digits span.e{color:#9a7aa6}
+.stats{display:flex;justify-content:space-between;font-weight:700;font-size:14px;gap:6px}
+.stats b{color:var(--moon);font-size:18px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+#gm .btn{border:2px solid #7a3a5c;background:#33173f;color:#f6e7c4;border-radius:10px;padding:6px 12px;min-height:42px;font-weight:700;font-size:14px}
+.view[hidden]{display:none}
+.paper{background:var(--paper);border:3px solid #8a6233;border-radius:14px;box-shadow:0 0 0 5px #1b0d27,0 14px 30px #0008;padding:16px 20px;display:flex;flex-direction:column;gap:11px}
+h2.disp{margin:0;font:400 44px/1 var(--disp);color:var(--blood)}
+#gm .go{border:0;border-radius:12px;padding:10px 30px;font-weight:900;font-size:19px;min-height:48px;color:#fff;background:var(--blood);box-shadow:0 4px 0 #6d0f20;align-self:center}
+#gm .go:active{transform:translateY(3px);box-shadow:0 1px 0 #6d0f20}
+/* 시작 */
+.open{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:end;color:#f6e7c4;padding:6px 26px 0}
+.open h1{margin:0;font:400 104px/.86 var(--disp);color:#f2e4c6;text-shadow:0 0 26px #ff2e55aa,0 4px 0 #6d0f20}
+.open .sub{margin:10px 0 0;font-weight:700;font-size:20px;color:var(--moon)}
+.open p{margin:14px 0 0;font-size:18px;font-weight:500;max-width:34em}
+.open .big{width:100%}
+.open .acts{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 14px}
+/* 방 문 */
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mapv{color:#f6e7c4;display:flex;flex-direction:column;gap:14px}
+.mapv h2{color:#f2e4c6;font-size:54px;text-align:center}
+.mapv>p{margin:0;text-align:center;font-weight:700}
+#gm .door{border:4px solid #6a4a35;border-radius:120px 120px 8px 8px;background:repeating-linear-gradient(90deg,#4a2c1e 0 30px,#40251a 30px 33px);padding:44px 10px 16px;min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;color:#f6e7c4;text-align:center}
+.door svg{width:92px;height:92px}
+.door b{font-size:19px;line-height:1.25}
+.door small{font-weight:700;font-size:14px;color:#ecd4a4;min-height:2.9em}
+.door i{font-style:normal;font-weight:900;font-size:14px;border-radius:8px;padding:3px 10px;background:#1b0d27}
+#gm .door:disabled{cursor:default;filter:saturate(.45) brightness(.72)}
+#gm .door.now{border-color:var(--moon);box-shadow:0 0 30px #f6dc8c88}
+#gm .door.now i{background:var(--moon);color:#2b1a14}
+#gm .door.fin{filter:none;border-color:#6fbf73}.door.fin i{background:#2f7d3b}
+/* 문제 */
+.rhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rhead h2{flex:1}
+.rhead .goal{font-weight:700;font-size:14px;color:var(--soft)}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #8a6233}.dots i.f{background:var(--good);border-color:var(--good)}.dots i.c{background:var(--blood);border-color:var(--blood)}
+.ask{margin:0;font-weight:900;font-size:20px;line-height:1.4;text-wrap:pretty}
+.tale{margin:0;font-weight:500;color:var(--soft)}
+.puz{display:flex;flex-direction:column;gap:11px}
+.multi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.multi.two{grid-template-columns:1fr 1fr}
+#gm .mc{border:2px solid var(--edge);background:var(--paper2);border-radius:10px;padding:10px 12px;font-weight:700;font-size:17px;min-height:54px;text-align:left;display:flex;align-items:center;gap:9px}
+#gm .mc.on{background:#4a1c40;border-color:#4a1c40;color:#fff3d6}
+#gm .mc.bad{background:#ffe3df;border-color:var(--bad);color:var(--ink)}
+#gm .mc.good{background:#dff2d9;border-color:var(--good);color:var(--ink)}
+.mc .n{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #8a6233;display:grid;place-items:center;font-weight:900;font-size:15px}
+.mc.on .n{background:var(--moon);color:#2b1a14;border-color:var(--moon)}
+.item{display:flex;align-items:center;gap:12px;background:var(--paper2);border:2px solid var(--edge);border-radius:10px;padding:7px 12px;justify-content:space-between}
+.item>b{font-size:17px}
+.opts{display:flex;gap:6px;flex:none}
+#gm .op{border:2px solid var(--edge);background:#fff;border-radius:9px;padding:5px 14px;font-weight:700;font-size:16px;min-height:44px}
+#gm .op.on{background:#4a1c40;border-color:#4a1c40;color:#fff3d6}
+.item.bad{border-color:var(--bad);background:#ffe3df}.item.good{border-color:var(--good);background:#dff2d9}
+.graves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.graves .item{flex-direction:column;background:#d3cfd8;border-color:#8c8596;border-radius:90px 90px 6px 6px;padding:40px 12px 12px;min-height:212px;text-align:center}
+.graves .item>b{font-size:16px}
+.graves .item.bad{background:#ffd4ce;border-color:var(--bad)}.graves .item.good{background:#d3efcd;border-color:var(--good)}
+.fig{background:#fffdf6;border:2px solid var(--edge);border-radius:10px;padding:6px}
+.fig svg{display:block;width:100%;height:auto;max-height:250px}
+.fig>b{display:block;text-align:center;font-size:17px;line-height:1.2}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#gm .pc{border:3px solid var(--edge);background:#fffdf6;border-radius:12px;padding:6px 8px;font-weight:700;font-size:16px}
+#gm .pc.bad{border-color:var(--bad);background:#ffe3df}#gm .pc.good{border-color:var(--good)}
+.pc svg{display:block;width:100%;height:auto;max-height:210px}
+.spot{cursor:pointer}.spot:hover{filter:brightness(1.12)}.spot:focus{outline:none}.spot:focus-visible{outline:3px solid #58c4ff}
+.slots{display:flex;flex-direction:column;gap:9px;font-weight:700;font-size:18px;background:var(--paper2);border:2px solid var(--edge);border-radius:10px;padding:14px}
+.slots p{margin:0;line-height:2.4}
+#gm .sl{display:inline-block;min-width:118px;min-height:42px;border:2px dashed #8a6233;border-radius:9px;background:#fff;font-weight:900;padding:2px 10px;line-height:1.5;vertical-align:middle}
+#gm .sl.f{border-style:solid;background:#4a1c40;color:#fff3d6}#gm .sl.bad{background:#ffe3df;color:var(--bad);border-color:var(--bad)}#gm .sl.good{background:#dff2d9;color:var(--good);border-color:var(--good)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#gm .chip{border:2px solid var(--edge);background:var(--paper2);border-radius:9px;padding:6px 16px;font-weight:700;font-size:17px;min-height:46px}
+#gm .chip:disabled{opacity:.35}
+.lab{display:flex;flex-direction:column;gap:12px}
+.lab label{display:grid;grid-template-columns:1fr auto;font-weight:700;gap:0 8px}
+.lab input{grid-column:1/-1;width:100%;height:34px;accent-color:var(--blood);margin:0}
+.lab output{color:var(--blood);font-weight:900}
+.chk{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap}
+#gm .hintb{border:2px solid #8a6233;background:transparent;border-radius:12px;padding:4px 14px 4px 8px;min-height:48px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.hintb svg{width:34px;height:34px}
+.msg{margin:0;text-align:center;font-weight:700}.msg:empty{display:none}
+.msg.no{color:var(--bad)}
+.tip{margin:0;background:#e9dcf2;border-left:0;border-radius:10px;padding:9px 14px;font-weight:700}
+.why{background:#dff2d9;border:2px solid var(--good);border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+.why p{margin:0;font-weight:500}.why p b{color:var(--good)}
+#gm .why .go{flex:none;align-self:auto}
+/* 성문 */
+.dials{display:flex;gap:14px;justify-content:center}
+.dial{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:14px}
+.dial span{width:78px;background:#1b0d27;color:var(--moon);border-radius:10px;font-weight:900;font-size:46px;line-height:1.4;text-align:center}
+#gm .dial button{width:78px;height:44px;border:2px solid #8a6233;background:var(--paper2);border-radius:10px;font-weight:900}
+.wingrid{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.time{font-weight:900;font-size:60px;line-height:1;color:var(--blood);font-variant-numeric:tabular-nums}
+.recap{border-collapse:collapse;width:100%;font-size:16px}.recap th,.recap td{border-top:2px solid var(--edge);padding:7px 8px;text-align:left}.recap th{white-space:nowrap}
+/* 놀이 방법 */
+#how{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:#140a1fdd;padding:16px}
+#how[hidden]{display:none!important}
+.hbox{background:var(--paper);border:3px solid #8a6233;border-radius:14px;padding:18px 24px;max-width:600px;width:100%;font-family:"Noto Sans KR",sans-serif;color:var(--ink)}
+.hbox ol{margin:12px 0;padding-left:1.4em;font-size:17px;line-height:1.6;font-weight:500}
+#howgo{display:block;margin:6px auto 0;font:900 19px "Noto Sans KR",sans-serif;padding:11px 40px;border:0;border-radius:12px;background:var(--blood);color:#fff;cursor:pointer}
+#swarm{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
+#swarm .bat{animation:rush 1.5s ease-in var(--w,0s) 1 both;left:50%;top:60%;width:70px}
+@keyframes rush{0%{transform:translate(-50%,0) scale(.2);opacity:0}15%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.9);opacity:.9}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(max-width:760px){
+ .rw{grid-template-columns:1fr;gap:12px}
+ .side{display:grid;grid-template-columns:84px 1fr;gap:6px 10px;align-items:center}.ch{width:84px;margin:0}.bubble{min-height:5em;font-size:14px;padding:8px 10px}
+ .inv,.stats,.side .row{grid-column:1/-1}.inv{display:flex;align-items:center;gap:10px;padding:4px 10px}.inv small{flex:none}.digits{flex:1;margin:0}.digits span{font-size:18px}
+ .rw.play{gap:9px}.rw.play .inv,.rw.play .side .row{display:none}.rw.play .side{grid-template-columns:62px 1fr;gap:3px 8px}.rw.play .ch{width:62px}.rw.play .bubble{min-height:0;font-size:13.5px;padding:6px 10px}
+ .rhead{gap:0 10px}.rhead h2{white-space:nowrap}.rhead .goal{order:3;flex-basis:100%;font-size:13px}.tale{font-size:14.5px}
+ .paper{padding:10px 12px;gap:8px}.puz{gap:7px}h2.disp{font-size:34px}.ask{font-size:18px}
+ .open{grid-template-columns:1fr;padding:0 6px}.open h1{font-size:80px}.open .big{width:210px;margin:0 auto;order:-1}.open p{font-size:16px}
+ .doors{grid-template-columns:1fr 1fr;gap:10px}#gm .door{min-height:215px;padding:26px 8px 10px}.door svg{width:66px;height:66px}.door b{font-size:16px}
+ .multi,.multi.two{grid-template-columns:1fr 1fr}.multi.one{grid-template-columns:1fr}#gm .mc{font-size:15px;padding:8px}
+ .item{flex-direction:column;align-items:stretch;gap:5px;padding:7px 9px}.item>b{font-size:15.5px}.item .opts .op{flex:1}#gm .op{padding:4px 6px;font-size:15px}
+ .graves{grid-template-columns:1fr 1fr;gap:8px}.graves .item{min-height:170px;padding:26px 9px 9px;border-radius:70px 70px 6px 6px;align-items:center}.graves .item>b{font-size:14.5px}.graves .opts{width:100%}
+ .pair{grid-template-columns:1fr;gap:8px}.fig svg{max-height:190px}.why{flex-direction:column;align-items:stretch;gap:8px}#gm .why .go{align-self:center}
+ .three{gap:6px}#gm .pc{padding:4px;font-size:14px}.slots{font-size:16px;padding:8px 10px}#gm .sl{min-width:92px}
+ .lab{gap:4px}.wingrid{grid-template-columns:1fr;gap:8px;text-align:center}.recap{font-size:14px}.time{font-size:46px}.dial span,#gm .dial button{width:66px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#swarm{display:none}.bat{left:auto;right:12%}}
+</style>
+</head>
+<body>
+<main id="gm">
+  <section id="s-cas"><div class="rw solo" id="rw" data-keep>
+    <div class="side">
+      <div class="ch" id="ch"></div>
+      <div class="bubble" id="say" aria-live="polite"></div>
+      <div class="inv"><small>모은 비밀번호</small><div class="digits" id="digits"></div></div>
+      <div class="stats"><span>시간 <b id="tm">0:00</b></span><span>힌트 <b id="hn">0</b></span><span>실수 <b id="xn">0</b></span></div>
+      <div class="row"><button class="btn" id="howbtn">놀이 방법</button><button class="btn" id="snd">소리 켬</button></div>
+    </div>
+    <div>
+      <div class="view open" id="v-start">
+        <div><h1>공포의 성<br>방탈출</h1>
+          <div class="sub">5단원 식물과 에너지 · 광합성과 호흡</div>
+          <p>햇빛을 싫어하는 드라큘라 백작이 성의 창문을 모두 막았어요. 온실의 식물은 시들고 성문도 잠겼어요. 방 네 개를 통과해 비밀번호를 모으고, 아침 해가 뜨는 성문 밖으로 탈출하세요!</p>
+          <p id="bestline"></p>
+          <div class="acts"><button class="go" id="start">성으로 들어가기</button><button class="go" id="resume" hidden>이어서 하기</button></div></div>
+        <div class="big" id="bigd"></div>
+      </div>
+      <div class="view mapv" id="v-map" hidden>
+        <h2 class="disp">어두운 복도</h2><p id="mapmsg"></p>
+        <div class="doors" id="doors"></div>
+      </div>
+      <div class="view paper" id="v-room" hidden></div>
+    </div>
+  </div></section>
+</main>
+<div id="how" class="celebrate" hidden><div class="hbox" role="dialog" aria-modal="true" aria-labelledby="howt"><h2 class="disp" id="howt">놀이 방법</h2><ol>
+  <li>방 4개를 <b>1단계부터 차례로</b> 통과해요. 방마다 문제가 3~4개 있어요.</li>
+  <li>방을 통과하면 비밀번호 숫자를 하나 얻어요.</li>
+  <li>숫자 4개를 성문에 맞추면 탈출 성공!</li>
+  <li>틀리면 <b>10초</b>, 거미에게 힌트를 물으면 <b>30초</b>가 더해져요.</li></ol><button id="howgo">알겠어요</button></div></div>
+<div id="swarm" class="celebrate" aria-hidden="true"></div>
+<script type="module">
+import { run } from "./core.js";
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,DEMO=new URLSearchParams(location.search).get('demo')==='1';
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 그림: 드라큘라, 박쥐, 거미, 거미줄 ---------- */
+function drac(m='calm'){
+  const eye=m==='shock'?'<circle cx="83" cy="84" r="10" fill="#fffbe0"/><circle cx="117" cy="84" r="10" fill="#fffbe0"/><circle cx="83" cy="84" r="3.4" fill="#b81f38"/><circle cx="117" cy="84" r="3.4" fill="#b81f38"/>'
+    :m==='laugh'?'<path d="M73 88Q83 76 93 88M107 88Q117 76 127 88" fill="none" stroke="#7a1022" stroke-width="4" stroke-linecap="round"/>'
+    :'<path d="M72 80Q84 78 94 88Q82 94 72 80ZM128 80Q116 78 106 88Q118 94 128 80Z" fill="#fff3b0"/><circle cx="84" cy="85" r="3.6" fill="#b81f38"/><circle cx="116" cy="85" r="3.6" fill="#b81f38"/>';
+  const brow=m==='shock'?'<path d="M70 68Q82 58 94 66M130 68Q118 58 106 66" stroke="#160b1c" stroke-width="5" fill="none" stroke-linecap="round"/>':'<path d="M68 70L95 79M132 70L105 79" stroke="#160b1c" stroke-width="5.5" stroke-linecap="round"/>';
+  const mouth=m==='laugh'?'<path d="M78 107Q100 112 122 107Q118 133 100 133Q82 133 78 107Z" fill="#5a0c1c"/><path d="M84 108.500l4 10 4-9ZM108 109.500l4 9 4-10Z" fill="#fff"/><path d="M89 128q11-8 22 0q-11 7-22 0z" fill="#d8475c"/>'
+    :m==='shock'?'<ellipse cx="100" cy="117" rx="9" ry="12" fill="#5a0c1c"/><path d="M93 109l3 8 3-9ZM101 108l3 9 3-8Z" fill="#fff"/>'
+    :'<path d="M80 110Q100 120 122 106" stroke="#7a1022" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M87 113l3.500 10 4-8ZM108 114.500l4 8 3-11Z" fill="#fff"/>';
+  return `<svg viewBox="0 0 200 214" aria-hidden="true">
+  <path d="M8 214Q26 160 34 128Q12 92 16 48Q42 92 74 112H126Q158 92 184 48Q188 92 166 128Q174 160 192 214Z" fill="#160b1c"/>
+  <path d="M24 72Q46 104 76 118L58 214H34Q44 158 46 126Q28 100 24 72ZM176 72Q154 104 124 118L142 214H166Q156 158 154 126Q172 100 176 72Z" fill="#b81f38"/>
+  <path d="M72 128H128L140 214H60Z" fill="#3a1f4d"/><path d="M84 132H116L108 184L100 194L92 184Z" fill="#f7f0e2"/><path d="M100 144v40M92 152q8 6 16 0M93 166q7 6 14 0" stroke="#d9cdb8" stroke-width="2.500" fill="none"/>
+  <path d="M60 78L42 56L58 104ZM140 78L158 56L142 104Z" fill="#cfd9cf" stroke="#8fa093" stroke-width="2"/>
+  <path d="M58 70Q58 128 100 146Q142 128 142 70Q142 28 100 28Q58 28 58 70Z" fill="#dfe8dc"/>
+  <path d="M64 100Q72 128 100 142Q128 128 136 100Q124 124 100 132Q76 124 64 100Z" fill="#b9c8bb" opacity=".7"/>
+  <path d="M55 86Q42 14 100 12Q158 14 145 86Q140 56 124 48Q110 50 100 70Q90 50 76 48Q60 56 55 86Z" fill="#160b1c"/><path d="M72 30Q86 20 104 21" stroke="#5a4470" stroke-width="4" fill="none" stroke-linecap="round"/>
+  ${brow}${eye}<path d="M99 88L94 102Q100 106 105 101" stroke="#8fa093" stroke-width="2.500" fill="none" stroke-linecap="round"/>${mouth}
+  <circle cx="100" cy="140" r="8" fill="#f6dc8c" stroke="#a87b2a" stroke-width="2"/><circle cx="100" cy="140" r="4" fill="#b81f38"/></svg>`;
+}
+const BAT=(c='#0c0613')=>`<svg viewBox="0 0 100 50" aria-hidden="true"><path class="wing l" d="M46 24Q34 2 4 6Q12 14 10 28Q18 22 25 32Q31 24 38 34Q42 30 46 34Z" fill="${c}"/><path class="wing r" d="M54 24Q66 2 96 6Q88 14 90 28Q82 22 75 32Q69 24 62 34Q58 30 54 34Z" fill="${c}"/><path d="M42 14L44 5L49 11H51L56 5L58 14Q62 30 50 42Q38 30 42 14Z" fill="${c}"/><circle cx="47" cy="17" r="1.800" fill="#ff5a5f"/><circle cx="53" cy="17" r="1.800" fill="#ff5a5f"/></svg>`;
+const SPIDER='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 0V20" stroke="#6b5140" stroke-width="1.500"/><g stroke="#241030" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 34L10 26L5 32M21 38L8 38L4 46M22 42L12 48L12 56M38 34L50 26L55 32M39 38L52 38L56 46M38 42L48 48L48 56"/></g><circle cx="30" cy="40" r="12" fill="#241030"/><circle cx="30" cy="27" r="8" fill="#3d1d49"/><circle cx="27" cy="27" r="2.600" fill="#fff"/><circle cx="33" cy="27" r="2.600" fill="#fff"/><circle cx="27.500" cy="27.500" r="1.200"/><circle cx="32.500" cy="27.500" r="1.200"/><path d="M27 38l3 3 3-3M27 44l3 3 3-3" stroke="#f6dc8c" stroke-width="2" fill="none"/></svg>';
+const WEB=(()=>{const A=[0,18,36,54,72,90],pt=(r,d)=>[r*Math.cos(d*Math.PI/180),r*Math.sin(d*Math.PI/180)].map(v=>v.toFixed(1)).join(' ');
+  let d=A.map(a=>`M0 0L${pt(a%36?205:228,a)}`).join('');
+  [45,82,120,160,196].forEach(r=>{for(let i=0;i<5;i++)d+=`M${pt(r,A[i])}Q${pt(r*.86,A[i]+9)} ${pt(r,A[i+1])}`});
+  return `<svg viewBox="0 0 230 230" aria-hidden="true"><path d="${d}" fill="none" stroke="#efe3ff" stroke-width="1.600"/></svg>`})();
+const LAND=`<svg class="land" viewBox="0 0 1366 648" preserveAspectRatio="xMidYMax slice"><g id="moon"><circle cx="1130" cy="120" r="86" fill="#f6dc8c" opacity=".14"/><circle cx="1130" cy="120" r="62" fill="#f6dc8c"/><g fill="#e2c26c"><circle cx="1110" cy="104" r="11"/><circle cx="1148" cy="138" r="15"/><circle cx="1146" cy="92" r="6"/></g></g><g id="sun"><circle cx="1000" cy="420" r="210" fill="#fff0b0" opacity=".35"/><circle cx="1000" cy="420" r="120" fill="#fff0b0"/></g>
+<path d="M0 648V470Q160 420 320 480T660 500T1040 470T1366 440V648Z" fill="#1d0e2a"/>
+<path d="M880 648V400L910 340L940 400V440H990V330L1022 262L1054 330V400H1090V280L1130 196L1170 280V430H1210V360L1238 306L1266 360V648Z" fill="#0f0718"/><g fill="#ffb84d"><path d="M1122 320v-16q8-12 16 0v16zM1015 370v-14q7-10 14 0v14zM904 430v-12q6-9 12 0v12zM1232 392v-12q6-9 12 0v12z"/></g>
+<g stroke="#0f0718" fill="none" stroke-linecap="round"><path d="M70 648Q86 520 70 420M76 530Q40 480 20 474M76 500Q120 450 150 446M72 450Q50 410 52 380M118 464Q128 430 122 410" stroke-width="12"/></g></svg>`;
+const DOORPIC=[
+ '<svg viewBox="0 0 92 92"><path d="M30 58H62L57 86H35Z" fill="#b5673a"/><path d="M46 58Q44 36 28 26" stroke="#8a9a4a" stroke-width="4" fill="none"/><path d="M28 26Q12 22 12 38Q24 42 28 26ZM42 40Q58 28 66 40Q54 52 42 40Z" fill="#a8a24c"/></svg>',
+ '<svg viewBox="0 0 92 92"><path d="M38 12H54V36L74 74Q78 84 66 84H26Q14 84 18 74L38 36Z" fill="#cfe8ee" opacity=".9"/><path d="M30 54H62L72 74Q75 81 66 81H26Q17 81 20 74Z" fill="#4b3bb0"/><path d="M34 12H58" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="66" r="4" fill="#9d8ff0"/><circle cx="54" cy="72" r="3" fill="#9d8ff0"/></svg>',
+ `<svg viewBox="-4 -22 108 92">${BAT('#0c0613').replace(/<\/?svg[^>]*>/g,'')}<path d="M10 58h80" stroke="#c9ab77" stroke-width="5" stroke-linecap="round"/></svg>`,
+ '<svg viewBox="0 0 92 92"><path d="M30 6H62L76 30L62 88H30L16 30Z" fill="#6d2f22" stroke="#d6a657" stroke-width="4"/><path d="M46 24V62M34 36H58" stroke="#d6a657" stroke-width="6" stroke-linecap="round"/></svg>'];
+
+/* ---------- 소리 ---------- */
+let ac=null,soundOn=true;
+function tone(fr,at=0,d=.15,type='sine',v=.12,to){if(!soundOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SFX={tap:()=>tone(420,0,.06,'triangle',.07),ok:()=>{[392,494,587].forEach((f,i)=>tone(f,i*.09,.22,'triangle',.12))},no:()=>{[196,185,165,139].forEach((f,i)=>tone(f,i*.13,.16,'sawtooth',.05))},
+ door:()=>{tone(70,0,.7,'sawtooth',.06,150);tone(330,.55,.4,'triangle',.1)},win:()=>{[262,330,392,523,659,784].forEach((f,i)=>tone(f,i*.13,.45,'triangle',.13))}};
+
+/* ---------- 문제에 쓰는 그림 ---------- */
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="15" font-weight="700" text-anchor="middle" fill="#2b1a14" ${o}>${t}</text>`;
+const graph=(d,x,y,extra='')=>`<svg viewBox="0 0 240 170" role="img" aria-label="${y}와 ${x}의 관계 그래프"><path d="M34 12V136H228" fill="none" stroke="#2b1a14" stroke-width="2.500"/><path d="${d}" fill="none" stroke="#b81f38" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${extra}${T(132,160,x)}<text x="16" y="76" font-size="15" font-weight="700" text-anchor="middle" fill="#2b1a14" transform="rotate(-90 16 76)">${y}</text></svg>`;
+const SENSOR=`<svg viewBox="0 0 330 200" role="img" aria-label="시간에 따른 이산화 탄소 농도 그래프. 가는 낮아지고 나는 높아진다"><path d="M44 12V160H312" fill="none" stroke="#2b1a14" stroke-width="2.500"/><path d="M44 86Q160 104 284 142" fill="none" stroke="#2f7d3b" stroke-width="5" stroke-linecap="round"/><path d="M44 86Q160 72 284 36" fill="none" stroke="#6a3fa0" stroke-width="5" stroke-linecap="round"/>${T(300,148,'가','style="fill:#2f7d3b;font-size:20px"')}${T(300,40,'나','style="fill:#6a3fa0;font-size:20px"')}${T(178,186,'시간')}<text x="22" y="88" font-size="15" font-weight="700" text-anchor="middle" fill="#2b1a14" transform="rotate(-90 22 88)">이산화 탄소 농도</text></svg>`;
+const sprig=(c,id)=>`<g class="${id}" fill="${c}" stroke="#7d8468" stroke-width="1.500"><path d="M100 150V56" stroke="#8b9270" stroke-width="5"/>${[60,82,104,126].map(y=>`<ellipse cx="76" cy="${y}" rx="24" ry="8" transform="rotate(20 76 ${y})"/><ellipse cx="124" cy="${y}" rx="24" ry="8" transform="rotate(-20 124 ${y})"/>`).join('')}</g>`;
+const LEAFCARD=foil=>`<svg viewBox="0 0 330 190" aria-hidden="true"><g transform="translate(-14 4)"><rect x="52" y="24" width="60" height="150" rx="28" fill="${foil?'#b9bcc6':'#dff3fb'}" stroke="#5c6470" stroke-width="3"/>${foil?'<path d="M60 50l44 14M60 86l44-10M60 112l44 16M62 146l40-8" stroke="#8d919e" stroke-width="3"/>':'<g stroke="#2f7d3b" stroke-width="4" fill="none"><path d="M82 164V56M82 74l-16-10M82 74l16-10M82 98l-16-10M82 98l16-10M82 122l-16-10M82 122l16-10M82 146l-16-10M82 146l16-10"/></g>'}<rect x="58" y="10" width="48" height="18" rx="4" fill="#6b4a35"/></g><path d="M112 96h34m-10-8l10 8-10 8" stroke="#2b1a14" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(138 -6)"><ellipse cx="100" cy="104" rx="84" ry="78" fill="#eef4f7" stroke="#9fb0ba" stroke-width="3"/>${sprig('#f1efd6','leafy')}</g></svg>`;
+const CELL=`<svg viewBox="0 0 560 250" role="group" aria-label="식물 세포 그림"><rect class="spot" data-s="세포벽" tabindex="0" role="button" aria-label="바깥쪽 두꺼운 벽" x="14" y="10" width="532" height="230" rx="30" fill="#8fb35a"/><rect x="32" y="27" width="496" height="196" rx="22" fill="#f3f8dc"/><rect x="180" y="62" width="210" height="112" rx="46" fill="#cfe9f5" class="spot" data-s="액포" tabindex="0" role="button" aria-label="가운데 큰 주머니"/>
+<g class="spot" data-s="핵" tabindex="0" role="button" aria-label="둥근 보라색 부분"><circle cx="104" cy="126" r="42" fill="#a07cc5"/><circle cx="114" cy="118" r="14" fill="#6a3fa0"/></g>
+${[[250,45,0],[420,60,18],[470,150,-60],[330,200,0]].map(([x,y,r])=>`<g class="spot" data-s="엽록체" tabindex="0" role="button" aria-label="초록색 알갱이" transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="37" ry="16" fill="#3f9a3c" stroke="#236225" stroke-width="3"/><path d="M-22-5v10M-14-7v14M-2-7v14M6-7v14M18-5v10" stroke="#1d5a20" stroke-width="4"/></g>`).join('')}
+${[[190,200,-8],[440,112,30]].map(([x,y,r])=>`<g class="spot" data-s="마이토콘드리아" tabindex="0" role="button" aria-label="주황색 알갱이" transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="30" ry="14" fill="#f0a35a" stroke="#a85a1d" stroke-width="3"/><path d="M-20 0l7-7 7 13 7-13 7 13 7-12 6 7" fill="none" stroke="#a85a1d" stroke-width="2.500"/></g>`).join('')}</svg>`;
+const DARKBOX=`<svg viewBox="0 0 330 200" role="img" aria-label="어둠상자 속 밀폐 용기에 시금칫잎과 이산화 탄소 센서가 있다"><rect x="8" y="8" width="314" height="184" rx="10" fill="#241030"/><rect x="70" y="62" width="150" height="112" rx="12" fill="#5d5670" stroke="#cfc3e6" stroke-width="3"/><g fill="#4f8a4a" stroke="#2c5a2c" stroke-width="2"><ellipse cx="110" cy="146" rx="28" ry="12" transform="rotate(-14 110 146)"/><ellipse cx="152" cy="152" rx="30" ry="12"/><ellipse cx="188" cy="142" rx="24" ry="11" transform="rotate(18 188 142)"/></g><rect x="136" y="36" width="20" height="60" rx="5" fill="#e6e0f2"/><path d="M146 36Q150 18 236 26" stroke="#e6e0f2" stroke-width="4" fill="none"/><g font-size="15" font-weight="700" fill="#f6e7c4"><text x="232" y="52">이산화</text><text x="232" y="70">탄소 센서</text><text x="232" y="128">시금칫잎</text><text x="20" y="34">어둠상자</text></g></svg>`;
+
+/* ---------- 네 방 (비상교육 중학교 과학 2, Ⅴ 식물과 에너지 166~179쪽) ---------- */
+const ROOMS=[
+ {name:'시든 온실',goal:'광합성을 위해 필요한 것',q:[
+  {tale:'거미줄 덮인 가마솥에 ‘광합성 수프’라고 적혀 있다.',ask:'식물이 광합성을 하는 데 필요한 것 세 가지를 솥에 넣어라.',
+   type:'multi',list:[['빛에너지',1],['이산화 탄소',1],['물',1],['산소',0],['흙',0],['포도당',0]],
+   hint:'헬몬트의 버드나무는 5년 동안 크게 자랐지만 흙은 거의 줄지 않았어. 산소와 포도당은 광합성으로 만들어지는 것이야.',
+   why:'광합성은 <b>이산화 탄소와 물</b>을 원료로 <b>빛에너지</b>를 이용해 일어나요.'},
+  {tale:'온실 관리인의 낡은 수첩이 찢어져 있다.',ask:'광합성에 필요한 것들은 식물에게 어떻게 들어올까? 알맞게 이어라.',
+   type:'items',opts:['공기에서','뿌리로','햇빛에서'],list:[['이산화 탄소',0],['물',1],['빛에너지',2]],
+   hint:'화분에 물을 줄 때 어디에 부을까? 이산화 탄소는 기체야.',
+   why:'이산화 탄소는 <b>공기</b>에서, 물은 <b>뿌리</b>로 흡수하고, 빛에너지는 <b>햇빛</b>에서 얻어요. 이산화 탄소와 물은 원료이고, 빛은 원료 물질이 아니라 에너지예요.'},
+  {tale:'돋보기를 대자 벽화 속 식물 세포가 꿈틀거린다.',ask:'광합성이 일어나는 곳을 찾아 눌러라.',type:'cell',
+   hint:'식물의 잎이 초록색으로 보이는 까닭과 관계있는 알갱이야.',
+   why:'광합성은 식물 세포의 <b>엽록체</b>에서 일어나요. 주황색 알갱이는 주로 호흡이 일어나는 마이토콘드리아예요.'},
+  {tale:'시금칫잎을 넣은 밀폐 용기에서 이산화 탄소 농도를 두 번 쟀다. 한 번은 엘이디등을 켜고, 한 번은 껐다.',ask:'엘이디등을 켰을 때의 그래프와 그 까닭은?',
+   type:'choice',fig:SENSOR,list:[['가, 광합성에 이산화 탄소가 쓰여서',1],['가, 호흡으로 이산화 탄소가 나와서',0],['나, 광합성으로 이산화 탄소가 만들어져서',0],['나, 빛이 이산화 탄소로 바뀌어서',0]],
+   hint:'빛이 있으면 광합성이 활발해져. 광합성의 원료가 되는 기체는 줄어들까, 늘어날까?',
+   why:'엘이디등을 켜면 광합성이 일어나 <b>이산화 탄소를 사용</b>하므로 농도가 낮아져요. 그래서 이산화 탄소가 광합성에 필요하다는 것을 알 수 있어요.'}]},
+ {name:'연금술 실험실',goal:'광합성의 결과 만들어지는 것',q:[
+  {tale:'백작의 비밀 노트에 빈칸이 있다.',ask:'알맞은 말을 골라 빈칸을 채워라.',
+   type:'slots',text:['광합성으로 처음 만들어지는 양분은 [0]이다.','광합성 과정에서 발생하는 기체는 [1]이다.','대부분의 식물은 이 양분을 [2]로 바꾸어 잎에 저장한다.'],ans:['포도당','산소','녹말'],extra:['이산화 탄소','단백질'],
+   hint:'처음 만들어지는 양분은 ‘포도’라는 말이 들어가. 잎에 저장하는 것은 감자에도 많은 양분이야.',
+   why:'광합성으로 <b>포도당</b>이 만들어지고 <b>산소</b>가 발생해요. 포도당은 <b>녹말</b>로 바뀌어 잎에 저장돼요.'},
+  {tale:'흩어진 실험 카드를 바로 놓아야 서랍이 열린다.',ask:'광합성으로 녹말이 만들어졌는지 확인하는 순서대로 눌러라.',
+   type:'order',list:['검정말을 햇빛이 잘 비치는 곳에 둔다','물을 버리고 에탄올에 넣어 물중탕한다','탈색된 잎을 페트리 접시에 올려놓는다','녹말 검출 용액을 떨어뜨린다','잎의 색 변화를 관찰한다'],
+   hint:'먼저 광합성을 하게 해야 해. 그다음 초록색을 빼야(탈색) 색 변화가 잘 보이지.',
+   why:'<b>에탄올에 넣어 물중탕</b>하면 엽록체가 탈색되어, 녹말 검출 용액을 떨어뜨렸을 때 색 변화를 잘 볼 수 있어요.'},
+  {tale:'햇빛이 드는 곳에 두었던 두 시험관의 검정말을 탈색했다. 하나는 알루미늄 포일로 감쌌던 것이다.',ask:'녹말 검출 용액을 떨어뜨리면 청람색으로 변하는 잎은?',
+   type:'leaf',hint:'포일은 빛을 막아. 빛을 받지 못하면 광합성을 할 수 있을까?',
+   why:'빛을 받은 검정말만 광합성을 해서 <b>녹말</b>이 만들어졌어요. 녹말은 아이오딘-아이오딘화 칼륨 용액(녹말 검출 용액)과 만나면 <b>청람색</b>이 돼요.'}]},
+ {name:'박쥐 탑',goal:'광합성에 영향을 미치는 환경요인',q:[
+  {tale:'박쥐들이 환경요인이 적힌 쪽지를 물고 있다.',ask:'광합성에 영향을 미치는 환경요인 세 가지를 골라라.',
+   type:'multi',list:[['빛의 세기',1],['이산화 탄소의 농도',1],['온도',1],['화분의 색깔',0],['박쥐 울음소리',0],['달의 모양',0]],
+   hint:'스마트팜에서 딸기가 잘 자라게 하려고 조절하는 것을 떠올려 봐.',
+   why:'광합성은 <b>빛의 세기, 이산화 탄소의 농도, 온도</b> 등의 영향을 받아요.'},
+  {tale:'탑의 벽에 그래프 세 개가 새겨져 있다. 세로축은 모두 광합성량이다.',ask:'각 환경요인에 알맞은 그래프를 골라라.',
+   type:'items',figs:[['가','M34 130Q74 40 118 38H222'],['나','M34 126Q110 96 158 32Q176 26 186 60L200 130'],['다','M34 40Q120 60 222 128']],opts:['가','나','다'],list:[['빛의 세기',0],['이산화 탄소의 농도',0],['온도',1]],
+   hint:'두 가지는 같은 모양이야. 하나만 너무 높아지면 광합성량이 급격히 줄어들어.',
+   why:'빛의 세기와 이산화 탄소의 농도는 <b>어느 정도 이상이면 더 증가하지 않고</b>, 온도는 <b>일정 온도 이상에서 급격히 감소</b>해요.'},
+  {tale:'탑 꼭대기까지 자라야 할 포도 덩굴이 잠들어 있다.',ask:'환경요인 세 가지를 조절해 광합성량을 90 이상으로 만들어라.',type:'lab',
+   hint:'빛과 이산화 탄소는 넉넉하게! 온도는 35 °C 근처가 알맞고, 더 높이면 뚝 떨어져.',
+   why:'환경요인이 <b>모두 알맞게 유지될 때</b> 광합성이 활발해요. 하나라도 부족하면 광합성량이 줄어들어요.'},
+  {tale:'‘빛의 세기가 셀수록 광합성이 활발할 것이다.’ 이 가설을 확인할 실험을 설계한다.',ask:'다르게 할 조건과 같게 할 조건을 나누어라.',
+   type:'items',opts:['다르게','같게'],list:[['엘이디등 빛의 세기',0],['시금칫잎의 양',1],['용기 안의 온도',1],['산소 농도를 재는 시간',1]],
+   hint:'알아보려는 조건 한 가지만 다르게 하고 나머지는 모두 같게 해.',
+   why:'알아보려는 조건인 <b>빛의 세기만 다르게</b> 하고, 나머지는 같게 해야 무엇 때문에 결과가 달라졌는지 알 수 있어요.'}]},
+ {name:'백작의 지하 묘지',goal:'식물의 호흡',q:[
+  {tale:'어둠 속에서 식물이 숨을 쉬는 소리가 들린다.',ask:'식물의 호흡 과정을 완성하라.',
+   type:'slots',text:['포도당 + [0] → [1] + 물 + [2]'],ans:['산소','이산화 탄소','에너지'],extra:['녹말','빛에너지'],
+   hint:'호흡은 광합성으로 만든 양분을 분해해서 생명활동에 필요한 것을 얻는 과정이야.',
+   why:'식물은 세포에서 포도당이 <b>산소</b>와 반응해 <b>이산화 탄소</b>와 물로 분해될 때 생명활동에 필요한 <b>에너지</b>를 얻어요.'},
+  {tale:'빛이 전혀 들지 않는 상자에 시금칫잎이 갇혀 있다.',ask:'시간이 지나면 상자 속 이산화 탄소 농도는 어떻게 될까?',
+   type:'graphs',fig:DARKBOX,list:[['높아진다','M34 104Q120 92 214 34',1],['낮아진다','M34 34Q120 52 214 116',0],['변하지 않는다','M34 74H214',0]],
+   hint:'빛이 없으면 광합성은 하지 못하지만, 호흡은 계속해.',
+   why:'빛이 없으면 호흡만 일어나 <b>산소를 흡수하고 이산화 탄소를 내보내요</b>. 그래서 이산화 탄소 농도는 높아지고 산소 농도는 낮아져요.'},
+  {tale:'백작이 묻는다. “식물은 낮과 밤에 어떤 기체를 내보내느냐?”',ask:'빛이 강한 한낮과 깜깜한 밤, 식물의 기체 출입을 골라라.',
+   type:'items',opts:['흡수','방출'],keep:1,list:[['☀️ 한낮의 이산화 탄소',0],['☀️ 한낮의 산소',1],['🌙 밤의 이산화 탄소',1],['🌙 밤의 산소',0]],
+   hint:'한낮에는 광합성이 호흡보다 활발하고, 밤에는 호흡만 해.',
+   why:'한낮에도 호흡을 하지만 <b>광합성이 더 활발해서</b> 이산화 탄소를 흡수하고 산소를 내보내요. 밤에는 <b>호흡만</b> 해서 반대가 돼요.'},
+  {tale:'묘비에 새겨진 말 가운데 거짓이 숨어 있다.',ask:'맞으면 O, 틀리면 X를 새겨라.',
+   type:'items',cls:'graves',opts:['O','X'],list:[['식물은 밤에만 호흡한다',1],['호흡은 뿌리, 줄기, 잎의 살아 있는 세포에서 일어난다',0],['호흡은 주로 마이토콘드리아에서 일어난다',0],['호흡은 빛에너지를 흡수해 양분을 만드는 과정이다',1]],
+   hint:'살아가려면 에너지가 항상 필요해. 빛에너지로 양분을 만드는 것은 어떤 과정이었지?',
+   why:'호흡은 <b>빛이 있을 때나 없을 때나 항상</b>, 살아 있는 모든 세포에서 일어나요. 빛에너지를 흡수해 양분을 만드는 것은 광합성이에요.'}]}
+];
+const TAUNT=['크크크, 그것도 모르느냐?','틀렸다! 내 박쥐들이 신났구나.','그 정도로는 못 나간다!','아침은 오지 않을 것이다!'],GROAN=['으윽, 맞히다니!','제법이구나, 꼬마 과학자.','이럴 수가!','햇빛 냄새가 난다… 싫다!'];
+
+/* ---------- 상태 ---------- */
+let G={code:[],st:0,q:0,sec:0,hints:0,wrong:0,hinted:false},on=false;
+const REC={t:0,h:0,x:0},SAVE='castle-run';
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const total=()=>G.sec+G.hints*30+G.wrong*10;
+const keep=()=>{if(!DEMO)try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}};
+const drop=()=>{try{localStorage.removeItem(SAVE)}catch(e){}};
+const saved=()=>{try{const g=JSON.parse(localStorage.getItem(SAVE)||'null');return !DEMO&&g&&Array.isArray(g.code)&&g.code.length===4&&g.st>=0&&g.st<=4?g:null}catch(e){return null}};
+let calm=0;
+function say(html,m='calm'){$('#say').innerHTML=html;$('#ch').innerHTML=drac(m);clearTimeout(calm);if(m!=='calm')calm=setTimeout(()=>{$('#ch').innerHTML=drac()},2600)}
+function inv(){$('#digits').innerHTML=ROOMS.map((_,i)=>i<G.st?`<span>${G.code[i]}</span>`:'<span class="e">?</span>').join('');$('#hn').textContent=G.hints;$('#xn').textContent=G.wrong;$('#tm').textContent=fmt(total())}
+function show(v){['start','map','room'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#rw').classList.toggle('solo',v==='start');$('#rw').classList.toggle('play',v==='room'&&G.st<4)}
+function best(){$('#bestline').innerHTML=REC.t?`<b style="color:#f6dc8c">내 최고 기록 ${fmt(REC.t)}</b>`:'';$('#resume').hidden=!saved()}
+function swarm(n){if(RM)return;const s=$('#swarm');s.innerHTML=Array.from({length:n},()=>{const a=Math.random()*6.283;return `<div class="bat" style="--x:${(Math.cos(a)*75).toFixed(0)}vw;--y:${(Math.sin(a)*85-20).toFixed(0)}vh;--w:${(Math.random()*.35).toFixed(2)}s">${BAT()}</div>`}).join('');clearTimeout(swarm.t);swarm.t=setTimeout(()=>{s.innerHTML=''},2200)}
+setInterval(()=>{if(on&&$('#how').hidden&&!document.hidden){G.sec++;$('#tm').textContent=fmt(total());if(G.sec%5===0)keep()}},1000);
+
+function begin(g){
+  G=g||{code:ROOMS.map(()=>rnd(10)),st:0,q:0,sec:0,hints:0,wrong:0,hinted:false};on=true;document.documentElement.classList.remove('dawn');keep();SFX.door();swarm(12);inv();
+  if(G.st>=4)gateDoor();else map();
+}
+function map(){
+  show('map');const n=G.st;
+  $('#mapmsg').textContent=`${n+1}단계 문이 열려 있어요. 문을 눌러 들어가요.`;
+  $('#doors').innerHTML=ROOMS.map((r,i)=>`<button class="door${i<n?' fin':i===n?' now':''}" data-i="${i}"${i===n?'':' disabled'}>${DOORPIC[i]}<b>${i+1}단계 ${r.name}</b><small>${r.goal}</small><i>${i<n?`숫자 ${G.code[i]}`:i===n?'들어가기':'잠김'}</i></button>`).join('');
+  say(n?`<b>드라큘라 백작</b><br>${n}단계를 뚫다니… 다음 방은 쉽지 않을 것이다.`:'<b>드라큘라 백작</b><br>어서 와라. 내 성에서 나간 학생은 아직 없다. 크크크!',n?'calm':'laugh');
+}
+function room(){
+  const r=ROOMS[G.st],p=r.q[G.q];show('room');inv();
+  $('#v-room').innerHTML=`<div class="rhead"><h2 class="disp">${G.st+1}단계 ${r.name}</h2><span class="goal">${r.goal}</span><span class="dots" role="img" aria-label="${r.q.length}문제 중 ${G.q+1}번째">${r.q.map((_,i)=>`<i class="${i<G.q?'f':i===G.q?'c':''}"></i>`).join('')}</span></div>
+   <p class="tale">${p.tale}</p><p class="ask">${p.ask}</p><div class="puz" id="puz"></div><p class="msg no" id="msg" role="status"></p><p class="tip" id="tip" hidden></p><div class="chk" id="chk"><button class="go" id="okb">확인</button><button class="hintb" id="hintb">${SPIDER}거미에게 힌트 묻기</button></div>`;
+  const tip=()=>{$('#tip').hidden=false;$('#tip').textContent='거미: '+p.hint;$('#hintb').hidden=true};
+  if(G.hinted)tip();
+  $('#hintb').onclick=()=>{SFX.tap();G.hints++;G.hinted=true;keep();inv();tip()};
+  const el=$('#puz');let fin=false;
+  const api={p,el,live:()=>!fin,
+   miss:(m,free)=>{$('#msg').textContent=m;if(free)return;SFX.no();G.wrong++;keep();inv();swarm(5);const v=$('#v-room');v.classList.remove('shake');void v.offsetWidth;v.classList.add('shake');say(`<b>드라큘라 백작</b><br>${pick(TAUNT)}`,'laugh')},
+   check:f=>{$('#okb').onclick=()=>{if(!fin)f()}},noCheck:()=>{$('#okb').hidden=true},
+   done:()=>{if(fin)return;fin=true;SFX.ok();$('#msg').textContent='';$('#tip').hidden=true;
+     const lastQ=G.q===r.q.length-1,digit=G.code[G.st];G.hinted=false;if(lastQ){G.st++;G.q=0}else G.q++;keep();inv();
+     $('#chk').outerHTML=`<div class="why"><p><b>정답!</b> ${p.why}${lastQ?`<br><b>봉인이 풀렸다! 비밀번호 숫자는 ${digit}</b>`:''}</p><button class="go" id="nx">${!lastQ?'다음 문제':G.st>=4?'성문으로':'복도로 나가기'}</button></div>`;
+     say(`<b>드라큘라 백작</b><br>${pick(GROAN)}`,'shock');
+     $('#nx').onclick=()=>{SFX.tap();if(!lastQ)room();else{SFX.door();G.st>=4?gateDoor():map()}};$('#nx').focus({preventScroll:true})}};
+  TYPES[p.type](api);
+  if(G.q===0||!$('#say').innerHTML)say(`<b>드라큘라 백작</b><br>${r.name}에 온 것을 환영한다.`);
+}
+
+/* ---------- 문제 틀 ---------- */
+const TYPES={
+ multi({p,el,live,miss,check,done}){
+  const L=mix(p.list),sel=new Set(),need=L.filter(x=>x[1]).length;
+  el.innerHTML=`<div class="multi">${L.map(([t],i)=>`<button class="mc" data-i="${i}" aria-pressed="false">${t}</button>`).join('')}</div>`;
+  el.onclick=e=>{const b=e.target.closest('.mc');if(!b||!live())return;SFX.tap();const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('on',sel.has(i));b.setAttribute('aria-pressed',sel.has(i));el.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'))};
+  check(()=>{if(sel.size!==need)return miss(`${need}가지를 골라야 해요. 지금 ${sel.size}가지를 골랐어요.`,true);
+   const bad=[...sel].filter(i=>!L[i][1]);if(bad.length){bad.forEach(i=>{sel.delete(i);const b=el.children[0].children[i];b.classList.remove('on');b.classList.add('bad');b.setAttribute('aria-pressed',false)});return miss('빨간 것은 아니에요. 다시 골라 보세요.')}
+   sel.forEach(i=>{const b=el.children[0].children[i];b.classList.remove('on');b.classList.add('good')});done()});
+ },
+ items({p,el,live,miss,check,done}){
+  const L=p.keep?p.list:mix(p.list),ch=L.map(()=>-1);
+  el.innerHTML=(p.figs?`<div class="three">${p.figs.map(([n,d])=>`<div class="fig">${graph(d,'환경요인','광합성량')}<b>(${n})</b></div>`).join('')}</div>`:'')+`<div class="${p.cls||'puz'}" id="its">${L.map(([t],i)=>`<div class="item" data-i="${i}"><b>${t}</b><div class="opts" role="group" aria-label="${t}">${p.opts.map((o,j)=>`<button class="op" data-j="${j}" aria-pressed="false">${o}</button>`).join('')}</div></div>`).join('')}</div>`;
+  const rows=[...el.querySelectorAll('.item')];
+  el.onclick=e=>{const b=e.target.closest('.op');if(!b||!live())return;SFX.tap();const it=b.closest('.item');ch[+it.dataset.i]=+b.dataset.j;it.classList.remove('bad','good');it.querySelectorAll('.op').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})};
+  check(()=>{if(ch.includes(-1))return miss('아직 고르지 않은 것이 있어요.',true);let n=0;rows.forEach((it,i)=>{const g=ch[i]===L[i][1];n+=g;it.classList.toggle('good',g);it.classList.toggle('bad',!g)});n===L.length?done():miss(`${L.length}개 중 ${n}개 맞았어요. 빨간 칸을 다시 골라 보세요.`)});
+ },
+ choice({p,el,live,miss,noCheck,done}){
+  noCheck();const L=mix(p.list);
+  el.innerHTML=`<div class="pair"><div class="fig">${p.fig}</div><div class="multi one" style="grid-template-columns:1fr">${L.map(([t],i)=>`<button class="mc" data-i="${i}">${t}</button>`).join('')}</div></div>`;
+  el.onclick=e=>{const b=e.target.closest('.mc');if(!b||!live()||b.classList.contains('bad'))return;if(L[+b.dataset.i][1]){b.classList.add('good');done()}else{b.classList.add('bad');miss('아니에요. 다른 답을 골라 보세요.')}};
+ },
+ graphs({p,el,live,miss,noCheck,done}){
+  noCheck();const L=mix(p.list);
+  el.innerHTML=`<div class="fig" style="max-width:330px;align-self:center;width:100%">${p.fig}</div><div class="three">${L.map(([t,d],i)=>`<button class="pc" data-i="${i}">${graph(d,'시간','농도')}${t}</button>`).join('')}</div>`;
+  el.onclick=e=>{const b=e.target.closest('.pc');if(!b||!live()||b.classList.contains('bad'))return;if(L[+b.dataset.i][2]){b.classList.add('good');done()}else{b.classList.add('bad');miss('아니에요. 어둠 속에서 식물이 하는 일을 생각해 보세요.')}};
+ },
+ leaf({el,live,miss,noCheck,done}){
+  noCheck();const L=mix([0,1]);
+  el.innerHTML=`<div class="multi two">${L.map(f=>`<button class="pc" data-f="${f}">${LEAFCARD(f)}${f?'포일로 감쌌던 검정말':'햇빛을 받은 검정말'}</button>`).join('')}</div>`;
+  el.onclick=e=>{const b=e.target.closest('.pc');if(!b||!live()||b.classList.contains('bad'))return;const g=b.querySelector('.leafy');if(b.dataset.f==='0'){g.setAttribute('fill','#27348b');b.classList.add('good');done()}else{b.classList.add('bad');miss('용액을 떨어뜨렸지만 색이 거의 변하지 않아요.')}};
+ },
+ cell({el,live,miss,noCheck,done}){
+  noCheck();el.innerHTML=`<div class="fig">${CELL}</div>`;
+  const hit=e=>{const s=e.target.closest('.spot');if(!s||!live())return;const n=s.dataset.s;if(n==='엽록체'){el.querySelectorAll('[data-s="엽록체"] ellipse').forEach(x=>{x.setAttribute('stroke','#f6b800');x.setAttribute('stroke-width','6')});done()}else miss(`그곳은 ${n}${n==='핵'||n==='세포벽'?'이에요':'예요'}. 다른 곳을 찾아보세요.`)};
+  el.onclick=hit;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){if(e.target.closest('.spot')){e.preventDefault();hit(e)}}};
+ },
+ slots({p,el,live,miss,check,done}){
+  const C=mix([...p.ans,...p.extra]),v=p.ans.map(()=>null);
+  el.innerHTML=`<div class="slots">${p.text.map(t=>`<p>${t.replace(/\[(\d)\]/g,(_,i)=>`<button class="sl" data-s="${i}" aria-label="빈칸 ${+i+1}"></button>`)}</p>`).join('')}</div><div class="chips">${C.map(c=>`<button class="chip" data-c="${c}">${c}</button>`).join('')}</div>`;
+  const S=[...el.querySelectorAll('.sl')],paint=()=>{S.forEach((b,i)=>{b.textContent=v[i]||'?';b.classList.toggle('f',!!v[i]);b.classList.remove('bad')});el.querySelectorAll('.chip').forEach(c=>c.disabled=v.includes(c.dataset.c))};paint();
+  el.onclick=e=>{if(!live())return;const c=e.target.closest('.chip'),s=e.target.closest('.sl');if(c){const i=v.indexOf(null);if(i<0)return;SFX.tap();v[i]=c.dataset.c;paint()}else if(s&&v[+s.dataset.s]){SFX.tap();v[+s.dataset.s]=null;paint()}};
+  check(()=>{if(v.includes(null))return miss('빈칸을 모두 채워 보세요.',true);const bad=v.map((x,i)=>x!==p.ans[i]);if(bad.includes(true)){S.forEach((b,i)=>{if(bad[i])b.classList.add('bad')});return miss('빨간 칸이 틀렸어요. 칸을 누르면 비울 수 있어요.')}S.forEach(b=>b.classList.add('good'));el.querySelector('.chips').remove();done()});
+ },
+ order({p,el,live,miss,check,done}){
+  let L=mix(p.list);if(L.every((x,i)=>x===p.list[i]))L.reverse();let seq=[];
+  el.innerHTML=`<div class="multi one" style="grid-template-columns:1fr">${L.map((t,i)=>`<button class="mc" data-i="${i}"><span class="n"></span>${t}</button>`).join('')}</div>`;
+  const B=[...el.querySelectorAll('.mc')],paint=()=>B.forEach((b,i)=>{const k=seq.indexOf(i);b.classList.toggle('on',k>=0);b.querySelector('.n').textContent=k>=0?k+1:''});
+  el.onclick=e=>{const b=e.target.closest('.mc');if(!b||!live())return;SFX.tap();const i=+b.dataset.i,k=seq.indexOf(i);k>=0?seq.splice(k,1):seq.push(i);paint()};
+  check(()=>{if(seq.length<L.length)return miss('모든 카드에 순서를 매겨 보세요.',true);let ok=0;while(ok<seq.length&&L[seq[ok]]===p.list[ok])ok++;if(ok===L.length){B.forEach(b=>{b.classList.remove('on');b.classList.add('good')});return done()}seq=seq.slice(0,ok);paint();miss(ok?`${ok}번까지는 맞았어요. 그다음부터 다시 눌러 보세요.`:'첫 번째부터 달라요. 다시 눌러 보세요.')});
+ },
+ lab({el,live,miss,check,done}){
+  const V={l:20,c:20,t:10};
+  el.innerHTML=`<div class="pair"><div class="fig"><svg viewBox="0 0 330 220" id="vine" role="img" aria-label="포도 덩굴"></svg></div><div class="lab"><label>빛의 세기<output id="ol"></output><input type="range" min="0" max="100" step="5" value="20" data-k="l"></label><label>이산화 탄소의 농도<output id="oc"></output><input type="range" min="0" max="100" step="5" value="20" data-k="c"></label><label>온도<output id="ot"></output><input type="range" min="0" max="50" step="1" value="10" data-k="t"></label></div></div>`;
+  const W=v=>v<35?'부족':v<70?'보통':'충분',f=t=>t<=35?.1+.9*t/35:Math.max(0,1-(t-35)/9),rate=()=>Math.round(100*Math.min(1,V.l/75)*Math.min(1,V.c/75)*f(V.t));
+  const paint=()=>{$('#ol').textContent=W(V.l);$('#oc').textContent=W(V.c);$('#ot').textContent=V.t+' °C';const r=rate(),n=Math.round(r/12.5);
+   let s=`<rect x="0" y="0" width="330" height="220" rx="8" fill="#33173f"/><rect x="250" y="16" width="34" height="164" rx="6" fill="#1b0d27"/><rect x="250" y="${180-r*1.64}" width="34" height="${r*1.64}" rx="6" fill="${r>=90?'#7ed36b':'#f6dc8c'}"/><path d="M242 ${180-147.6}h50" stroke="#ff7b8d" stroke-width="3"/><g fill="#f6e7c4" font-weight="700" text-anchor="middle"><text x="267" y="207" font-size="16">광합성량 ${r}</text><text x="310" y="37" font-size="14">90</text></g><path d="M60 190H150L142 214H68Z" fill="#b5673a"/>`;
+   const h=20+r*1.5,y0=190;s+=`<path d="M105 ${y0}Q${125} ${y0-h/3} 105 ${y0-h/2}T105 ${y0-h}" stroke="#5e9a4a" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+   for(let i=0;i<=n;i++){const y=y0-14-i*(h-14)/(n+1),d=i%2?1:-1;s+=`<ellipse cx="${105+d*24}" cy="${y}" rx="21" ry="10" transform="rotate(${-d*22} ${105+d*24} ${y})" fill="${r>=60?'#6cc25a':'#a8a24c'}"/>`}
+   if(r>=90)s+='<g fill="#9a5bd0"><circle cx="150" cy="78" r="8"/><circle cx="164" cy="78" r="8"/><circle cx="157" cy="90" r="8"/><circle cx="157" cy="102" r="7"/><circle cx="52" cy="112" r="8"/><circle cx="66" cy="112" r="8"/><circle cx="59" cy="124" r="8"/></g>';
+   $('#vine').innerHTML=s};
+  paint();el.oninput=e=>{if(!live())return;V[e.target.dataset.k]=+e.target.value;$('#msg').textContent='';paint()};
+  $('#okb').textContent='덩굴 깨우기';
+  check(()=>{if(rate()>=90){el.querySelectorAll('input').forEach(x=>x.disabled=true);return done()}
+   const w=[];if(V.l<70)w.push('빛이 약해요');if(V.c<70)w.push('이산화 탄소가 부족해요');if(V.t<31)w.push('온도가 낮아요');if(V.t>35)w.push('온도가 너무 높아요');miss('덩굴이 아직 잠들어 있어요. '+(w.join(', ')||'조금만 더 조절해 보세요')+'.',true)});
+ }
+};
+
+/* ---------- 성문과 탈출 ---------- */
+function gateDoor(){
+  show('room');inv();const v=[0,0,0,0];
+  $('#v-room').innerHTML=`<div class="rhead"><h2 class="disp">잠긴 성문</h2></div><p class="ask">모은 숫자를 1단계부터 차례대로 맞추어 성문을 열어라.</p><div class="dials">${v.map((_,i)=>`<div class="dial">${i+1}단계<button data-i="${i}" data-d="1" aria-label="${i+1}단계 숫자 올리기">▲</button><span>0</span><button data-i="${i}" data-d="9" aria-label="${i+1}단계 숫자 내리기">▼</button></div>`).join('')}</div><p class="msg no" id="msg" role="status"></p><div class="chk"><button class="go" id="open">성문 열기</button></div>`;
+  $('.dials').onclick=e=>{const b=e.target.closest('button');if(!b)return;SFX.tap();const i=+b.dataset.i;v[i]=(v[i]+ +b.dataset.d)%10;b.parentElement.querySelector('span').textContent=v[i]};
+  $('#open').onclick=()=>{if(v.join('')===G.code.join(''))return win();SFX.no();$('#msg').textContent='성문이 꿈쩍도 안 해요. ‘모은 비밀번호’와 순서를 확인하세요.'};
+  say('<b>드라큘라 백작</b><br>안 돼… 곧 해가 뜬다! 그 문을 열지 마라!','shock');
+}
+function win(){
+  on=false;const t=total(),nw=!REC.t||t<REC.t;if(nw){REC.t=t;REC.h=G.hints;REC.x=G.wrong;dispatchEvent(new Event('sc-change'))}
+  drop();document.documentElement.classList.add('dawn');SFX.win();swarm(26);
+  $('#v-room').innerHTML=`<div class="wingrid"><div><h2 class="disp" style="font-size:60px">탈출 성공!</h2><div class="time">${fmt(t)}</div><p style="margin:6px 0 0;font-weight:700">${nw?'내 최고 기록!':`내 최고 기록 ${fmt(REC.t)}`}<br>힌트 ${G.hints}개, 실수 ${G.wrong}번</p></div>
+  <table class="recap"><caption style="text-align:left;font-weight:900;padding-bottom:6px">아침 햇살이 비추자 식물들이 다시 살아났어요!</caption><tr><th>필요한 것</th><td>이산화 탄소, 물, 빛에너지 (엽록체에서)</td></tr><tr><th>만들어지는 것</th><td>포도당(녹말로 바꾸어 저장), 산소</td></tr><tr><th>환경요인</th><td>빛의 세기, 이산화 탄소의 농도, 온도</td></tr><tr><th>호흡</th><td>포도당 + 산소 → 이산화 탄소 + 물 + 에너지, 항상 일어남</td></tr></table></div><div class="chk"><button class="go" id="again">다시 도전</button></div>`;
+  $('#again').onclick=()=>begin();
+  say('<b>드라큘라 백작</b><br>으아악, 햇빛이다! 관으로 돌아가야겠다!','shock');
+}
+
+/* ---------- 단추 ---------- */
+$('#start').onclick=()=>{if(saved()&&!confirm('하던 놀이를 지우고 처음부터 시작할까요?'))return;begin()};
+$('#resume').onclick=()=>{const g=saved();if(g)begin(g)};
+$('#doors').onclick=e=>{const d=e.target.closest('.door');if(!d||d.disabled)return;SFX.door();room()};
+$('#snd').onclick=()=>{soundOn=!soundOn;$('#snd').textContent=soundOn?'소리 켬':'소리 끔';SFX.tap()};
+const how=o=>{$('#how').hidden=!o;if(o)$('#howgo').focus()};
+$('#howbtn').onclick=()=>how(true);$('#howgo').onclick=()=>how(false);$('#how').onclick=e=>{if(e.target.id==='how')how(false)};
+window.__cas={get G(){return G},ROOMS,begin,room,gateDoor,win,map};
+
+/* ---------- 시작 ---------- */
+$('#bigd').innerHTML=drac();$('#ch').innerHTML=drac();show('start');inv();best();how(true);
+run({
+  lesson:'u5-5',main:$('#gm'),titles:['공포의 성 방탈출'],prefix:'castle-',
+  done:()=>true,
+  collect:()=>[{k:'cas_t',l:'최단 탈출 기록(초, 힌트 +30초·실수 +10초)',v:REC.t?String(REC.t):''},{k:'cas_h',l:'그때 쓴 힌트 수',v:REC.t?String(REC.h):''},{k:'cas_x',l:'그때 실수한 횟수',v:REC.t?String(REC.x):''}],
+  ready:c=>{if(c.demo)return;const t=+c.saved('cas_t')||0;if(t&&(!REC.t||t<REC.t)){REC.t=t;REC.h=+c.saved('cas_h')||0;REC.x=+c.saved('cas_x')||0}best()}
+});
+const bg=document.createElement('div');bg.id='bg';bg.setAttribute('aria-hidden','true');
+bg.innerHTML=LAND+`<div class="web a">${WEB}</div><div class="web b">${WEB}</div>`+[[12,17,0],[34,23,-9],[7,29,-18],[58,26,-4]].map(([t,d,w])=>`<div class="bat" style="top:${t}%;--d:${d}s;--w:${w}s">${BAT()}</div>`).join('');
+$('.sc-stage').prepend(bg);
+</script>
+</body>
+</html>
