@@ -224,10 +224,10 @@ function newRun(){
 const done=k=>of(k).every(o=>G.placed.has(o.id));
 
 /* ---------- 그리기 ---------- */
-function bodyBase(){ // 해부 모형: 몸은 정면, 머리는 오른쪽을 보는 옆모습(눈·표정 없음)
+function bodyBase(){ // 해부 모형: 몸은 정면, 머리는 오른쪽을 보는 여자 옆모습, 묶은 머리(눈·표정 없음)
   const arm='M196 131Q222 133 229 156Q235 182 234 212Q239 236 235 262Q231 286 228 306Q232 320 230 336Q228 352 219 357Q211 355 210 338Q207 322 213 306Q210 282 211 258Q207 238 208 214Q205 190 200 172Z';
   const torso='M135 100Q137 116 131 121Q118 129 101 131Q88 136 90 160Q95 178 95 200Q95 224 101 246Q104 262 98 284Q93 306 93 340Q94 400 104 470H142Q147 410 148 352Q150 348 152 352Q153 410 158 470H196Q206 400 207 340Q207 306 202 284Q196 262 199 246Q205 224 205 200Q205 178 210 160Q212 136 199 131Q178 128 167 120Q163 114 164 100Z';
-  const head='M134 112Q136 100 130 92Q110 82 108 56Q107 18 146 13Q178 11 185 36Q188 44 186 50Q185 54 187 57L196 70Q197 74 189 75.5Q188 77 190 80Q191.5 82.5 187.5 84Q191 86 189 89.5Q186 91 187 95Q188 103 179 105Q170 106 164 103Q162 110 165 118Z';
+  const head='M134 112Q136 100 130 92Q110 82 108 56Q107 18 146 13Q178 11 184 36Q187 44 184.5 51Q184 55 186 58Q190 64 195 68.5Q196.5 72.5 188.5 74.5Q188 77 190 79.5Q192.5 82 187.5 84Q191.5 86.5 188.5 89.5Q185 91 186 94.5Q186 102 177 104Q169 105 163 102Q160.5 110 164 118Z';
   const flip='matrix(-1 0 0 1 300 0)';
   return `<defs>
   <linearGradient id="bgT" x1="90" x2="210" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d9a585"/><stop offset=".2" stop-color="#efc6a9"/><stop offset=".5" stop-color="#fae0cb"/><stop offset=".8" stop-color="#efc6a9"/><stop offset="1" stop-color="#d9a585"/></linearGradient>
@@ -237,6 +237,7 @@ function bodyBase(){ // 해부 모형: 몸은 정면, 머리는 오른쪽을 보
   <linearGradient id="bgHair" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6b4636"/><stop offset="1" stop-color="#35211a"/></linearGradient>
   <filter id="bgB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
   <clipPath id="bgC"><path d="${torso}"/></clipPath><clipPath id="bgHC"><path d="${head}"/></clipPath></defs>
+  <path d="M110 38Q90 32 82 52Q74 74 84 98Q88 114 80 128Q97 124 103 108Q109 90 104 74Q103 62 113 56Z" fill="url(#bgHair)"/><path d="M98 46Q84 60 91 88Q96 106 90 119M104 52Q93 66 98 88Q100 100 97 110" fill="none" stroke="#9a705a" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
   <g stroke="#b98264" stroke-width="1.3" stroke-linejoin="round">
   <g fill="url(#bgA)"><path d="${arm}"/><path d="${arm}" transform="${flip}"/></g>
   <path d="${torso}" fill="url(#bgT)"/></g>
@@ -249,9 +250,10 @@ function bodyBase(){ // 해부 모형: 몸은 정면, 머리는 오른쪽을 보
   <path d="${head}" fill="url(#bgH)"/><path d="${head.slice(0,-1)}" fill="none" stroke="#b98264" stroke-width="1.3" stroke-linejoin="round"/>
   <g clip-path="url(#bgHC)"><path d="M134 88Q148 102 166 104L190 108V122H128V88Z" fill="#a9694a" opacity=".38" filter="url(#bgB)"/><ellipse cx="180" cy="55" rx="6" ry="4" fill="#b97a59" opacity=".35" filter="url(#bgB)"/><ellipse cx="172" cy="74" rx="9" ry="7" fill="#fff" opacity=".22" filter="url(#bgB)"/></g>
   <path d="M187.5 84Q183 84.5 180 83.5" stroke="#b97a59" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M188 73.5q-3 1-4-1.5" stroke="#b97a59" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-  <path d="M130 94Q106 86 105 56Q105 16 146 12.5Q177 11 185 33Q174 36 168 33Q163 42 157 46Q155 56 152 62L148 60Q146 52 140 55Q135 60 139 70Q138 84 134 94Z" fill="url(#bgHair)"/>
-  <g fill="none" stroke="#9a705a" stroke-width="1.3" stroke-linecap="round" opacity=".55"><path d="M118 34Q130 18 152 17M114 48Q120 34 134 27M114 62Q116 50 124 43M118 76Q117 66 122 58M160 21Q170 22 176 28"/></g>
-  <path d="M141 57Q147 52 151 58Q153 65 148 70Q146 76 142 74Q138 66 141 57Z" fill="#efc3a6" stroke="#b98264" stroke-width="1.2"/><path d="M143 60Q147 57 148.5 62Q148 66 145 67" fill="none" stroke="#b98264" stroke-width="1.1" stroke-linecap="round"/>`;
+  <path d="M188.5 77.5Q192 82 187.5 84Q191 86.5 188.5 89.5Q183 88 180.5 84Q184 80 188.5 77.5Z" fill="#d4676f" opacity=".7"/>
+  <path d="M131 94Q119 90 111 78Q103 66 104 50Q106 15 146 12Q177 10.5 184.5 33Q174 32 167 39Q160 47 157 56Q157 68 154 80Q150 72 151 60L149 58Q146 52 141 55Q136 60 138 70Q137 85 131 94Z" fill="url(#bgHair)"/>
+  <g fill="none" stroke="#9a705a" stroke-width="1.3" stroke-linecap="round" opacity=".55"><path d="M112 42Q128 20 158 17M113 47Q134 28 172 25M114 51Q136 40 160 38M115 55Q126 50 137 53M117 60Q126 64 134 78"/></g>
+  <path d="M141 57Q147 52 151 58Q153 65 148 70Q146 76 142 74Q138 66 141 57Z" fill="#efc3a6" stroke="#b98264" stroke-width="1.2"/><path d="M143 60Q147 57 148.5 62Q148 66 145 67" fill="none" stroke="#b98264" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="109" cy="48" rx="4.5" ry="9.5" transform="rotate(-14 109 48)" fill="#d9687f" stroke="#a8445b" stroke-width="1.2"/>`;
 }
 function draw(){
   const act=G.act,S=sysOf(act);
