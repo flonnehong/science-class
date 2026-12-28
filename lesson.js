@@ -26,7 +26,7 @@ const id = new URLSearchParams(location.search).get("l") || "", D = DATA[id], L 
 if (!D || !L) location.replace("./");
 else {
   document.title = L.title;
-  const phone = /^u8-/.test(id); // 휴대폰 배치를 쓰는 단원 (지금은 2학년 8단원만)
+  const phone = true; // 휴대폰 배치 (2026-12-28 모든 단원)
   if (phone && phoneSize()) document.documentElement.classList.add("sc-phone");
   const main = h("main"), all = [], change = () => dispatchEvent(new Event("sc-change"));
   let CTX = null; const waits = []; const withCtx = f => CTX ? f(CTX) : waits.push(f);
@@ -111,6 +111,14 @@ else {
   });
   // 칸이 많은 표는 휴대폰에서 가로와 세로를 바꾼다 (글자가 한 자씩 끊기지 않게)
   if (document.documentElement.classList.contains("sc-phone")) main.querySelectorAll(".concept .mt").forEach(t => { const rows = [...t.rows].map(r => [...r.cells]); if (rows[0].length < 6 || rows.some(r => r.length !== rows[0].length)) return; const nt = h("table", { class: "mt" }, rows[0].map((_, i) => h("tr", {}, rows.map(r => r[i])))); t.replaceWith(nt); });
+  // 휴대폰에서 개념 그림(SVG): 옆으로 긴 그림은 나누어 위아래로 쌓고, 글자는 화면에서 13.5px 이상이 되게 키운다
+  if (document.documentElement.classList.contains("sc-phone")) {
+    const CUT = { "0 0 780 190": ["0 0 250 190", "260 0 250 190", "520 0 250 190"], "0 0 1000 300": ["0 0 500 300", "500 0 500 300"], "0 0 960 250": ["10 20 280 236", "330 20 280 236", "650 20 280 236"], "0 0 700 230": ["0 0 350 230", "350 0 350 230"] };
+    main.querySelectorAll("svg[viewBox]").forEach(s => {
+      const cut = CUT[s.getAttribute("viewBox")], parts = cut ? cut.map(v => { const n = s.cloneNode(true); n.setAttribute("viewBox", v); n.classList.add("cut"); if (cut.length > 2) n.classList.add("part"); return n; }) : [s]; if (cut) s.replaceWith(...parts);
+      parts.forEach(n => { const min = 13.5 * n.viewBox.baseVal.width / ((Math.min(innerWidth, 640) - 60) * (n.classList.contains("part") ? .74 : 1)); n.querySelectorAll("text").forEach(t => { const g = t.closest("[font-size]"), z = g ? +g.getAttribute("font-size") : 16; if (z < min) t.setAttribute("font-size", min.toFixed(1)); const m = /^(.+?) (\(.+\))$/.exec(t.textContent); if (m && z < min * .8 && !t.children.length) { t.textContent = m[1]; const u = document.createElementNS("http://www.w3.org/2000/svg", "tspan"); u.setAttribute("x", t.getAttribute("x")); u.setAttribute("dy", "1.2em"); u.textContent = m[2]; t.append(u); const b = n.viewBox.baseVal; n.setAttribute("viewBox", `${b.x} ${b.y} ${b.width} ${Math.max(b.height, +t.getAttribute("y") + min * 1.7)}`); } }); });
+    });
+  }
   document.body.append(main);
   run({ lesson: id, main, phone, titles: D.map(s => s.t),
     done: i => { const t = steps[i].filter(x => x.done); return t.length ? t.every(x => x.done()) : null; },

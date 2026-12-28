@@ -47,13 +47,13 @@ export const SIMS_G3U6 = {
       const s = n * 26; cube(c, 40, 190, s, "#ffd76a");
       T(c, `한 변 ${n} cm`, 40 + s / 2, 210, 14);
       const SA = 6 * n * n, V = n ** 3;
-      [["겉넓이", `${SA} cm²`], ["부피", `${V} cm³`], ["겉넓이 ÷ 부피", (SA / V).toFixed(2)]].forEach(([a, b], i) => { T(c, a, 70, 238 + i * 22, 13, SUB, "left"); T(c, b, 210, 238 + i * 22, 14, i === 2 ? RD : INK, "right"); });
+      [["겉넓이", `${SA} cm²`], ["부피", `${V} cm³`], ["겉넓이 ÷ 부피", (SA / V).toFixed(2)]].forEach(([a, b], i) => { const ry = c.ph ? 240 + i * 27 : 238 + i * 22; T(c, a, c.ph ? 14 : 70, ry, 13, SUB, "left"); T(c, b, c.ph ? 286 : 210, ry, 14, i === 2 ? RD : INK, "right"); });
       ln(c, [[300, 10], [300, 290]], "#e0dcef", 2);
       T(c, "우무 조각 실험 (자른 단면)", 450, 18, 14, SUB);
       const k = clamp((tt - soak) / 2.5, 0, 1), dep = .4 * k;
       [[1, 330], [2, 380], [3, 470]].forEach(([m, x]) => { const p = m * 28; rr(c, x, 150 - p / 2, p, p, 2, "#fff8de", INK, 1.5); const dd = dep * 28; c.fillStyle = "rgba(170,60,170,.65)"; c.fillRect(x, 150 - p / 2, p, dd); c.fillRect(x, 150 + p / 2 - dd, p, dd); c.fillRect(x, 150 - p / 2, dd, p); c.fillRect(x + p - dd, 150 - p / 2, dd, p); T(c, `${m} cm`, x + p / 2, 150 + p / 2 + 14, 12, SUB); if (k >= 1) { const f = 1 - Math.max(0, (m - 2 * .4) / m) ** 3; T(c, `${Math.round(f * 100)}%`, x + p / 2, 230, 15, "#9a2a9a"); } });
       if (k >= 1) T(c, "물질이 스며든 부피의 비율", 450, 256, 12, "#9a2a9a");
-    });
+    }, { auto: 1, v: [[0, 0, 600, 312]] });
     const say = () => { info.innerHTML = `<b class="t">세포는 왜 커지지 않고 분열할까?</b><p>세포를 정육면체로 생각해요. 한 변의 길이를 바꾸며 <b>겉넓이 ÷ 부피</b>가 어떻게 변하는지 보세요.</p><p>오른쪽은 크기가 다른 우무 조각을 색소 물에 담가 둔 뒤 자른 모습이에요.</p>${msg}`; };
     left.append(range("한 변의 길이", 1, 5, 1, 1, " cm", v => { n = v; if (v === 1) s1 = true; if (v === 5) s5 = true; if (s1 && s5) { task("size"); msg = "<p>세포가 커질수록 <b>부피에 비해 겉넓이가 작아져요</b>(겉넓이 ÷ 부피 ↓).</p>"; } say(); }),
       ctl(btn("우무 조각 10분 담그기 🧪", () => { soak = now; setTimeout(() => { task("soak"); msg = "<p>색소는 모두 같은 깊이만큼 스며들었지만, <b>작은 조각일수록</b> 물질이 스며든 부피의 비율이 커요.</p>"; say(); }, 2600); })),
@@ -250,18 +250,18 @@ export const SIMS_G3U6 = {
     let st = 0, f2 = [], gene = false, msg = "", qd = false; const info = note(), left = h("div");
     const R = () => Math.random();
     stage(left, 600, 300, (c) => {
-      c.fillStyle = "#fbfcff"; c.fillRect(0, 0, 600, 300);
+      c.fillStyle = "#fbfcff"; c.fillRect(0, 0, 600, c.ph ? 400 : 300); const q = c.ph ? 1 : 0;
       T(c, "어버이", 60, 40, 14, SUB); seed(c, 150, 40, 18, true); T(c, "×", 200, 40, 18); seed(c, 250, 40, 18, false); if (gene) { T(c, "RR", 150, 70, 13, BL); T(c, "rr", 250, 70, 13, BL); }
-      T(c, "둥근 순종", 150, 88, 11, SUB); T(c, "주름진 순종", 250, 88, 11, SUB);
-      if (st >= 1) { T(c, "잡종 1대", 60, 128, 14, SUB); for (let i = 0; i < 6; i++) { seed(c, 130 + i * 40, 128, 14, true); if (gene) T(c, "Rr", 130 + i * 40, 152, 11, BL); } T(c, "모두 둥근 완두 → 둥근 모양이 우성", 470, 128, 12, OK); }
+      T(c, "둥근 순종", 150 - q * 5, 88 + q * 6, 11, SUB); T(c, "주름진 순종", 250 + q * 14, 88 + q * 6, 11, SUB);
+      if (st >= 1) { T(c, "잡종 1대", 60, 128, 14, SUB); for (let i = 0; i < 6; i++) { seed(c, 130 + i * 40, 128, 14, true); if (gene) T(c, "Rr", 130 + i * 40, 152 + q * 3, 11, BL); } T(c, "모두 둥근 완두 → 둥근 모양이 우성", q ? 330 : 470, q ? 182 : 128, 12, OK); }
       if (st >= 2) {
-        T(c, "잡종 2대", 60, 190, 14, SUB);
-        f2.slice(0, 24).forEach((g, i) => { const x = 120 + (i % 12) * 26, y = 186 + Math.floor(i / 12) * 30; seed(c, x, y, 10, g !== "rr"); if (gene) T(c, g, x, y + 16, 9, BL); });
+        T(c, "잡종 2대", 60, q ? 222 : 190, 14, SUB);
+        f2.slice(0, 24).forEach((g, i) => { const x = (q ? 135 : 120) + (i % 12) * (q ? 39 : 26), y = q ? 222 + Math.floor(i / 12) * 50 : 186 + Math.floor(i / 12) * 30; seed(c, x, y, 10, g !== "rr"); if (gene) T(c, g, x, y + (q ? 23 : 16), 9, BL); });
         const r = f2.filter(g => g !== "rr").length, w = f2.length - r;
-        T(c, `둥근 ${r}개 : 주름진 ${w}개`, 470, 196, 14); T(c, w ? `≈ ${(r / w).toFixed(2)} : 1` : "", 470, 220, 14, RD);
-        T(c, `모두 ${f2.length}개`, 470, 244, 12, SUB);
+        T(c, `둥근 ${r}개 : 주름진 ${w}개`, q ? 300 : 470, q ? 332 : 196, 14); T(c, w ? `≈ ${(r / w).toFixed(2)} : 1` : "", q ? 210 : 470, q ? 364 : 220, 14, RD);
+        T(c, `모두 ${f2.length}개`, q ? 400 : 470, q ? 364 : 244, 12, SUB);
       }
-    });
+    }, { auto: 1, v: [[0, 8, 600, 376]] });
     const make = k => { for (let i = 0; i < k; i++) { const a = R() < .5 ? "R" : "r", b = R() < .5 ? "R" : "r"; f2.push(a === "r" && b === "R" ? "Rr" : a + b); } };
     const say = () => { info.innerHTML = `<b class="t">멘델의 완두 교배 실험</b><p>순종의 둥근 완두와 주름진 완두를 교배해 보세요. 유전자 기호는 둥근 모양 R(우성), 주름진 모양 r(열성)이에요.</p>${msg}`; };
     left.append(ctl(btn("① 어버이 교배하기", () => { st = Math.max(st, 1); task("f1"); msg = "<p>잡종 1대는 모두 <b>둥근 완두</b>예요. 잡종 1대에서 나타나는 형질이 <b>우성</b>, 나타나지 않는 형질이 <b>열성</b>이에요 (<b>우열의 원리</b>).</p>"; say(); }),

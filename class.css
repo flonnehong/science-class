@@ -56,7 +56,7 @@ html.sc-on body>*:not(.sc-bar):not(.sc-stage):not(.sc-foot):not(.sc-gate):not(sc
 .sc-phone .sc-main>section{padding:6px 0 56px!important}
 .sc-phone .sc-who{font-size:16px;overflow:hidden;text-overflow:ellipsis}.sc-phone .sc-clock{font-size:16px}.sc-phone .sc-font button{font-size:16px!important}
 .sc-phone .sc-foot{height:104px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:34px 52px;gap:4px 8px;padding:4px 8px 6px;align-items:center}
-.sc-phone .sc-mid{display:contents}.sc-phone .sc-steps{grid-area:1/1/2/4;gap:clamp(3px,1.4vw,8px)}.sc-phone .sc-steps button{width:31px!important;height:31px;font-size:15px!important;flex:none}
+.sc-phone .sc-mid{display:contents}.sc-phone .sc-steps{grid-area:1/1/2/4;gap:clamp(3px,1.4vw,8px)}.sc-phone .sc-steps button{width:31px!important;height:31px;font-size:15px!important;flex:none}.sc-phone .sc-steps:has(button:nth-child(11)){gap:2px}.sc-phone .sc-steps:has(button:nth-child(11)) button{flex:0 1 31px;width:auto!important;max-width:31px;border-radius:10px!important}
 .sc-phone .sc-foot>.sc-nav:not(.main),.sc-phone .sc-stay{grid-area:2/1/3/2}.sc-phone .sc-stay{z-index:1}.sc-phone .sc-nav.main{grid-area:2/3/3/4;min-width:104px}
 .sc-phone .sc-nav,.sc-phone .sc-stay{height:50px;font-size:17px!important}
 .sc-phone .sc-msg{grid-area:2/2/3/3;margin:0;font-size:15px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

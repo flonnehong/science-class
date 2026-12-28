@@ -47,13 +47,13 @@ export function run(o) {
   function paginate(keep) {
     const sec = secs[step]; if (!sec) return; const ph = PH(); document.documentElement.classList.toggle("sc-phone", ph);
     if (ph && keep !== false && o.main.contains(document.activeElement) && document.activeElement.matches("textarea,input[type=text],input:not([type])")) { fit(); return; } // 자판이 올라올 때 쪽이 바뀌지 않게
-    const firstNow = keep !== false && pages[page] && pages[page][0];
+    const firstNow = keep !== false && pages[page] && pages[page][0], topNow = ph && firstNow ? $stage.scrollTop : 0, back = () => topNow && pages[page][0] === firstNow ? topNow : 0; // 같은 쪽을 다시 나눌 때는 보던 자리를 지킨다
     secs.forEach((s, i) => s.classList.toggle("sc-off", i !== step));
     sec.querySelectorAll(".sc-hide").forEach(e => e.classList.remove("sc-hide"));
     const s = S(), W = $stage.clientWidth, H = $stage.clientHeight; if (!W || !H) return;
     const wide = Math.min(1240, W / s - (ph ? 14 : 24)); $scale.style.width = wide + "px"; $scale.style.transform = "none"; k = s;
     const kOne = Math.min(s, (H - 4) / Math.max(1, sec.offsetHeight), (W - 4) / Math.max(1, $scale.offsetWidth));
-    if (kOne >= s * (ph ? 1 : ONE)) { pages = [[...sec.children].filter(vis)]; boxes = []; page = 0; showPage(); return; }
+    if (kOne >= s * (ph ? 1 : ONE)) { pages = [[...sec.children].filter(vis)]; boxes = []; page = 0; showPage(back()); return; }
     const budget = ph ? H / s - 6 : (H / s - 12) / 0.85, at = []; boxes = [];
     (function walk(el) {
       [...el.children].filter(vis).forEach(c => {
@@ -81,13 +81,13 @@ export function run(o) {
       if (hOf(pages[x]) < budget * .2 && hOf(pages[x - 1]) + hOf(pages[x]) < budget * 1.22) { pages[x - 1].push(...pages[x]); pages.splice(x, 1); }
     }
     let p = page; if (firstNow) { const f = pages.findIndex(g => g.includes(firstNow)); if (f >= 0) p = f; }
-    page = Math.max(0, Math.min(p, pages.length - 1)); showPage();
+    page = Math.max(0, Math.min(p, pages.length - 1)); showPage(back());
   }
-  function showPage() {
+  function showPage(top = 0) {
     const on = new Set(pages[page]);
     pages.flat().forEach(e => e.classList.toggle("sc-hide", !on.has(e)));
     boxes.forEach(b => b.classList.toggle("sc-hide", ![...on].some(e => b.contains(e))));
-    $stage.scrollTop = 0; fit(); foot();
+    $stage.scrollTop = 0; fit(); if (top) $stage.scrollTop = top; foot();
     dispatchEvent(new Event("sc-page"));
   }
   function fit() {

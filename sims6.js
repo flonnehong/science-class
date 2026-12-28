@@ -162,7 +162,7 @@ export const SIMS6 = {
       [[250, 175], [470, 175]].forEach(([x, y]) => { ln(c, [[x - 30, y - 4], [x - 6, y + 10]], OK, 5); ln(c, [[x + 30, y - 4], [x + 6, y + 10]], OK, 5); }); T(c, "판막", 360, 176, 13, OK);
       [[300, 150], [440, 150]].forEach(([x, y]) => dot(c, x, y, 7, OK));
       ["r", "l"].forEach(k => { const p = got[k].map(q => N[q]); if (p.length > 1) ln(c, p.map(q => [q[0], q[1]]), "#e01e37", 5); });
-      Object.entries(N).forEach(([k, [x, y, n]]) => { const on = got.r.includes(k) || got.l.includes(k), blue = "vc ra rv pa".includes(k); dot(c, x, y, 32, on ? (blue ? "rgba(159,184,232,.85)" : "rgba(242,163,166,.85)") : "#fff", blue ? BL : RD, 3); T(c, n, x, y, 14, blue ? BL : RD); });
+      Object.entries(N).forEach(([k, [x, y, n]]) => { const on = got.r.includes(k) || got.l.includes(k), blue = "vc ra rv pa".includes(k); dot(c, x, y, 32, on ? (blue ? "rgba(159,184,232,.85)" : "rgba(242,163,166,.85)") : "#fff", blue ? BL : RD, 3); if (!c.ph) T(c, n, x, y, 14, blue ? BL : RD); });
       Object.entries(N).forEach(([k, [x, y, n]]) => { const on = got.r.includes(k) || got.l.includes(k), blue = "vc ra rv pa".includes(k); dot(c, x, y, 26, on ? (blue ? "#9fb8e8" : "#f2a3a6") : "#fff", blue ? BL : RD, 3); T(c, n, x, y + (y < 60 ? 40 : -38), 15, blue ? BL : RD); });
       T(c, "앞에서 본 심장 (보는 사람의 왼쪽이 우심방·우심실)", 360, 298, 12, SUB, "center", 400);
     });
@@ -256,7 +256,7 @@ export const SIMS6 = {
       ln(c, [[200, 150], [300, 110]], RD, 4); ln(c, [[200, 250], [230, 250]], "#c9a64a", 6);
       [["토리 (혈액)", 130, 96], ["보먼주머니", 30, 310, "left"], ["세뇨관 → 오줌", 600, 296], ["모세혈관 (혈액)", 600, 62]].forEach(([n, x, y, al]) => T(c, n, x, y, 13, SUB, al || "center"));
       TK.forEach(([n, col], i) => { const [x, y] = (() => { const zz = show[i], same = show.map((q, k) => [q, k]).filter(([q]) => q === zz).map(([, k]) => k); return [Z[zz][0] - 40 + same.indexOf(i) * 28, Z[zz][1] + 8]; })(); dot(c, x, y, i === 2 ? 11 : 9, col, i === sel ? INK : "#fff", i === sel ? 4 : 2); });
-      TK.forEach(([n, col], i) => { if (i === 1) return; dot(c, 30 + (i ? i - 1 : 0) * 90 + (i ? 0 : 0), 20, 7, col); T(c, n, 42 + (i ? i - 1 : 0) * 90, 20, 13, INK, "left"); });
+      TK.forEach(([n, col], i) => { if (i === 1) return; const lx = 30 + (i ? i - 1 : 0) * (c.ph ? 112 : 90); dot(c, lx, 20, 7, col); T(c, n, lx + 12, 20, 13, INK, "left"); });
       T(c, play >= 0 ? `재생 중: ${FR[Math.min(3, Math.floor(play))][0]}` : `장면 ${FR[fr][0]}`, 700, 20, 15, play >= 0 ? RD : INK, "right");
     });
     st.cv.style.cursor = "pointer";

@@ -59,7 +59,7 @@ export const SIMS_G3U4 = {
       const [gx, gy] = axes(c, 60, 282, 200, 120, "시간(s)", "이동 거리(cm)", 2, 80, [0, 1, 2], [0, 40, 80]);
       const [hx, hy] = axes(c, 360, 282, 200, 120, "시간(s)", "속력(cm/s)", 2, 50, [0, 1, 2], [0, 20, 40]);
       ["느린", "빠른"].forEach(n => { const P = trail[n].slice().sort((a, b) => a[0] - b[0]); plot(c, P, gx, gy, CAR[n][1]); if (P.length > 1) plot(c, P.map(([tt]) => [tt, CAR[n][0]]), hx, hy, CAR[n][1]); });
-    });
+    }, { auto: 1, v: [[0, 0, 600, 122], [15, 132, 275, 168], [315, 132, 275, 168]] });
     const say = () => { info.innerHTML = `<b class="t">다중 섬광 사진</b><p>자동차를 골라 출발시키면 0.2초마다 사진을 찍어요. 두 자동차를 모두 출발시켜 이동 거리와 속력 그래프를 비교해 보세요.</p><p class="sm">속력 = 이동 거리 ÷ 걸린 시간</p>${msg}`; };
     const chk = () => { if (qa && qb) task("q"); say(); };
     left.append(pickRow([["느린", "느린 자동차 🚙"], ["빠른", "빠른 자동차 🏎"]], "느린", v => { if (!run) { car = v; t = 0; } }), ctl(btn("출발 ▶", () => { if (!run) { t = 0; trail[car] = []; run = true; } })),
@@ -102,17 +102,17 @@ export const SIMS_G3U4 = {
       c.fillStyle = "#eef6ff"; c.fillRect(0, 0, 600, 300);
       const py = hm => 26 + hm * 5.9;
       rr(c, 60, 14, 22, 280, 4, "#c9cfe0", "#8a93a8", 1.5); rr(c, 46, 10, 50, 10, 3, "#8a93a8");
-      for (let m = 0; m <= 45; m += 5) { ln(c, [[82, py(m)], [92, py(m)]], SUB, 1); T(c, `${m}`, 104, py(m), 9, SUB); } T(c, "떨어진 거리(m)", 52, 296, 9, SUB, "left");
+      for (let m = 0; m <= 45; m += 5) { ln(c, [[82, py(m)], [92, py(m)]], SUB, 1); T(c, `${m}`, 104, py(m), 9, SUB); } T(c, "떨어진 거리(m)", c.ph ? 24 : 52, c.ph ? 314 : 296, 9, SUB, "left");
       ["볼링공", "테니스공"].forEach(n => { const [, col, r] = OBJ[n]; tr[n].forEach(([tt, hm]) => { c.save(); c.globalAlpha = .4; dot(c, X[n] + 30, py(hm), r, col); c.restore(); T(c, `${tt}s`, X[n] + 60, py(hm), 9, SUB); }); T(c, n, X[n] + 30, 8, 11, INK); });
       if (t > 0 || !run) { const [, col, r] = OBJ[obj]; dot(c, X[obj] + 30, py(4.9 * t * t), r, col, "#222", 1.5); }
       /* 속력 표와 그래프 */
-      rr(c, 300, 14, 120, 128, 8, "#fff", "#c9c4dd", 1.5); T(c, "시간 → 속력", 360, 28, 12, INK);
-      [0, 1, 2, 3].forEach((s, i) => { const ok = t >= s - 1e-6 && (t > 0 || s === 0); T(c, `${s} s`, 330, 52 + i * 24, 12, SUB); T(c, ok ? `${(G * s).toFixed(1)} m/s` : "?", 385, 52 + i * 24, 12, ok ? RD : "#bbb"); });
+      if (c.vi !== 1) { rr(c, 300, 14, 120, 128, 8, "#fff", "#c9c4dd", 1.5); T(c, "시간 → 속력", 360, 28, 12, INK);
+      [0, 1, 2, 3].forEach((s, i) => { const ok = t >= s - 1e-6 && (t > 0 || s === 0); T(c, `${s} s`, 330, 52 + i * 24, 12, SUB); T(c, ok ? `${(G * s).toFixed(1)} m/s` : "?", 385, 52 + i * 24, 12, ok ? RD : "#bbb"); }); }
       const [gx, gy] = axes(c, 455, 270, 120, 200, "시간(s)", "속력(m/s)", 3, 30, [0, 1, 2, 3], [0, 10, 20, 30]);
       ["볼링공", "테니스공"].forEach(n => { if (tr[n].length) plot(c, [[0, 0], ...tr[n].map(([tt]) => [tt, G * tt])], gx, gy, OBJ[n][1], n === "테니스공" ? 2 : 4); });
       if (run) plot(c, [[0, 0], [t, G * t]], gx, gy, RD, 2, false);
-      T(c, "공기 저항은 무시해요", 360, 160, 11, SUB);
-    });
+      if (c.vi !== 1) T(c, "공기 저항은 무시해요", 360, 160, 11, SUB);
+    }, { auto: 1, v: [[14, -2, 412, 330], [310, 46, 290, 254]] });
     const say = () => { info.innerHTML = `<b class="t">자유 낙하</b><p>놀이공원의 자이로드롭처럼 공을 높은 곳에서 떨어뜨려 보세요. 0.5초마다 위치를 찍어요. 질량이 다른 두 공을 모두 떨어뜨려 비교해요.</p>${msg}`; };
     left.append(pickRow([["볼링공", "볼링공 (7 kg)"], ["테니스공", "테니스공 (0.06 kg)"]], "볼링공", v => { if (!run) { obj = v; t = 0; } }), ctl(btn("떨어뜨리기 ⬇", () => { if (!run) { t = 0; tr[obj] = []; run = true; } })),
       askRow("자유 낙하 하는 물체의 속력은 1초마다 얼마씩 빨라질까?", [[0, "4.9 m/s"], [1, "9.8 m/s"], [2, "질량에 따라 다르다"]], x => { msg = x === 1 ? (task("q"), "<p>⭕ 질량과 관계없이 1초마다 <b>9.8 m/s</b>씩 빨라져요.</p>") : "<p>❌ 표에서 1초마다 늘어나는 속력을 계산해 보세요.</p>"; say(); }));
@@ -177,9 +177,9 @@ export const SIMS_G3U4 = {
       if (k >= 1) { ln(c, [[200, g0], [200, g0 + dep * 2.4]], RD, 2); T(c, `${(E * 5).toFixed(1)} cm`, 232, g0 + 14, 11, RD); }
       /* 기록 표 */
       rr(c, 330, 14, 260, 200, 10, "#fff", "#c9c4dd", 1.5);
-      ["질량", "높이", "위치 E", "박힌 깊이"].forEach((n, i) => T(c, n, 365 + i * 63, 34, 11, INK));
+      ["질량", "높이", c.ph ? "위치E" : "위치 E", c.ph ? "깊이" : "박힌 깊이"].forEach((n, i) => T(c, n, 365 + i * 63, 34, 11, INK));
       rec.forEach(([a, b, e], i) => { [`${a} kg`, `${b} m`, `${e.toFixed(2)} J`, `${(e * 5).toFixed(1)} cm`].forEach((v, j) => T(c, v, 365 + j * 63, 60 + i * 24, 11, j === 3 ? RD : SUB)); });
-    });
+    }, { auto: 1, v: [[-40, 0, 364, 302], [324, 8, 272, 212]] });
     const say = () => { info.innerHTML = `<b class="t">말뚝 박기</b><p>추의 질량과 높이를 바꿔 떨어뜨리고 말뚝이 박힌 깊이를 비교해 보세요. 높이는 같게 하고 질량만, 또 질량은 같게 하고 높이만 바꿔 보세요.</p><p class="sm">위치 에너지(J) = 9.8 × 질량(kg) × 높이(m)</p>${msg}`; };
     left.append(pickRow([[.1, "0.1 kg"], [.2, "0.2 kg"], [.3, "0.3 kg"]], .2, v => { if (!run) { m = v; k = 0; } }), range("떨어뜨리는 높이", .1, .5, .1, .3, " m", v => { if (!run) { hh = Math.round(v * 10) / 10; k = 0; } }), ctl(btn("떨어뜨리기 ⬇", () => { if (!run) { k = 0; run = true; } })),
       askRow("같은 추를 2배 높이에서 떨어뜨리면 위치 에너지는?", [[0, "2배"], [1, "4배"], [2, "같다"]], x => { msg = x === 0 ? (task("q"), "<p>⭕ 위치 에너지는 질량과 높이에 각각 <b>비례</b>해요.</p>") : "<p>❌ 표에서 높이만 바꾼 두 결과를 비교해 보세요.</p>"; say(); }));
@@ -222,7 +222,7 @@ export const SIMS_G3U4 = {
       c.beginPath(); c.moveTo(0, 300); for (let xx = 0; xx <= 600; xx += 4) c.lineTo(xx, Y(hAt(Math.max(20, xx)))); c.lineTo(600, 300); c.fillStyle = "#dfe9d0"; c.fill();
       c.beginPath(); for (let xx = 20; xx <= 600; xx += 4) c.lineTo(xx, Y(hAt(xx))); c.strokeStyle = "#7a4a2a"; c.lineWidth = 5; c.stroke();
       KEY.slice(0, 5).forEach(([kx, kh], i) => { T(c, LAB[i], kx, Y(kh) - 18, 14, BL); T(c, `${kh} m`, kx, Y(kh) + 18, 10, SUB); });
-      ln(c, [[0, Y(H0)], [600, Y(H0)]], "rgba(217,58,71,.35)", 1.5, [6, 5]); T(c, "출발 높이", 560, Y(H0) - 10, 10, RD);
+      ln(c, [[0, Y(H0)], [600, Y(H0)]], "rgba(217,58,71,.35)", 1.5, [6, 5]); T(c, "출발 높이", c.ph ? 340 : 560, Y(H0) - 10, 10, RD);
       const sl = (hAt(x + 1) - hAt(x - 1)) * 9 / 2; c.save(); c.translate(x, Y(hc)); c.rotate(-Math.atan(sl)); rr(c, -16, -20, 32, 16, 5, RD, "#7a1a2a", 1.5); dot(c, -9, -3, 4, "#333"); dot(c, 9, -3, 4, "#333"); c.restore();
       const Ep = G * hc, Ek = .5 * v * v, Et = G * H0; rr(c, 418, 8, 176, 110, 10, "rgba(255,255,255,.9)", "#c9c4dd", 1.2);
       bars(c, 434, 96, 70, [["위치", Ep, BL], ["운동", Ek, RD], ["합", Ep + Ek, PU]], Et * 1.05); T(c, `속력 ${v.toFixed(1)} m/s`, 506, 18, 11, INK);

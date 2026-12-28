@@ -165,7 +165,7 @@ export const SIMS_G3U2 = {
         T(c, "상승", LX(0) + 14, 70, 11, SUB); T(c, "하강", LX(30), 70, 11, SUB); T(c, "상승", LX(60), 70, 11, SUB); T(c, "하강", LX(90) - 12, 70, 11, SUB);
         BAND.forEach(([, n, dir], i) => { const x0 = LX(i * 30 + 15); arrow(c, x0 - dir * 26, GY - 10, x0 + dir * 26, GY - 10, INK, 3); rr(c, x0 - 34, GY - 44, 68, 20, 8, named[i] ? "#e9f8ee" : "#fff", named[i] ? OK : "#c9c4dd", 1.5); T(c, named[i] ? n : "?", x0, GY - 34, 13, named[i] ? OK : SUB); });
       } else { T(c, "‘대기 대순환’을 눌러", LX(45), 130, 14, SUB); T(c, "공기의 순환을 보세요", LX(45), 152, 14, SUB); }
-    });
+    }, { auto: 1, v: [[-60, 2, 356, 258], [288, 40, 312, 226]] });
     const say = () => { info.innerHTML = mode === "heat" ? `<b class="t">위도별 에너지 불균형</b><p>저위도는 흡수하는 에너지가 방출하는 에너지보다 <b>많고</b>, 고위도는 <b>적어요</b>. 그런데도 적도가 계속 뜨거워지지 않는 까닭은 대기와 바닷물이 남는 에너지를 고위도로 <b>운반</b>하기 때문이에요.</p>${msg}`
       : `<b class="t">대기 대순환 (북반구)</b><p>지구가 자전하기 때문에 북반구에는 순환이 <b>세 개</b> 생겨요. 지표 가까이에서 부는 바람의 이름을 위도대별로 맞혀 보세요.</p><p class="hint">바람 이름은 불어오는 방향으로 붙여요. 편서풍 = 서쪽에서 불어오는 바람.</p>${msg}`; };
     const names = ctl(); ["무역풍", "편서풍", "극동풍"].forEach(n => names.append(btn(n, () => {
@@ -290,7 +290,7 @@ export const SIMS_G3U2 = {
       c.beginPath(); c.moveTo(0, 270); c.lineTo(120, Y(8848)); c.lineTo(250, 270); c.closePath(); c.fillStyle = "#a7a39b"; c.fill(); c.beginPath(); c.moveTo(95, Y(7000)); c.lineTo(120, Y(8848)); c.lineTo(145, Y(7000)); c.closePath(); c.fillStyle = "#fff"; c.fill();
       for (let i = 0; i < 70; i++) { const y = 262 - Math.pow((i * 37 % 100) / 100, 1.8) * 240, x = (i * 53) % 300; dot(c, x, y, 1.6, "rgba(40,60,120,.45)"); }
       const w = 26 * Math.sqrt(1013 / p), bx = 250 - 130 * hm / 8848 + w / 2 - 6, y0 = Y(hm) - w * .6 - 2; rr(c, bx - w / 2, y0 - w * .6, w, w * 1.2, 8, "#ffd23f", INK, 2); T(c, "과자", bx, y0, 11, INK);
-      rr(c, 10, 10, 140, 46, 8, "#fff", INK, 1.5); T(c, `높이 ${hm} m`, 80, 24, 13); T(c, `기압 약 ${Math.round(p)} hPa`, 80, 44, 13, RD);
+      rr(c, 10, c.ph ? 6 : 10, c.ph ? 200 : 140, c.ph ? 56 : 46, 8, "#fff", INK, 1.5); T(c, `높이 ${hm} m`, c.ph ? 110 : 80, c.ph ? 22 : 24, 13); T(c, `기압 약 ${Math.round(p)} hPa`, c.ph ? 110 : 80, c.ph ? 47 : 44, 13, RD);
       /* 컵 실험 */ c.save(); c.translate(450, 140); c.rotate(ang * Math.PI / 180); rr(c, -40, -60, 80, 100, 6, "#dff0ff", INK, 3); rr(c, -37, -57, 74, 94, 4, "#8ec5ff"); rr(c, -48, 40, 96, 6, 2, "#fff", INK, 2);
       for (let i = -1; i <= 1; i++) arrow(c, i * 28, 90, i * 28, 52, RD, 3); c.restore();
       T(c, "공기가 종이를 미는 힘", 450, 262, 12, RD); T(c, "물이 쏟아지지 않아요", 450, 20, 13, OK);
@@ -355,20 +355,20 @@ export const SIMS_G3U2 = {
       c.fillStyle = "#eef5ff"; c.fillRect(0, 0, 600, 280); const F = fx(), G = 250;
       if (mode === "cold") {
         c.fillStyle = "#ffe2c9"; c.fillRect(0, 30, 600, 220); c.beginPath(); c.moveTo(0, G); c.lineTo(F, G); c.lineTo(F - 90, 70); c.lineTo(0, 70); c.closePath(); c.fillStyle = "#c9defc"; c.fill(); ln(c, [[F, G], [F - 90, 70]], BL, 3);
-        T(c, "찬 공기", F - 110, 200, 14, BL); T(c, "따뜻한 공기", Math.min(560, F + 90), 200, 14, OR); arrow(c, F - 150, 230, F - 60, 230, BL, 3); arrow(c, F + 10, 200, F - 20, 120, OR, 3);
+        T(c, "찬 공기", c.ph ? Math.max(60, F - 110) : F - 110, 200, 14, BL); T(c, "따뜻한 공기", Math.min(560, F + 90), 200, 14, OR); arrow(c, F - 150, 230, F - 60, 230, BL, 3); arrow(c, F + 10, 200, F - 20, 120, OR, 3);
         for (let i = 0; i < 4; i++) cloud(c, F - 10, 60 + i * 30, 26 - i * 2, "#f4f6fb"); for (let i = 0; i < 8; i++) { const x = F - 40 + (i * 11) % 60, y = 170 + ((tt * 160 + i * 23) % 80); ln(c, [[x, y], [x - 3, y + 10]], "#2a6fdb", 2); }
-        T(c, "적운형 구름 · 좁은 지역 소나기", F + 10, 22, 12, INK);
+        T(c, "적운형 구름 · 좁은 지역 소나기", c.ph ? 300 : F + 10, c.ph ? -14 : 22, 12, INK);
       } else {
         c.fillStyle = "#c9defc"; c.fillRect(0, 30, 600, 220); c.beginPath(); c.moveTo(0, G); c.lineTo(F, G); c.lineTo(F + 600, G - 320); c.lineTo(0, G - 320); c.closePath(); c.fillStyle = "#ffe2c9"; c.fill(); c.fillStyle = "#eef5ff"; c.fillRect(0, 0, 600, 30); ln(c, [[F, G], [F + 420, G - 224]], RD, 3);
         T(c, "따뜻한 공기", Math.max(70, F - 70), 120, 14, OR); T(c, "찬 공기", Math.min(560, F + 160), 225, 14, BL); arrow(c, F - 80, 150, F + 60, 150, OR, 3);
         for (let i = 0; i < 5; i++) { rr(c, F + 30 + i * 50, G - 50 - i * 30, 90, 14, 7, "#f4f6fb", "#b9c2d6", 1); }
         for (let i = 0; i < 14; i++) { const x = F + 20 + (i * 17) % 200, y = 190 + ((tt * 60 + i * 19) % 60); ln(c, [[x, y], [x - 2, y + 6]], "#5c95e8", 1.5); }
-        T(c, "층운형 구름 · 넓은 지역 약한 비", Math.min(440, F + 160), 22, 12, INK);
+        T(c, "층운형 구름 · 넓은 지역 약한 비", c.ph ? 300 : Math.min(440, F + 160), c.ph ? -14 : 22, 12, INK);
       }
       c.fillStyle = "#8bbf6a"; c.fillRect(0, G, 600, 30);
       rr(c, TOWN - 6, G - 20, 12, 20, 2, "#fff", INK, 1.5); T(c, "우리 동네", TOWN, G + 16, 12);
-      const passed = F > TOWN, tTown = mode === "cold" ? (passed ? 12 : 22) : (passed ? 18 : 10); rr(c, 10, 8, 128, 26, 8, "#fff", INK, 1.5); T(c, `우리 동네 ${tTown} °C`, 74, 21, 13, passed ? (mode === "cold" ? BL : RD) : INK);
-    });
+      const passed = F > TOWN, tTown = mode === "cold" ? (passed ? 12 : 22) : (passed ? 18 : 10); rr(c, 10, 8, c.ph ? 190 : 128, 26, 8, "#fff", INK, 1.5); T(c, `우리 동네 ${tTown} °C`, c.ph ? 105 : 74, 21, 13, passed ? (mode === "cold" ? BL : RD) : INK);
+    }, { auto: 1, v: [[0, -32, 600, 312]] });
     const say = () => { const passed = fx() > TOWN; info.innerHTML = mode === "cold" ? `<b class="t">한랭 전선</b><p>찬 공기가 따뜻한 공기 <b>밑으로 파고들어</b> 따뜻한 공기를 빠르게 밀어 올려요. 전선면의 기울기가 <b>급하고</b>, 위로 솟는 <b>적운형 구름</b>이 생겨 <b>좁은 지역에 소나기</b>가 내려요.</p><p>${passed ? "전선이 지나간 뒤 우리 동네 기온이 <b>낮아졌어요</b>." : "시간을 움직여 전선을 우리 동네 너머로 보내 보세요."}</p>${msg}`
       : `<b class="t">온난 전선</b><p>따뜻한 공기가 찬 공기 <b>위로 천천히 타고 올라가요</b>. 전선면의 기울기가 <b>완만하고</b>, 옆으로 넓게 퍼진 <b>층운형 구름</b>이 생겨 <b>넓은 지역에 약한 비</b>가 오래 내려요.</p><p>${passed ? "전선이 지나간 뒤 우리 동네 기온이 <b>높아졌어요</b>." : "시간을 움직여 전선을 우리 동네 너머로 보내 보세요."}</p>${msg}`; };
     const sl = range("시간", 0, 10, 1, 0, "", v => { pos = v; if (fx() > TOWN) task(mode); say(); });
@@ -389,7 +389,7 @@ export const SIMS_G3U2 = {
         arrow(c, x, y, cx + Math.cos(a + (hi ? .18 : -.18)) * r2, cy + Math.sin(a + (hi ? .18 : -.18)) * r2, hi ? BL : RD, 2); }
       const G = 250; c.fillStyle = "#8bbf6a"; c.fillRect(300, G, 300, 30);
       if (hi) { sun(c, 560, 50, 14); for (let i = -1; i <= 1; i++) arrow(c, 450 + i * 40, 60 + ((tt * 40) % 30), 450 + i * 40, 200, BL, 3); arrow(c, 440, 232, 340, 232, BL, 3); arrow(c, 460, 232, 560, 232, BL, 3); T(c, "하강 기류 → 구름이 사라져 맑음", 450, 270, 12, "#fff"); }
-      else { for (let i = -1; i <= 1; i++) arrow(c, 450 + i * 40, 210, 450 + i * 40, 90 - ((tt * 40) % 20), RD, 3); arrow(c, 340, 232, 430, 232, RD, 3); arrow(c, 560, 232, 470, 232, RD, 3); cloud(c, 450, 70, 46, "#e9edf5"); for (let i = 0; i < 6; i++) { const x = 420 + i * 12, y = 100 + ((tt * 80 + i * 17) % 40); ln(c, [[x, y], [x - 2, y + 7]], "#2a6fdb", 1.5); } T(c, "상승 기류 → 구름이 생겨 흐리거나 비", 450, 270, 12, "#fff"); }
+      else { for (let i = -1; i <= 1; i++) arrow(c, 450 + i * 40, 210, 450 + i * 40, 90 - ((tt * 40) % 20), RD, 3); arrow(c, 340, 232, 430, 232, RD, 3); arrow(c, 560, 232, 470, 232, RD, 3); cloud(c, 450, 70, 46, "#e9edf5"); for (let i = 0; i < 6; i++) { const x = 420 + i * 12, y = 100 + ((tt * 80 + i * 17) % 40); ln(c, [[x, y], [x - 2, y + 7]], "#2a6fdb", 1.5); } T(c, c.ph ? "상승 기류 → 흐리거나 비" : "상승 기류 → 구름이 생겨 흐리거나 비", 450, 270, 12, "#fff"); }
     });
     const say = () => { info.innerHTML = hi ? `<b class="t">고기압</b><p>주변보다 기압이 <b>높은</b> 곳이에요. 북반구에서는 지상의 바람이 <b>시계 방향</b>으로 돌면서 바깥으로 불어 나가요. 중심에서는 공기가 <b>내려오므로</b>(하강 기류) 구름이 사라져 날씨가 <b>맑아요</b>.</p>${msg}`
       : `<b class="t">저기압</b><p>주변보다 기압이 <b>낮은</b> 곳이에요. 북반구에서는 지상의 바람이 <b>시계 반대 방향</b>으로 돌면서 중심으로 불어 들어와요. 모인 공기가 <b>올라가므로</b>(상승 기류) 구름이 생겨 <b>흐리거나 비</b>가 와요.</p>${msg}`; };

@@ -9,7 +9,7 @@ const out = () => h("p", { class: "out", "aria-live": "polite" });
 /* 전원 장치 그림 */
 const supply = (c, x, y, v, on = true) => { rr(c, x - 62, y - 24, 124, 48, 10, "#ffd23f", INK); T(c, on ? `전원 ${v}` : "전원", x, y, 18); };
 /* 전류계 표시 */
-const meter = (c, x, y, s, lab = "전류계") => { rr(c, x - 52, y - 22, 104, 44, 10, "#dff6ff", INK, 2.5); T(c, s, x, y - 3, 18); T(c, lab, x, y + 14, 11, SUB); };
+const meter = (c, x, y, s, lab = "전류계") => { rr(c, x - 52, y - 22, 104, 44, 10, "#dff6ff", INK, 2.5); T(c, s, x, c.ph ? y : y - 3, 18); T(c, lab, x, c.ph ? y + 40 : y + 14, 11, SUB); };
 /* 경로를 따라 움직이는 점 */
 const along = (pts) => { const L = []; let tot = 0; for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); L.push(d); tot += d; } return { tot, at(s) { s = ((s % tot) + tot) % tot; let i = 0; while (i < L.length - 1 && s > L[i]) { s -= L[i]; i++; } const f = L[i] ? s / L[i] : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; } }; };
 const glove = (c, x, y, k = 1) => { c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = "#f4f1e8"; c.strokeStyle = "#8a86a8"; c.lineWidth = 3; for (let i = 0; i < 4; i++) { c.beginPath(); c.roundRect ? c.roundRect(-34 + i * 17, -62, 15, 46, 7) : c.rect(-34 + i * 17, -62, 15, 46); c.fill(); c.stroke(); } c.beginPath(); c.roundRect ? c.roundRect(-38, -26, 72, 62, 16) : c.rect(-38, -26, 72, 62); c.fill(); c.stroke(); c.beginPath(); c.ellipse(-44, 0, 10, 22, -.5, 0, 7); c.fill(); c.stroke(); c.restore(); };
@@ -36,8 +36,8 @@ export const SIMS4 = {
         else { put(bx, by - 6, 1, 3); put(bx, by + 16, -1, 3); put(ox, oy - 6, 1, 3); put(ox, oy + 16, -1, 3); }
       }
       if (rubbed && ap > .6 && near !== "none") { const push = near === "b"; arrow(c, bx - 10, by - 80, bx + (push ? -60 : 50), by - 80, GR); T(c, push ? "밀어 내는 힘" : "끌어당기는 힘", bx - 5, by - 104, 16, G); }
-      T(c, !rubbed ? "먼저 면장갑으로 두 풍선을 문질러요" : near === "none" ? "무엇을 가까이 할까요?" : near === "b" ? "풍선 ①이 풍선 ②에서 멀어져요" : "풍선 ①이 면장갑 쪽으로 끌려가요", 470, 30, 19, near === "none" ? SUB : G);
-    });
+      T(c, !rubbed ? "먼저 면장갑으로 두 풍선을 문질러요" : near === "none" ? "무엇을 가까이 할까요?" : near === "b" ? "풍선 ①이 풍선 ②에서 멀어져요" : "풍선 ①이 면장갑 쪽으로 끌려가요", c.ph ? 445 : 470, c.ph ? 302 : 30, 19, near === "none" ? SUB : G);
+    }, { auto: 1, v: [[90, 0, 630, 324]] });
     const say = () => { info.innerHTML = !rubbed ? "아직 문지르지 않았어요. 문지르지 않은 물체는 (＋)전하와 (−)전하의 양이 같아 <b>전기를 띠지 않아요</b>." : near === "b" ? "두 풍선은 모두 면장갑에서 전자를 얻어 <b>(−)전하</b>를 띠어요. <b>같은 종류의 전하</b> 사이에는 <b>밀어 내는</b> 전기력이 작용해요." : near === "g" ? "면장갑은 전자를 잃어 <b>(＋)전하</b>, 풍선은 <b>(−)전하</b>를 띠어요. <b>다른 종류의 전하</b> 사이에는 <b>끌어당기는</b> 전기력이 작용해요." : "문지른 풍선과 면장갑은 전기를 띠어요. ‘전하 보기’를 눌러 확인해 보세요."; };
     const rb = btn("① 면장갑으로 두 풍선 문지르기", () => { rubbed = true; shake = .6; rb.classList.add("on"); task("rub"); say(); }, "tg pri");
     const sb = btn("전하 보기", () => { show = !show; sb.classList.toggle("on", show); });
@@ -249,9 +249,9 @@ export const SIMS4 = {
       const scrap = (sx, sy, k) => { c.save(); c.translate(sx, sy); c.rotate(k); rr(c, -14, -6, 28, 12, 3, "#7d8494", "#4c5260", 1.5); c.restore(); };
       for (let i = 0; i < pile; i++) scrap(130 + (i % 5) * 20, 262 - Math.floor(i / 5) * 12, i * .7);
       for (let i = 0; i < held; i++) scrap(x - 30 + (i % 4) * 20, 168 + Math.floor(i / 4) * 12, i * 1.1);
-      rr(c, 470, 220, 170, 60, 8, "#4fa3e0", INK); for (let i = 0; i < inTruck; i++) scrap(490 + (i % 7) * 20, 226 + Math.floor(i / 7) * 10, i); T(c, "트럭", 555, 292, 13, "#fff");
+      rr(c, 470, 220, 170, 60, 8, "#4fa3e0", INK); for (let i = 0; i < inTruck; i++) scrap(490 + (i % 7) * 20, 226 + Math.floor(i / 7) * 10, i); T(c, "트럭", 555, c.ph ? 294 : 292, 13, c.ph ? INK : "#fff");
       T(c, I === 0 ? "전류가 흐르지 않아 자석이 아니에요" : I === 1 ? "전류가 약해 자기장이 약해요" : "전류가 세서 자기장이 세요", 360, 60, 17, I ? G : SUB);
-    });
+    }, { auto: 1, v: [[40, 14, 640, 296]] });
     const upd = () => { if (I && pos === 0 && held === 0 && pile > 0) { held = Math.min(pile, I === 1 ? 3 : 8); pile -= held; got.add(I); task("pick"); if (got.size === 2) task("strong"); info.innerHTML = `고철 ${held}개를 들어 올렸어요. 전류가 ${I === 2 ? "셀수록 자기장이 세져 더 많이" : "약하면 자기장이 약해 조금만"} 들어요.`; } if (!I && held) { if (pos === 1) { inTruck += held; task("drop"); info.innerHTML = "전류를 끊으니 자기장이 사라져 고철을 <b>내려놓았어요</b>. 전자석은 전류로 자기장을 켜고 끌 수 있어요."; } else { pile += held; info.innerHTML = "전류를 끊으니 고철이 다시 떨어졌어요."; } held = 0; } if (pile === 0 && !held) { pile = 14; inTruck = 0; } };
     box.append(seg([[0, "전류 끊기"], [1, "전류 약하게"], [2, "전류 세게"]], 0, v => { I = v; upd(); }), seg([[0, "고철 더미 위로"], [1, "트럭 위로"]], 0, v => { pos = v; setTimeout(upd, 600); }), info); info.innerHTML = "고철 더미 위에서 전류를 흘려 들어 올리고, 트럭 위로 옮겨 전류를 끊어 보세요. 약하게·세게 둘 다 해 보세요.";
   },
@@ -310,7 +310,7 @@ function nich(box, task, mode) {
     off += dt * I() * 600; const path = [[110, 70], [610, 70], [610, 210], [110, 210], [110, 70]];
     ln(c, path, INK, 4); if (!closed) { ln(c, [[150, 200], [150, 222]], "#fffdf5", 10); ln(c, [[150, 222], [130, 190]], INK, 4); } T(c, closed ? "스위치 닫힘" : "스위치 열림", 150, 246, 13, SUB);
     const w = wire === "s" ? 120 : 240; ln(c, [[360 - w / 2, 70], [360 + w / 2, 70]], "#fffdf5", 8); for (let x = 0, y = 0; x < w; x += 10, y++) ln(c, [[360 - w / 2 + x, 70 + (y % 2 ? 10 : -10)], [360 - w / 2 + x + 10, 70 + (y % 2 ? -10 : 10)]], "#c2416b", 4); T(c, wire === "s" ? "짧은 니크롬선" : "긴 니크롬선", 360, 30, 18);
-    ln(c, [[360 - w / 2, 70], [360 - w / 2, 118], [300, 118]], "#7d8494", 2.5); ln(c, [[360 + w / 2, 70], [360 + w / 2, 118], [420, 118]], "#7d8494", 2.5); rr(c, 300, 100, 120, 38, 8, "#ffe8f0", INK, 2); T(c, `${closed ? V.toFixed(1) : "0.0"} V`, 360, 114, 16); T(c, "디지털 전압계", 360, 130, 10, SUB);
+    ln(c, [[360 - w / 2, 70], [360 - w / 2, 118], [300, 118]], "#7d8494", 2.5); ln(c, [[360 + w / 2, 70], [360 + w / 2, 118], [420, 118]], "#7d8494", 2.5); rr(c, 300, 100, 120, 38, 8, "#ffe8f0", INK, 2); T(c, `${closed ? V.toFixed(1) : "0.0"} V`, 360, c.ph ? 119 : 114, 16); T(c, "디지털 전압계", 360, c.ph ? 156 : 130, 10, SUB);
     supply(c, 360, 210, V.toFixed(1) + " V"); meter(c, 610, 140, Math.round(I() * 1000) + " mA", "디지털 전류계");
     if (I()) for (let i = 0; i < 16; i++) { const a = along(path), [x, y] = a.at(-(i * a.tot / 16 + off)); if (!(y < 80 && Math.abs(x - 360) < w / 2 + 4)) ball(c, x, y, 5, -1); }
   });

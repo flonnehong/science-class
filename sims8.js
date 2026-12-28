@@ -113,7 +113,7 @@ export const SIMS8 = {
       /* 그림 2-9 표 */ const gx = 320, gy = 40; rr(c, gx, gy, 250, 190, 8, "#f6f4ff", "#dad7ea", 2); ln(c, [[gx + 125, gy], [gx + 125, gy + 190]], "#dad7ea", 2); ln(c, [[gx, gy + 95], [gx + 250, gy + 95]], "#dad7ea", 2);
       T(c, "어둡다 ← 색 → 밝다", gx + 125, gy - 12, 12, SUB); T(c, "결정 작다", gx - 6, gy + 47, 11, SUB, "right", 400); T(c, "결정 크다", gx - 6, gy + 142, 11, SUB, "right", 400);
       RK.forEach(([s, nm, b, d]) => { if (!ok.has(s)) return; const x = gx + (d ? 62 : 188), y = gy + (b ? 142 : 47); T(c, `${s} ${nm}`, x, y - 8, 14, OK); T(c, b ? "심성암" : "화산암", x, y + 14, 12, SUB); });
-    });
+    }, { auto: 1, v: [[-65, 10, 310, 266], [245, 12, 335, 226]] });
     const judge = () => { const [s, n, b, d] = RK[k], v = sel[s] || {}; if (v.b === undefined || v.d === undefined) return; if (v.b === b && v.d === d) { ok.add(s); task("one"); if (ok.size === 4) task("all"); } say(); };
     const say = () => { const [s, n, b, d] = RK[k], v = sel[s] || {}, right = ok.has(s);
       info.innerHTML = `<b class="t">암석 ${s} ${right ? "→ " + n : ""}</b><p>${right ? (b ? "광물 결정이 커요. 마그마가 <b>지하 깊은 곳에서 천천히</b> 식은 <b>심성암</b>이에요." : "광물 결정이 작아요. 마그마가 <b>지표 부근에서 빨리</b> 식은 <b>화산암</b>이에요.") + (d ? " 어두운색 광물이 많아 색이 어두워요." : " 밝은색 광물이 많아 색이 밝아요.") + (n === "현무암" ? " 구멍은 마그마 속 기체가 빠져나간 자국이에요." : "") : (v.b !== undefined && v.d !== undefined ? "다시 관찰해 보세요." : "돋보기로 본 모습을 보고 결정 크기와 색을 골라 보세요.")}</p>`;

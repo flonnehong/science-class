@@ -28,7 +28,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 /* 꺾은선 위의 위치 (s: 0~1) */
 const along = (P, s) => { const L = []; let tot = 0; for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); L.push(d); tot += d; } let r = clamp(s, 0, 1) * tot; for (let i = 0; i < L.length; i++) { if (r <= L[i] || i === L.length - 1) { const k = L[i] ? Math.min(1, r / L[i]) : 0; return [mix(P[i][0], P[i + 1][0], k), mix(P[i][1], P[i + 1][1], k), i]; } r -= L[i]; } return [...P[P.length - 1], L.length - 1]; };
 /* 이름표: (x,y)에서 (tx,ty)로 선을 긋고 둥근 상자에 글자 */
-const tag = (c, x, y, tx, ty, s, col = INK) => { ln(c, [[x, y], [tx, ty]], col, 1.5); const w = s.length * 13 + 16; rr(c, tx - w / 2, ty - 12, w, 24, 8, "#fff", col, 1.5); T(c, s, tx, ty, 13, col); };
+const tag = (c, x, y, tx, ty, s, col = INK) => { ln(c, [[x, y], [tx, ty]], col, 1.5); const z = Math.max(13, c.tz || 0), w = s.length * z + (c.ph ? 6 : 16), th = c.ph ? z * 1.4 : 24; if (c.ph) { tx = Math.max(w / 2 + 3, Math.min(597 - w / 2, tx)); ty = Math.max(th / 2 + 1, Math.min(299 - th / 2, ty)); } rr(c, tx - w / 2, ty - th / 2, w, th, 8, "#fff", col, 1.5); T(c, s, tx, ty, 13, col); };
 const glow = (c, x, y, r, tt) => { c.save(); c.globalAlpha = .55 + .35 * Math.sin(tt * 5); dot(c, x, y, r, null, HI, 5); c.restore(); };
 const box2 = (c, x, y, w, hh, s, f, st, z = 14) => { rr(c, x - w / 2, y - hh / 2, w, hh, 10, f, st, 2); T(c, s, x, y, z); };
 
@@ -510,10 +510,10 @@ export const SIMS_G3U5 = {
       ln(c, [[50, 20], [50, 230], [440, 230]], INK, 2); [50, 100, 150, 200].forEach(v => T(c, v + "", 34, Y(v), 11, SUB)); T(c, "혈당량(mg/dL)", 54, 12, 12, SUB, "left"); T(c, "시간 →", 440, 246, 12, SUB, "right");
       const pts = hist.map((v, i) => [50 + i * 390 / 220, Y(clamp(v, 40, 215))]); if (pts.length > 1) ln(c, pts, RD, 3);
       T(c, `${Math.round(G)}`, 470, Y(clamp(G, 40, 215)), 14, RD, "left");
-      rr(c, 500, 24, 90, 220, 12, "#fff", "#c9c4dd", 1.5); T(c, "이자", 545, 40, 14);
-      T(c, "인슐린", 525, 232, 11, BL); rr(c, 515, 220 - clamp(ins * 12, 0, 160), 20, clamp(ins * 12, 0, 160), 4, BL);
-      T(c, "글루카곤", 565, 232, 11, OR); rr(c, 555, 220 - clamp(glu * 12, 0, 160), 20, clamp(glu * 12, 0, 160), 4, OR);
-      if (A > 3) T(c, "🍚 포도당 흡수 중", 245, 262, 13, OR); if (ex > 0) T(c, "🏃 운동 중 (포도당 사용 ↑)", 245, 262, 13, BL); if (urine > .2) T(c, "⚠ 오줌에 포도당이 섞여 나와요", 245, 262, 13, RD);
+      rr(c, 500, 24, 90, c.ph ? 252 : 220, 12, "#fff", "#c9c4dd", 1.5); T(c, "이자", 545, 40, 14);
+      T(c, "인슐린", c.ph ? 536 : 525, 232, 11, BL); rr(c, 515, 220 - clamp(ins * 12, 0, 160), 20, clamp(ins * 12, 0, 160), 4, BL);
+      T(c, "글루카곤", c.ph ? 546 : 565, c.ph ? 260 : 232, 11, OR); rr(c, 555, 220 - clamp(glu * 12, 0, 160), 20, clamp(glu * 12, 0, 160), 4, OR);
+      if (A > 3 && !(c.ph && (ex > 0 || urine > .2))) T(c, "🍚 포도당 흡수 중", 245, 262, 13, OR); if (ex > 0 && !(c.ph && urine > .2)) T(c, "🏃 운동 중 (포도당 사용 ↑)", 245, 262, 13, BL); if (urine > .2) T(c, "⚠ 오줌에 포도당이 섞여 나와요", 245, 262, 13, RD);
     });
     const say = () => { info.innerHTML = `<b class="t">혈당량 조절</b><p>밥을 먹거나 운동을 해 보고, 혈당량이 어떻게 다시 정상 범위로 돌아오는지 보세요.</p><p>· 혈당량 ↑ → 이자에서 <b>인슐린</b> → 간에서 포도당을 글리코젠으로 저장 → 혈당량 ↓<br>· 혈당량 ↓ → 이자에서 <b>글루카곤</b> → 간의 글리코젠을 포도당으로 분해 → 혈당량 ↑</p>${msg}`; };
     left.append(ctl(btn("밥 먹기 🍚", () => { A += 100; meal = true; msg = "<p>밥을 먹으면 포도당이 흡수되어 혈당량이 높아져요. 인슐린 막대를 보세요.</p>"; say(); }), btn("운동하기 🏃", () => { ex = 12; exd = true; msg = "<p>운동하면 세포가 포도당을 많이 써서 혈당량이 낮아져요. 글루카곤 막대를 보세요.</p>"; say(); })),

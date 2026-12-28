@@ -93,6 +93,7 @@ export const SIMS2 = {
     let mode = "co2", led = false, run = 0, t = 0, co2 = 400, pts = [], tube = 0; const info = note();
     const say = () => { info.innerHTML = mode === "co2" ? `<b class="t">이산화 탄소 센서 실험</b><p>엘이디등을 <b>끄고</b> 측정한 뒤, <b>켜고</b> 다시 측정해 보세요. 그래프에서 이산화 탄소 농도가 어떻게 변하나요?</p><p>${pts.some(p => p.l) ? "빛이 있으면 이산화 탄소 농도가 <b>낮아져요</b> → 광합성에 <b>이산화 탄소</b>가 쓰여요." : pts.length ? "빛이 없으면 이산화 탄소 농도가 조금씩 높아져요." : ""}</p>` : `<b class="t">검정말 녹말 검출 실험</b><p>햇빛을 1시간 받은 검정말과, 알루미늄 포일로 감싸 빛을 받지 못한 검정말이에요.</p><p>${tube >= 2 ? "빛을 받은 잎만 <b>청람색</b>으로 변했어요 → 광합성으로 <b>녹말</b>이 만들어졌어요." : tube ? "에탄올로 엽록소를 빼서 색 변화를 잘 볼 수 있게 했어요." : ""}</p>`; };
     const left = h("div");
+    const PV = [[-20, 30, 380, 266], [335, 20, 370, 272]], PG = [[60, 8, 600, 322]];
     stage(left, 720, 300, (c, dt) => {
       if (mode === "co2") {
         rr(c, 20, 40, 300, 220, 14, "#3b3a55"); rr(c, 60, 120, 200, 120, 12, "rgba(255,255,255,.15)", "#cfd3de", 3);
@@ -101,7 +102,7 @@ export const SIMS2 = {
         rr(c, 230, 52, 70, 20, 6, led ? "#fff6b0" : "#777"); if (led) { c.fillStyle = "rgba(255,240,150,.25)"; c.beginPath(); c.moveTo(230, 72); c.lineTo(300, 72); c.lineTo(270, 250); c.lineTo(90, 250); c.fill(); }
         T(c, led ? "엘이디등 켬" : "엘이디등 끔", 170, 280, 16, led ? "#b07800" : G);
         if (run > 0) { const s = Math.min(dt, run); run -= s; t += s * 5; co2 += (led ? -(co2 - 250) * .06 : (900 - co2) * .012) * s * 5; pts.push({ x: t, y: co2, l: led }); if (run <= 0) { task(led ? "light" : "dark"); say(); } }
-        const X = v => 380 + v / 120 * 310, Y = v => 250 - (v - 200) / 700 * 200; graph(c, 380, 250, 310, 200, "시간(초)", "CO₂ 농도(ppm)", 120, 900, [0, 60, 120], [200, 400, 600, 800].map(v => v - 200)); [200, 400, 600, 800].forEach(v => T(c, v, 374, Y(v), 13, G, "right", 400));
+        const X = v => 380 + v / 120 * 310, Y = v => 250 - (v - 200) / 700 * 200; graph(c, 380, 250, 310, 200, "시간(초)", "CO₂ 농도(ppm)", 120, 900, [0, 60, 120], c.ph ? [] : [200, 400, 600, 800].map(v => v - 200)); [200, 400, 600, 800].forEach(v => T(c, v, 374, Y(v), 13, G, "right", 400));
         for (let i = 1; i < pts.length; i++) ln(c, [[X(pts[i - 1].x), Y(pts[i - 1].y)], [X(pts[i].x), Y(pts[i].y)]], pts[i].l ? "#e0a800" : "#4b4a6b", 4);
       } else {
         [["빛을 받은 검정말", 0], ["포일로 감싼 검정말", 1]].forEach(([n, i]) => {
@@ -111,7 +112,7 @@ export const SIMS2 = {
           T(c, tube >= 2 ? (i ? "황갈색 (변화 없음)" : "청람색 (녹말 있음)") : tube ? "탈색됨" : "", x, 330 - 18, 16, tube >= 2 && !i ? "#2b2f8a" : G);
         });
       }
-    });
+    }, { auto: 1, v: () => mode === "co2" ? PV : PG });
     const ctl = h("div"), go = h("button", { type: "button", class: "tg pri", onclick: () => { if (run <= 0) { run = 4; } } }, "측정하기 (30초)");
     const b1 = h("button", { type: "button", class: "tg", onclick: () => { tube = Math.max(tube, 1); task("ethanol"); say(); } }, "① 에탄올 물중탕(탈색)"), b2 = h("button", { type: "button", class: "tg pri", onclick: () => { if (tube < 1) { b2.textContent = "먼저 ①을 해요"; setTimeout(() => b2.textContent = "② 녹말 검출 용액 떨어뜨리기", 1200); return; } tube = 2; task("iodine"); say(); } }, "② 녹말 검출 용액 떨어뜨리기");
     const draw = () => { ctl.textContent = ""; ctl.append(mode === "co2" ? h("div", {}, seg([[false, "엘이디등 끄기"], [true, "엘이디등 켜기"]], led, v => { led = v; }), h("div", { class: "controls" }, go)) : h("div", { class: "controls" }, b1, b2)); };
@@ -130,7 +131,7 @@ export const SIMS2 = {
       graph(c, 300, 250, 380, 200, `${nm}(${u})`, "1분 동안 기포 수", mx, 40, vr === "temp" ? [0, 10, 20, 30, 40, 50] : [0, 20, 40, 60, 80, 100], [10, 20, 30, 40]);
       const p = rec[vr].slice().sort((a, b) => a[0] - b[0]); if (p.length > 1) ln(c, p.map(q => [X(q[0]), Y(q[1])]), RD, 3); p.forEach(q => dot(c, X(q[0]), Y(q[1]), 6, RD));
       T(c, `지금 1분 동안 기포 약 ${rate()}개`, 490, 20, 18, OK);
-    });
+    }, { auto: 1, v: [[-95, 6, 350, 294], [255, 4, 450, 290]] });
     const sl = h("div", { class: "controls" }), mk = () => { sl.textContent = ""; const [nm, u] = NAME[vr]; sl.append(vr === "temp" ? range(nm, 10, 50, 5, V.temp, " " + u, v => { V.temp = v; }) : range(nm, 0, 100, 20, V[vr], " " + u, v => { V[vr] = v; }), h("button", { type: "button", class: "tg pri", onclick: () => { const r = rec[vr], i = r.findIndex(q => q[0] === V[vr]); if (i >= 0) r.splice(i, 1); r.push([V[vr], rate()]); if (r.length >= 3) task(vr); say(); } }, "기포 수 기록")); };
     const say = () => { info.innerHTML = `<b class="t">${NAME[vr][0]}만 바꾸기</b><p>다른 조건은 그대로 두고 <b>${NAME[vr][0]}</b>만 바꾸며 기포 수를 3번 이상 기록해 보세요.</p><p>${vr === "temp" ? "온도가 높아지면 기포가 늘다가, 어느 온도를 넘으면 <b>급격히 줄어요</b>." : "값이 커질수록 기포가 늘다가, 어느 정도 이상이면 <b>더 늘지 않아요</b>."}</p><p class="hint">기포는 광합성으로 나온 <b>산소</b>예요.</p>`; };
     left.append(seg([["light", "빛의 세기"], ["co2", "이산화 탄소 농도"], ["temp", "온도"]], vr, v => { V.light = 80; V.co2 = 80; V.temp = 25; vr = v; mk(); say(); }), sl); mk(); side(box, left, info); say();
@@ -143,7 +144,7 @@ export const SIMS2 = {
       rr(c, 30, 30, 330, 250, 18, L ? `rgba(255,236,150,${L * .25})` : "#3b3a55", "#8a86a8"); T(c, ["빛 없음", "약한 빛", "강한 빛"][L], 195, 52, 18, L ? INK : "#fff");
       ln(c, [[195, 260], [195, 150]], "#1f8a3c", 6); for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(195 + (i % 2 ? 26 : -26), 240 - i * 26, 26, 10, i % 2 ? -.4 : .4, 0, 7); c.fillStyle = "#2fa84f"; c.fill(); }
       if (p) { arrow(c, 70, 110, 150, 160, "#888", 2 + p * 4); T(c, "CO₂", 62, 96, 16); arrow(c, 240, 160, 320, 110, BL, 2 + p * 4); T(c, "O₂", 330, 96, 16, BL); T(c, "광합성", 195, 96, 18, OK); }
-      arrow(c, 70, 220, 150, 210, BL, 4); T(c, "O₂", 58, 232, 15, BL); arrow(c, 240, 210, 320, 222, "#888", 4); T(c, "CO₂", 338, 232, 15); T(c, "호흡", 195, 290 - 14, 16, RD);
+      arrow(c, 70, 220, 150, 210, BL, 4); T(c, "O₂", 58, c.ph ? 244 : 232, 15, c.ph && !L ? "#9fd0ff" : BL); arrow(c, 240, 210, 320, 222, "#888", 4); T(c, "CO₂", c.ph ? 330 : 338, c.ph ? 244 : 232, 15, c.ph && !L ? "#fff" : INK); T(c, "호흡", c.ph ? 262 : 195, c.ph ? 262 : 290 - 14, 16, c.ph && !L ? "#ff9aa5" : RD);
       [["산소", o2, BL], ["이산화 탄소", co2, "#777"]].forEach(([n, v, col], i) => { const x = 420 + i * 150; rr(c, x, 60, 60, 200, 10, "#f3f2f8", "#dad7ea"); rr(c, x, 260 - v * 2, 60, v * 2, 10, col); T(c, n, x + 30, 40, 17); T(c, (L === 0 ? (i ? "↑" : "↓") : L === 1 ? "→" : (i ? "↓" : "↑")), x + 30, 280, 20, col); });
     });
     const say = () => { info.innerHTML = `<b class="t">${["빛이 없을 때", "빛이 약할 때", "빛이 강할 때"][L]}</b><p>${["<b>호흡만</b> 일어나요. 산소를 흡수하고 이산화 탄소를 내보내요.", "광합성과 호흡이 <b>비슷하게</b> 일어나 기체 농도가 거의 변하지 않아요.", "<b>광합성이 호흡보다 활발</b>해요. 이산화 탄소를 흡수하고 산소를 내보내요."][L]}</p><p class="hint">호흡은 빛이 있을 때나 없을 때나 <b>항상</b> 일어나요.</p>`; };
@@ -157,8 +158,8 @@ export const SIMS2 = {
       c.fillStyle = night ? "#2b2a4a" : "#dff3ff"; c.fillRect(0, 0, 720, 210); c.fillStyle = "#8a6a45"; c.fillRect(0, 210, 720, 110); dot(c, 660, 50, 26, night ? "#f1f0c8" : "#ffc400");
       ln(c, [[360, 290], [360, 60]], "#3c8a3c", 10); ln(c, [[360, 140], [250, 100]], "#3c8a3c", 6); ln(c, [[360, 110], [470, 80]], "#3c8a3c", 6);
       c.beginPath(); c.ellipse(220, 95, 50, 22, -.3, 0, 7); c.fillStyle = "#2fa84f"; c.fill(); c.beginPath(); c.ellipse(500, 76, 50, 22, .2, 0, 7); c.fill();
-      dot(c, 410, 170, 22, "#d93a47"); T(c, "열매", 445, 170, 14, "#fff", "left"); c.beginPath(); c.ellipse(330, 268, 46, 26, 0, 0, 7); c.fillStyle = "#c9a26b"; c.fill(); T(c, "뿌리(덩이)", 330, 306, 14, "#fff");
-      ln(c, [[355, 285], [355, 70]], "rgba(255,255,255,.5)", 2, [6, 6]); T(c, "체관", 372, 230, 13, "#fff", "left");
+      dot(c, 410, 170, 22, "#d93a47"); T(c, "열매", 445, 170, 14, c.ph && !night ? INK : "#fff", "left"); c.beginPath(); c.ellipse(330, 268, 46, 26, 0, 0, 7); c.fillStyle = "#c9a26b"; c.fill(); T(c, "뿌리(덩이)", 330, 306, 14, "#fff");
+      ln(c, [[355, 285], [355, 70]], "rgba(255,255,255,.5)", 2, [6, 6]); T(c, "체관", c.ph ? 390 : 372, c.ph ? 272 : 230, 13, "#fff", "left");
       if (!night && ps.length < 40 && R() < dt * 8) ps.push({ k: "g", x: 200 + R() * 60, y: 85 + R() * 20, s: 0 });
       if (night && R() < dt * 6) { const leaf = ps.find(p => p.k === "s"); if (leaf) { leaf.k = "m"; leaf.to = R() < .5 ? [330, 268] : [410, 170]; } }
       ps.forEach(p => { if (p.k === "g") { p.s += dt; if (p.s > 1.2) p.k = "s"; } if (p.k === "m") { const tx = p.x < 355 && p.y < 150 ? 355 : p.to[0], ty = p.x < 355 && p.y < 150 ? 150 : p.to[1]; p.x += Math.sign(tx - p.x) * Math.min(Math.abs(tx - p.x), dt * 90); p.y += Math.sign(ty - p.y) * Math.min(Math.abs(ty - p.y), dt * 90); if (Math.abs(p.x - p.to[0]) < 2 && Math.abs(p.y - p.to[1]) < 2) { p.k = "d"; p.x += (R() - .5) * 30; p.y += (R() - .5) * 20; } }
@@ -173,11 +174,11 @@ export const SIMS2 = {
   nutri(box, task) {
     const F = ["증류수", "쌀 음료수", "두유", "식용유"], RG = [["녹말", "아이오딘-아이오딘화 칼륨", "#c9a64a", "#2b2f8a", "청람색"], ["단백질", "5% 수산화 나트륨+1% 황산구리", "#9ecbff", "#7b3fa8", "보라색"], ["지방", "수단Ⅲ", "#f0a67a", "#e8303a", "선홍색"], ["당", "베네딕트(가열)", "#5b8be0", "#e0662a", "황적색"]];
     const has = [[], [0, 3], [1, 2], [2]], drop = new Set(); let heat = false; const info = note(), left = h("div");
-    const cv = stage(left, 720, 330, c => {
-      F.forEach((f, j) => T(c, f, 230 + j * 130, 24, 17)); RG.forEach(([n, r], i) => { T(c, n + " 검출", 20, 72 + i * 70, 16, INK, "left"); T(c, r, 20, 92 + i * 70, 11, G, "left", 400); });
-      RG.forEach((r, i) => F.forEach((f, j) => { const k = i + "_" + j, x = 230 + j * 130, y = 80 + i * 70, d = drop.has(k), pos = has[j].includes(i), col = !d ? "#f6f8fb" : i === 3 && !heat ? r[2] : pos ? r[3] : r[2]; dot(c, x, y, 26, col, "#b8bccb"); if (!d) T(c, "누르기", x, y, 12, G, "center", 400); }));
-    });
-    cv.cv.style.cursor = "pointer"; cv.cv.addEventListener("click", e => { const p = cv.at(e); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (Math.hypot(p.x - (230 + j * 130), p.y - (80 + i * 70)) < 30) { drop.add(i + "_" + j); chk(); } });
+    const NY = i => cv && cv.ph ? 126 + i * 122 : 80 + i * 70; let cv; cv = stage(left, 720, 330, c => {
+      F.forEach((f, j) => T(c, f, 230 + j * 130, 24, 17)); if (c.ph) RG.forEach(([n, r], i) => { T(c, n + " 검출", 14, NY(i), 18, INK, "left"); T(c, r, 14, NY(i) - 50, 11, G, "left", 400); ln(c, [[0, NY(i) - 72], [720, NY(i) - 72]], "#e4e1f0", 2); }); else RG.forEach(([n, r], i) => { T(c, n + " 검출", 20, 72 + i * 70, 16, INK, "left"); T(c, r, 20, 92 + i * 70, 11, G, "left", 400); });
+      RG.forEach((r, i) => F.forEach((f, j) => { const k = i + "_" + j, x = 230 + j * 130, y = NY(i), d = drop.has(k), pos = has[j].includes(i), col = !d ? "#f6f8fb" : i === 3 && !heat ? r[2] : pos ? r[3] : r[2]; dot(c, x, y, c.ph ? 32 : 26, col, "#b8bccb"); if (!d) T(c, "누르기", x, y, 12, G, "center", 400); }));
+    }, { auto: 1, v: [[0, 0, 720, 540]] });
+    cv.cv.style.cursor = "pointer"; cv.cv.addEventListener("click", e => { const p = cv.at(e); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (Math.hypot(p.x - (230 + j * 130), p.y - NY(i)) < (cv.ph ? 48 : 30)) { drop.add(i + "_" + j); chk(); } });
     const chk = () => { [1, 2, 3].forEach(j => { if ([0, 1, 2, 3].every(i => drop.has(i + "_" + j))) task("f" + j); }); say(); };
     const say = () => { const res = [1, 2, 3].filter(j => [0, 1, 2, 3].every(i => drop.has(i + "_" + j))).map(j => `<li><b>${F[j]}</b>: ${has[j].filter(i => i !== 3 || heat).map(i => RG[i][0]).join(", ") || "-"}${has[j].includes(3) && !heat ? " (당은 가열 후 확인)" : ""}</li>`).join(""); info.innerHTML = `<b class="t">영양소 검출 반응</b><p>칸을 눌러 검출 용액을 2방울 떨어뜨려요. 당 검출은 <b>뜨거운 물에 담가야</b> 색이 변해요.</p>${res ? "<ol>" + res + "</ol>" : ""}<p class="hint">증류수는 비교하려고 함께 실험해요. 제품에 따라 결과가 다를 수 있어요.</p>`; };
     left.append(h("div", { class: "controls" }, h("button", { type: "button", class: "tg pri", onclick: () => { heat = true; task("heat"); say(); } }, "베네딕트 시험관을 80~90 °C 물에 담그기"))); side(box, left, info); say();
@@ -223,14 +224,14 @@ export const SIMS2 = {
     const CH = { ra: [150, 90, "우심방"], la: [330, 90, "좌심방"], rv: [150, 210, "우심실"], lv: [330, 210, "좌심실"] };
     stage(left, 480, 330, (c, dt) => {
       t = (t + dt * 1.2) % 1;
-      ln(c, [[150, 20], [150, 50]], BL, 16); T(c, "대정맥", 150, 12, 14, BL); ln(c, [[330, 20], [330, 50]], RD, 16); T(c, "폐정맥", 330, 12, 14, RD);
-      ln(c, [[195, 250], [240, 300], [400, 312]], BL, 14); T(c, "폐동맥 →폐", 430, 312, 13, BL); ln(c, [[285, 250], [250, 290], [60, 312]], RD, 14); T(c, "←대동맥 온몸", 40, 300, 13, RD);
+      ln(c, [[150, 20], [150, 50]], BL, 16); T(c, "대정맥", 150, c.ph ? 4 : 12, 14, BL); ln(c, [[330, 20], [330, 50]], RD, 16); T(c, "폐정맥", 330, c.ph ? 4 : 12, 14, RD);
+      ln(c, [[195, 250], [240, 300], [400, 312]], BL, 14); T(c, "폐동맥 →폐", c.ph ? 400 : 430, c.ph ? 334 : 312, 13, BL); ln(c, [[285, 250], [250, 290], [60, 312]], RD, 14); T(c, "←대동맥 온몸", c.ph ? 80 : 40, c.ph ? 334 : 300, 13, RD);
       Object.entries(CH).forEach(([k, [x, y, n]]) => { const v = k[1] === "v", squeeze = (ph === 0 && !v) || (ph === 1 && v) ? 1 - .12 * Math.sin(t * Math.PI) : 1; c.save(); c.translate(x, y); c.scale(squeeze, squeeze); rr(c, -70, v ? -52 : -40, 140, v ? 104 : 80, 26, k[0] === "r" ? "#9fb8e8" : "#f2a3a6", INK, 3); c.restore(); T(c, n, x, y, 18); });
       [[150, 150], [330, 150]].forEach(([x, y]) => { const open = ph === 0; ln(c, open ? [[x - 30, y], [x - 20, y + 16]] : [[x - 30, y], [x, y]], OK, 5); ln(c, open ? [[x + 30, y], [x + 20, y + 16]] : [[x + 30, y], [x, y]], OK, 5); });
       [[195, 250], [285, 250]].forEach(([x, y]) => { const open = ph === 1; dot(c, x, y, 7, open ? "#c9f5d8" : OK); });
       const flow = ph === 0 ? [[150, 110, 150, 190, BL], [330, 110, 330, 190, RD]] : [[180, 230, 220, 280, BL], [300, 230, 260, 280, RD]]; flow.forEach(([a, b, x2, y2, col]) => { const k = t; arrow(c, a, b, a + (x2 - a) * (.3 + k * .7), b + (y2 - b) * (.3 + k * .7), col, 5); });
       T(c, "판막", 240, 150, 14, OK);
-    });
+    }, { auto: 1, v: [[0, -10, 480, 358]] });
     const say = () => { info.innerHTML = ph === 0 ? `<b class="t">심방이 수축할 때</b><p>심방과 심실 사이의 <b>판막이 열리고</b> 혈액이 심방 → 심실로 이동해요.</p><p>심실과 동맥 사이의 판막은 닫혀 있어요.</p>` : `<b class="t">심실이 수축할 때</b><p>심실과 동맥 사이의 <b>판막이 열려</b> 우심실 → 폐동맥, 좌심실 → 대동맥으로 혈액이 나가요.</p><p>심방과 심실 사이 판막은 <b>닫혀</b> 혈액이 거꾸로 흐르지 않아요.</p>`; };
     left.append(seg([[0, "심방 수축"], [1, "심실 수축"]], 0, v => { ph = v; task(v ? "v" : "a"); say(); })); side(box, left, info); say(); task("a");
   },
@@ -281,8 +282,8 @@ export const SIMS2 = {
       rr(c, 40, 70, 160, 120, 60, "rgba(255,200,200,.35)", RD, 3); T(c, "토리(모세혈관 뭉치)", 120, 60, 13, RD); c.beginPath(); c.arc(120, 130, 86, -1.2, 4.3); c.strokeStyle = "#8a86a8"; c.lineWidth = 4; c.stroke(); T(c, "보먼주머니", 120, 230, 13, G);
       rr(c, 250, 222, 320, 50, 20, "rgba(255,240,200,.6)", "#c9a64a", 3); T(c, "세뇨관 → 오줌", 560, 286, 13, "#a07a00", "right"); rr(c, 250, 160, 320, 48, 20, "rgba(255,200,200,.35)", RD, 3); T(c, "모세혈관", 560, 150, 13, RD, "right");
       ps.forEach(p => { p.x += (p.tx - p.x) * Math.min(1, dt * 2); p.y += (p.ty - p.y) * Math.min(1, dt * 2); dot(c, p.x, p.y, K[p.i][2], K[p.i][1]); });
-      K.forEach(([n, col], i) => { dot(c, 20 + i * 82, 16, 6, col); T(c, n, 30 + i * 82, 16, 13, INK, "left"); });
-    });
+      K.forEach(([n, col], i) => { const lx = c.ph ? 20 + (i % 4) * 145 : 20 + i * 82, ly = c.ph && i < 4 ? -14 : 16; dot(c, lx, ly, 6, col); T(c, n, lx + 10, ly, 13, INK, "left"); });
+    }, { auto: 1, v: [[0, -28, 600, 328]] });
     const say = () => { const u = K.map((k, i) => [k[0], ps.filter(p => p.i === i && p.z === "tube").length]).filter(x => x[1]); info.innerHTML = `<b class="t">${["콩팥으로 들어온 혈액", "① 여과", "② 재흡수", "③ 분비"][st]}</b><p>${["단추를 차례로 눌러 보세요.", "토리에서 보먼주머니로 <b>크기가 작은 물질</b>(물, 포도당, 아미노산, 무기염류, 요소)이 빠져나가요. 혈구·단백질은 남아요.", "세뇨관에서 모세혈관으로 <b>포도당·아미노산은 모두</b>, 물과 무기염류는 대부분 다시 흡수돼요.", "혈액에 남은 노폐물이 모세혈관에서 세뇨관으로 <b>분비</b>돼요."][st]}</p>${st ? "<p>세뇨관에 남은 것: " + u.map(x => `${x[0]} ${x[1]}`).join(", ") + "</p>" : ""}`; };
     left.append(h("div", { class: "controls" }, ...[["① 여과", 1, "f"], ["② 재흡수", 2, "r"], ["③ 분비", 3, "s"]].map(([t, v, k]) => h("button", { type: "button", class: "tg", onclick: () => { if (v > st + 1) return; st = v; place(); task(k); say(); } }, t)), h("button", { type: "button", class: "tg", onclick: () => { st = 0; place(); say(); } }, "처음으로")));
     side(box, left, info); say();

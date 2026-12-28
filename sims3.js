@@ -59,6 +59,7 @@ export const SIMS3 = {
     const S = [[0, 13.3], [10, 20.9], [20, 31.6], [30, 45.8], [40, 63.9], [50, 85.5], [60, 110], [70, 138], [80, 169], [90, 202], [100, 246]];
     const TB = [["a", "가", 10, 5], ["b", "나", 10, 10], ["c", "다", 20, 10]]; let mode = "solid", k = 0, temp = 80, hot = false; const seen = {}, info = note(), left = h("div");
     const sat = c => { for (let x = 0; x <= 100; x += .1) if (lerp(S, x) >= c) return x; return 100; };
+    const PV = [[-40, 20, 330, 275], [285, 20, 415, 275]], PG = [[20, 20, 560, 280]];
     stage(left, 700, 300, (c, dt, tt) => {
       if (mode === "solid") {
         axes(c, 330, 260, 340, 210, "온도(°C)", "용해도(g/물 100 g)", 100, 250, [0, 20, 40, 60, 80, 100], [50, 100, 150, 200]);
@@ -74,7 +75,7 @@ export const SIMS3 = {
           if (hot) { const R = rnd(x); for (let j = 0; j < (r > 1 ? 26 : 5); j++) { const y = 235 - ((tt * 50 * r + R() * 160) % 150); dot(c, x - 10 + R() * 20, y, 2 + R() * 2, "#fff", "#9aa3b5", 1); } }
           T(c, n, x, 288, 17); }); T(c, "탄산수", 300, 60, 16, G);
       }
-    });
+    }, { auto: 1, v: () => mode === "solid" ? PV : PG });
     const say = () => { if (mode === "gas") { info.innerHTML = `<b class="t">온도에 따른 기체의 용해도</b><p>같은 양의 탄산수가 든 시험관을 얼음물과 따뜻한 물에 넣어요.</p>${hot ? "<p>따뜻한 물 쪽에서 기포가 훨씬 많이 생겨요 → 온도가 높을수록 기체(이산화 탄소)의 용해도가 <b>감소</b>해요.</p>" : ""}`; return; }
       const [, n, w, g] = TB[k], cc = g / w * 100; info.innerHTML = `<b class="t">시험관 (${n}) 식히기</b><p>물 ${w} g + 질산 칼륨 ${g} g → 물 100 g에 <b>${cc} g</b>이 녹아 있는 셈이에요. 온도를 낮추며 흰색 고체가 생기는 온도를 찾아요.</p><ol>${TB.filter(x => seen[x[0]]).map(x => `<li>(${x[1]}) 고체가 생기기 시작한 온도: 약 <b>${Math.round(sat(x[3] / x[2] * 100))} °C</b></li>`).join("")}</ol>${seen.a && seen.c ? "<p>(가)와 (다)는 물과 질산 칼륨의 <b>비율이 같아서</b> 같은 온도에서 고체가 생겨요.</p>" : ""}`; };
     const rg = range("온도", 0, 80, 1, 80, " °C", v => { temp = v; TB.forEach(([id, , w, g], i) => { if (i === k && v < sat(g / w * 100)) { if (!seen[id]) { seen[id] = 1; task(id); } } }); say(); });
@@ -177,7 +178,7 @@ export const SIMS3 = {
       c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, -Math.PI / 2, 0); c.closePath(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
       const y = cy - rr_(d); ln(c, [[cx, y], [cx + 290, y]], RD, 3); dot(c, cx, y, 7, RD, "#fff"); T(c, `깊이 ${d} km`, cx + 296, y, 16, RD, "left");
       L.forEach(([a, b, , n], i) => T(c, n, 440 + (i % 2) * 120, 250 + Math.floor(i / 2) * 26, 15, G, "left", 400));
-      T(c, "지각은 너무 얇아 선처럼 보여요", 470, 40, 13, G);
+      T(c, "지각은 너무 얇아 선처럼 보여요", c.ph ? 510 : 470, c.ph ? 215 : 40, 13, G);
     });
     const say = () => { const l = L.find(x => d >= x[0] && d <= x[1]) || L[3]; info.innerHTML = `<b class="t">${l[3]} (깊이 ${l[0]}~${l[1]} km)</b><p>상태: <b>${l[5]}</b></p><p>${l[6]}</p><p class="hint">지구 내부는 <b>지진파</b>를 분석하여 알아냈어요.</p>`; };
     left.append(h("div", { class: "controls" }, range("깊이", 0, 6400, 10, 0, " km", v => { d = v; const l = L.find(x => v >= x[0] && v <= x[1]); if (l) task(l[2]); say(); })), h("div", { class: "controls" }, L.map(l => btn(l[3], () => { d = Math.round((l[0] + l[1]) / 2); task(l[2]); say(); }))));

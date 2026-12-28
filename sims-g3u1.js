@@ -21,7 +21,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 
 /* ---------- 원자와 분자 그리기 ---------- */
 const AT = { H: ["#ffffff", 8], O: ["#e85d5d", 12], C: ["#4a4a55", 12], N: ["#4a78d6", 12], Cl: ["#5cc46a", 13], Mg: ["#b9bccb", 13], Cu: ["#d9822b", 13], Fe: ["#9b6a4a", 13] };
-function atom(c, x, y, el, k = 1) { const [col, r] = AT[el]; dot(c, x, y, r * k, col, INK, 1.5); T(c, el, x, y + .5, (el.length > 1 ? 8.5 : 10) * k, el === "C" ? "#fff" : INK); }
+function atom(c, x, y, el, k = 1) { const [col, r] = AT[el]; dot(c, x, y, r * k, col, INK, 1.5); const lab = c.lab, tz = c.tz; if (lab) c.lab = c.tz = null; /* 휴대폰: 원자 기호는 공 크기에 맞춘다 */ T(c, el, x, y + .5, (el.length > 1 ? 8.5 : 10) * k, el === "C" ? "#fff" : INK); if (lab) { c.lab = lab; c.tz = tz; } }
 /* 분자 속 원자의 상대 위치 */
 const MOL = {
   H2: [["H", -7, 0], ["H", 7, 0]], O2: [["O", -10, 0], ["O", 10, 0]], N2: [["N", -10, 0], ["N", 10, 0]], Cl2: [["Cl", -11, 0], ["Cl", 11, 0]],
@@ -109,9 +109,9 @@ export const SIMS_G3U1 = {
       /* 오른쪽: 세어 보기 */
       const after = mode === "split" && k >= 1;
       T(c, "분자 종류", 475, 52, 15, SUB); T(c, after ? "수소 분자, 산소 분자" : "물 분자", 475, 76, 17, after ? RD : INK);
-      T(c, "분자 수", 475, 112, 15, SUB); T(c, after ? "수소 6개 + 산소 3개 = 9개" : "물 6개", 475, 136, 17);
-      T(c, "원자 수", 475, 172, 15, SUB); T(c, "수소 원자 12개, 산소 원자 6개", 475, 196, 15, OK);
-      T(c, mode === "boil" ? (k >= 1 ? "물 분자 사이 거리만 멀어짐" : "끓는 중…") : mode === "split" ? (k >= 1 ? "원자의 배열이 바뀜" : "분해되는 중…") : "물 분자 6개", 475, 236, 15, mode ? RD : SUB);
+      T(c, "분자 수", 475, 112, 15, SUB); T(c, after ? c.ph ? "수소 6 + 산소 3 = 9개" : "수소 6개 + 산소 3개 = 9개" : "물 6개", 475, 136, 17);
+      T(c, "원자 수", 475, 172, 15, SUB); T(c, c.ph ? "수소 12개, 산소 6개" : "수소 원자 12개, 산소 원자 6개", 475, 196, 15, OK);
+      T(c, mode === "boil" ? (k >= 1 ? c.ph ? "분자 사이만 멀어짐" : "물 분자 사이 거리만 멀어짐" : "끓는 중…") : mode === "split" ? (k >= 1 ? "원자의 배열이 바뀜" : "분해되는 중…") : "물 분자 6개", 475, 236, 15, mode ? RD : SUB);
     });
     function flame2(c, tt) { for (let i = 0; i < 5; i++) { const x = 80 + i * 60, f = 1 + Math.sin(tt * 10 + i) * .1; c.beginPath(); c.moveTo(x - 10, 278); c.quadraticCurveTo(x, 278 - 22 * f, x + 10, 278); c.fillStyle = "#4f8dff"; c.fill(); } }
     function bolt(c, tt) { if (Math.sin(tt * 6) > 0) { c.fillStyle = "#ffc400"; c.beginPath(); c.moveTo(340, 46); c.lineTo(326, 72); c.lineTo(336, 72); c.lineTo(324, 98); c.lineTo(348, 66); c.lineTo(338, 66); c.closePath(); c.fill(); } }
@@ -282,7 +282,7 @@ export const SIMS_G3U1 = {
       for (let i = 1; i <= 5; i++) { T(c, i, gx + i * 48, gy + 10, 11, SUB); } for (let j = 1; j <= 4; j++) { T(c, j, gx - 10, gy - j * 40, 11, SUB); ln(c, [[gx, gy - j * 40], [gx + gw, gy - j * 40]], "#eee", 1); }
       Object.entries(rec).forEach(([k, o]) => { const pts = Object.entries(o).map(([a, b]) => [+a, b - +a]).sort((p, q) => p[0] - q[0]); if (pts.length >= 2) ln(c, [[gx, gy], [gx + 5 * 48, gy - 5 * M[k].r * 40]], M[k].col, 2, [6, 5]); pts.forEach(([a, o2]) => dot(c, gx + a * 48, gy - o2 * 40, 6, M[k].col, INK, 1.5)); });
       dot(c, gx + 90, gy - gh - 8, 6, M.Cu.col, INK, 1); T(c, "구리", gx + 112, gy - gh - 8, 12, SUB); dot(c, gx + 150, gy - gh - 8, 6, M.Mg.col, INK, 1); T(c, "마그네슘", gx + 182, gy - gh - 8, 12, SUB);
-    });
+    }, { auto: 1, v: [[-60, 76, 318, 168], [255, 18, 325, 238]] });
     function mixC(a, b, f) { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * f)).join(",")})`; }
     const tbl = h("div");
     const say = () => {

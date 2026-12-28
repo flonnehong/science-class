@@ -44,7 +44,7 @@ details{margin-top:6px}summary{cursor:pointer;font-weight:700;color:#58547a}
 .onlyphone{display:none}@media(max-width:600px){.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}.scrollx .simcv{width:680px;max-width:none}.onlyphone{display:block}}
 /* 휴대폰 배치 (html.sc-phone, 지금은 2학년 8단원): 한 줄 배치, 읽기 좋은 글자, 누르기 쉬운 단추 (2026-12-28) */
 .sc-phone .cols,.sc-phone .cols.c3,.sc-phone .cols.wl,.sc-phone .cols.wr,.sc-phone .cols.fl,.sc-phone .quiz,.sc-phone .order .ogrid,.sc-phone .side,.sc-phone .duo,.sc-phone .duo.sm,.sc-phone .srows{grid-template-columns:minmax(0,1fr)}
-.sc-phone .card,.sc-phone .concept{padding:12px;border-radius:18px}.sc-phone .simbox{padding:8px}.sc-phone .side{gap:10px}.sc-phone .why{padding:10px 12px}
+.sc-phone .card,.sc-phone .concept{padding:12px;border-radius:18px}.sc-phone .simbox{padding:6px 4px}.sc-phone .simbox input[type=number]{min-height:44px}.sc-phone .fig svg{overflow:visible}.sc-phone .fig svg.cut{overflow:hidden}.sc-phone .fig svg.part{width:74%;margin:0 auto 6px}.sc-phone .simbox>.todo,.sc-phone .simbox>.msg{margin-left:4px;margin-right:4px}.sc-phone .side{gap:10px}.sc-phone .why{padding:10px 12px}
 .sc-phone .tag{font-size:17px}.sc-phone .hint{font-size:17px}.sc-phone .fb,.sc-phone .fig figcaption,.sc-phone .oslots li.empty,.sc-phone .todo li{font-size:17px}
 .sc-phone .ch,.sc-phone .oi,.sc-phone .bin,.sc-phone .multi .bin{font-size:19px;min-height:46px}.sc-phone .tg{font-size:18px;min-height:46px;padding:7px 12px}.sc-phone .fills select,.sc-phone .calc .num{min-height:46px;font-size:19px}
 .sc-phone .seg,.sc-phone .simbox .controls{gap:7px}.sc-phone .rg{flex-wrap:wrap;justify-content:center;width:100%;font-size:19px}.sc-phone .rg input{width:100%;height:40px;order:3}

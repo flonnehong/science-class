@@ -2,24 +2,52 @@
 import { h } from "./fb.js";
 const P = "#e0366b", N = "#2265c9", INK = "#232046";
 /* ph: 휴대폰 배치(html.sc-phone)에서 보일 부분들 { v: [[x, y, 너비, 높이], …], bg }. 부분마다 화면 너비에 맞춰 키우고 위아래로 쌓는다.
+   ph 가 없으면 그림 전체를 화면 너비에 맞추고 글자는 autoText 가 키워서 서로 비켜 놓는다(ph.auto 를 주면 v 와 함께 쓴다).
    그릴 때 c.ph 는 휴대폰인지, c.vi 는 몇 번째 부분인지(컴퓨터는 undefined), c.tz 는 글자의 가장 작은 크기 */
 function stage(box, W, H, draw, ph) {
   const cv = h("canvas", { class: "simcv" }), d = Math.min(devicePixelRatio || 1, 2), c = cv.getContext("2d"), BW = 360; let on = null, V = [];
-  const size = p => { on = p; let y = 0; V = p ? ph.v.map(([vx, vy, w, hh]) => { const k = BW / w, o = { vx, vy, w, hh, k, y }; y += hh * k + 6; return o; }) : []; const w = p ? BW : W, hh = p ? y - 6 : H, r = p ? Math.max(d, 2) : d; cv.width = Math.round(w * r); cv.height = Math.round(hh * r); cv.style.aspectRatio = w + "/" + hh; c.ph = p; c.vi = c.tz = undefined; };
-  size(!!ph && document.documentElement.classList.contains("sc-phone")); box.append(cv);
+  const size = p => { on = p; let y = 0; sv = p ? views() : null; V = p ? sv.map(([vx, vy, w, hh]) => { const k = BW / w, o = { vx, vy, w, hh, k, y }; y += hh * k + 6; return o; }) : []; const w = p ? BW : W, hh = p ? y - 6 : H, r = p ? Math.max(d, 2) : d; cv.width = Math.round(w * r); cv.height = Math.round(hh * r); cv.style.aspectRatio = w + "/" + hh; c.ph = p; c.vi = c.tz = undefined; };
+  let sv = null; const views = () => typeof ph.v === "function" ? ph.v() : ph.v; const auto = !ph || !!ph.auto; if (!ph) ph = { v: [[0, 0, W, H]] };
+  size(document.documentElement.classList.contains("sc-phone")); box.append(cv);
   let last = performance.now();
   (function loop(t) {
     const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t;
     if (cv.getClientRects().length) {
-      const p = !!ph && document.documentElement.classList.contains("sc-phone") && cv.clientWidth < 520; if (p !== on) size(p);
+      const p = document.documentElement.classList.contains("sc-phone") && cv.clientWidth < 520; if (p !== on || (p && views() !== sv)) size(p);
       if (!on) { c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); draw(c, dt, t / 1000); }
-      else { const r = cv.width / BW; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); V.forEach((v, n) => { const q = v.k * r; c.save(); c.setTransform(q, 0, 0, q, -v.vx * q, v.y * r - v.vy * q); c.beginPath(); c.rect(v.vx, v.vy, v.w, v.hh); c.clip(); if (ph.bg) { c.fillStyle = ph.bg; c.fillRect(v.vx, v.vy, v.w, v.hh); } c.vi = n; c.tz = 14 / (v.k * cv.clientWidth / BW); draw(c, n ? 0 : dt, t / 1000); c.restore(); }); }
+      else { const r = cv.width / BW; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); V.forEach((v, n) => { const q = v.k * r; c.save(); c.setTransform(q, 0, 0, q, -v.vx * q, v.y * r - v.vy * q); c.beginPath(); c.rect(v.vx, v.vy, v.w, v.hh); c.clip(); if (ph.bg) { c.fillStyle = ph.bg; c.fillRect(v.vx, v.vy, v.w, v.hh); } c.vi = n; c.tz = (auto ? 13 : 14) / (v.k * cv.clientWidth / BW); c.lab = auto ? [] : null; c.m0 = auto && c.getTransform(); draw(c, n ? 0 : dt, t / 1000); if (auto) autoText(c, v); c.restore(); }); }
     }
     requestAnimationFrame(loop);
   })(last);
   return { cv, get ph() { return on; }, at(e) { const r = cv.getBoundingClientRect(); if (!on) return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; const x = (e.clientX - r.left) * BW / r.width, y = (e.clientY - r.top) * BW / r.width, v = V.filter(v => y >= v.y - 3).pop() || V[0]; return { x: v.vx + x / v.k, y: v.vy + (y - v.y) / v.k }; } };
 }
-const T = (c, s, x, y, z = 18, col = INK, al = "center", w = 700) => { c.fillStyle = col; if (c.tz) z = Math.max(z, c.tz); else if (c.canvas.clientWidth && c.canvas.clientWidth < 430) z *= 1.25; c.font = `${w} ${z}px "Noto Sans KR",sans-serif`; c.textAlign = al; c.textBaseline = "middle"; c.fillText(s, x, y); };
+/* 휴대폰: 모아 둔 글자를 읽을 수 있는 크기로 키우고, 그림 밖으로 나가거나 서로 겹치면 조금씩 비켜 놓은 뒤 맨 위에 그린다 */
+const PIC = /^[^\p{L}\p{N}(]*$/u, wid = new Map();
+const width = (c, s, z, w) => { const k = w + s; let v = wid.get(k); if (v === undefined) { c.font = `${w} 100px "Noto Sans KR",sans-serif`; v = c.measureText(s).width / 100; if (document.fonts && document.fonts.status === "loaded") { if (wid.size > 3000) wid.clear(); wid.set(k, v); } } return v * z; };
+function autoText(c, v) {
+  const L = c.lab.filter(a => a.x >= v.vx && a.x <= v.vx + v.w && a.y >= v.vy && a.y <= v.vy + v.hh), X0 = v.vx + 5, X1 = v.vx + v.w - 5, Y0 = v.vy + 1, Y1 = v.vy + v.hh - 1, G = c.tz * .12; c.lab = null;
+  const edge = a => { if (a.free) return; a.x = Math.max(X0 + a.w / 2, Math.min(X1 - a.w / 2, a.x)); a.y = Math.max(Y0 + a.h / 2, Math.min(Y1 - a.h / 2, a.y)); };
+  const set = a => { a.ls = [a.s]; a.w = width(c, a.s, a.z, a.wt); if (a.w > X1 - X0 && a.s.includes(" ")) { const p = a.s.split(" "); let b = null; for (let i = 1; i < p.length; i++) { const l = [p.slice(0, i).join(" "), p.slice(i).join(" ")], m = Math.max(...l.map(q => width(c, q, a.z, a.wt))); if (!b || m < b.m) b = { l, m }; } a.ls = b.l; a.w = b.m; } if (a.w > X1 - X0) { a.z *= (X1 - X0) / a.w; a.w = X1 - X0; } a.h = a.z * 1.12 * a.ls.length; };
+  L.forEach(a => { const w0 = width(c, a.s, a.z0, a.wt); a.x += a.al === "left" ? w0 / 2 : a.al === "right" ? -w0 / 2 : 0; a.r0 = [a.x, a.y, w0, a.z0]; a.free = a.x < v.vx || a.x > v.vx + v.w || a.y < v.vy || a.y > v.vy + v.hh; const ax = a.x; set(a); if (a.al === "left") a.x = ax - w0 / 2 + a.w / 2; if (a.al === "right") a.x = ax + w0 / 2 - a.w / 2; a.fix = [...a.s].length < 2; edge(a); a.ox = a.x; a.oy = a.y; });
+  const hit = (a, b) => { const px = (a.w + b.w) / 2 + G - Math.abs(a.x - b.x), py = (a.h + b.h) / 2 - Math.abs(a.y - b.y); return px > .01 && py > .01 ? [px, py] : null; };
+  const was = (a, b) => Math.abs(a.r0[0] - b.r0[0]) < (a.r0[2] + b.r0[2]) / 2 - 1 && Math.abs(a.r0[1] - b.r0[1]) < (a.r0[3] + b.r0[3]) * .42; // 처음부터 겹치게 그린 것
+  const pairs = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (!was(L[i], L[j]) && !(L[i].fix && L[j].fix)) pairs.push([L[i], L[j]]);
+  for (let round = 0; round < 3; round++) {
+    let any = false;
+    for (let n = 0; n < 14; n++) { any = false; for (const [a, b] of pairs) { const o = hit(a, b); if (!o) continue; any = true; const ma = a.fix ? 0 : b.fix ? 1 : .5, mb = 1 - ma; if (o[1] * 1.1 < o[0]) { const s = (a.oy - b.oy || a.y - b.y || -1) < 0 ? -1 : 1; a.y += s * o[1] * ma; b.y -= s * o[1] * mb; } else { const s = a.x < b.x ? -1 : 1; a.x += s * o[0] * ma; b.x -= s * o[0] * mb; } edge(a); edge(b); } if (!any) break; }
+    if (!any) break;
+    if (round < 2) for (const [a, b] of pairs) if (hit(a, b)) [a, b].forEach(q => { if (!q.cut && q.z > c.tz * .85) { q.cut = 1; q.z = Math.max(c.tz * .85, q.z0 * .9); set(q); } });
+  }
+  c.canvas.__bad = pairs.filter(([a, b]) => { const o = hit(a, b); return o && o[0] > a.h * .15 && o[1] > a.h * .2; }).map(([a, b]) => a.s + " × " + b.s).concat(L.filter(a => Math.hypot(a.x - a.ox, a.y - a.oy) > c.tz * 1.5).map(a => "↔ " + a.s));
+  c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+  /* 어두운 글자에는 옅은 테두리를 둘러 선·무늬 위에서도 읽히게 한다 */
+  const dark = s => { let m = /^#([0-9a-f]{6})$/i.exec(s); m = m ? m[1] : (m = /^#([0-9a-f]{3})$/i.exec(s)) ? [...m[1]].map(x => x + x).join("") : ""; if (!m) return false; const n = parseInt(m, 16); return .3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255) < 150; };
+  L.forEach(a => { c.globalAlpha = a.ga; c.fillStyle = a.col; c.font = `${a.wt} ${a.z}px "Noto Sans KR",sans-serif`; a.ls.forEach((q, i) => { const y = a.y + (i - (a.ls.length - 1) / 2) * a.z * 1.12; if (!a.fix && dark(a.col)) { c.strokeStyle = "rgba(255,254,248,.72)"; c.lineWidth = a.z * .2; c.strokeText(q, a.x, y); } c.fillText(q, a.x, y); }); });
+}
+const T = (c, s, x, y, z = 18, col = INK, al = "center", w = 700) => {
+  if (c.lab && !PIC.test(s = String(s))) { const m = c.getTransform(), o = c.m0; if (m.b === 0 && Math.abs(m.a / o.a - 1) < .001 && m.d === o.d) { c.lab.push({ s, x: x + (m.e - o.e) / o.a, y: y + (m.f - o.f) / o.d, z: Math.max(z, c.tz), z0: z, col, al, wt: w, ga: c.globalAlpha }); return; } }
+  if (c.m0 && PIC.test(s)) { c.fillStyle = col; c.font = `${w} ${z}px "Noto Sans KR",sans-serif`; c.textAlign = al; c.textBaseline = "middle"; c.fillText(s, x, y); return; }
+  c.fillStyle = col; if (c.tz) z = Math.max(z, c.tz); else if (c.canvas.clientWidth && c.canvas.clientWidth < 430) z *= 1.25; c.font = `${w} ${z}px "Noto Sans KR",sans-serif`; c.textAlign = al; c.textBaseline = "middle"; c.fillText(s, x, y); };
 const rr = (c, x, y, w, hh, r, f, s, lw = 3) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, hh, r) : c.rect(x, y, w, hh); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = lw; c.stroke(); } };
 const ball = (c, x, y, r, sign) => { c.fillStyle = sign > 0 ? P : N; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = Math.max(1.5, r / 5); c.beginPath(); c.moveTo(x - r * .5, y); c.lineTo(x + r * .5, y); if (sign > 0) { c.moveTo(x, y - r * .5); c.lineTo(x, y + r * .5); } c.stroke(); };
 const ln = (c, pts, col, w = 4, dash) => { c.save(); c.strokeStyle = col; c.lineWidth = w; c.lineJoin = "round"; c.lineCap = "round"; c.setLineDash(dash || []); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.restore(); };
