@@ -1,5 +1,5 @@
 import { h } from "./fb.js";
-import { run } from "./core.js";
+import { run, phoneSize } from "./core.js";
 import { lessonOf } from "./catalog.js";
 import { DATA } from "./data.js";
 import { SIMS as S1 } from "./sims.js";
@@ -26,6 +26,8 @@ const id = new URLSearchParams(location.search).get("l") || "", D = DATA[id], L 
 if (!D || !L) location.replace("./");
 else {
   document.title = L.title;
+  const phone = /^u8-/.test(id); // 휴대폰 배치를 쓰는 단원 (지금은 2학년 8단원만)
+  if (phone && phoneSize()) document.documentElement.classList.add("sc-phone");
   const main = h("main"), all = [], change = () => dispatchEvent(new Event("sc-change"));
   let CTX = null; const waits = []; const withCtx = f => CTX ? f(CTX) : waits.push(f);
   const K = {
@@ -107,8 +109,10 @@ else {
     if (s.c) { const head = [], rest = []; s.b.forEach((b, i) => ((b.k === "h" || b.k === "p" || b.top) && !rest.length ? head : rest).push(kids[i])); kids = [...head, h("div", { class: "cols" + (s.c === 3 ? " c3" : "") + (s.w ? " " + s.w : "") }, rest)]; }
     main.append(h("section", {}, h("span", { class: "tag" }, s.t), kids)); return xs;
   });
+  // 칸이 많은 표는 휴대폰에서 가로와 세로를 바꾼다 (글자가 한 자씩 끊기지 않게)
+  if (document.documentElement.classList.contains("sc-phone")) main.querySelectorAll(".concept .mt").forEach(t => { const rows = [...t.rows].map(r => [...r.cells]); if (rows[0].length < 6 || rows.some(r => r.length !== rows[0].length)) return; const nt = h("table", { class: "mt" }, rows[0].map((_, i) => h("tr", {}, rows.map(r => r[i])))); t.replaceWith(nt); });
   document.body.append(main);
-  run({ lesson: id, main, titles: D.map(s => s.t),
+  run({ lesson: id, main, phone, titles: D.map(s => s.t),
     done: i => { const t = steps[i].filter(x => x.done); return t.length ? t.every(x => x.done()) : null; },
     need: i => { const t = steps[i].find(x => x.done && !x.done()); return t ? t.need || "" : ""; },
     collect: () => all.filter(x => x.val).flatMap(x => x.val()),

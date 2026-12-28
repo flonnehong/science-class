@@ -12,7 +12,9 @@ import { lessonOf, HOME } from "./catalog.js";
  * o.ready(ctx) 수락된 뒤 한 번. ctx.poll(q, cb), ctx.vote(q, i), ctx.saved(k)
  * o.prefix  이 수업이 쓰는 localStorage 앞글자 (다른 학생이 쓰면 지움)
  * o.zoom    기본 글자 배율 (예전 수업 자료는 1.1)
+ * o.phone   true 이면 휴대폰에서 글자를 줄이지 않고, 긴 화면은 아래로 밀어 보게 한다 (html.sc-phone)
  */
+export const phoneSize = () => innerWidth <= 640 || (innerHeight <= 500 && matchMedia("(pointer: coarse)").matches);
 export function run(o) {
   const L = lessonOf(o.lesson), G = (L && L.g) || 2, qs = new URLSearchParams(location.search), demo = qs.get("demo") === "1", Z = o.zoom || 1;
   const secs = [...o.main.querySelectorAll(":scope > section")];
@@ -28,25 +30,35 @@ export function run(o) {
   $stage.append($scale); $scale.append(o.main); o.main.classList.add("sc-main");
   const dots = secs.map((s, i) => { const b = h("button", { type: "button", title: o.titles[i], "aria-label": o.titles[i], onclick: () => { if (i <= limit()) go(i, 0); } }, String(i + 1)); $steps.append(b); return b; });
 
+  /* ---------- 휴대폰 배치: 아래에 내용이 더 있으면 알려 주는 단추 ---------- */
+  const PH = () => !!o.phone && phoneSize(), $more = h("button", { type: "button", class: "sc-more", hidden: true, onclick: () => $stage.scrollBy({ top: $stage.clientHeight * .8, behavior: "smooth" }) }, "↓ 아래에 더 있어요");
+  $foot.append($more);
+  const below = () => PH() ? $stage.scrollHeight - $stage.clientHeight - $stage.scrollTop : 0;
+  const more = () => { const m = below() > 24; if ($more.hidden === m) { $more.hidden = !m; if (!m) foot(); } };
+  $stage.addEventListener("scroll", more, { passive: true });
+  // 확인을 누른 뒤 나온 답 설명이 화면 아래에 있으면 보이는 곳까지 올린다
+  o.main.addEventListener("click", e => { if (!PH()) return; const cd = e.target.closest("button") && e.target.closest(".card"); if (!cd) return; setTimeout(() => { const m = [...cd.querySelectorAll(".msg,.after,.fb,.sol")].filter(x => x.textContent.trim() && x.getClientRects().length); const q = m[m.length - 1], d = q ? q.getBoundingClientRect().bottom - $stage.getBoundingClientRect().bottom + 12 : 0; if (d > 0 && d < $stage.clientHeight * .5 && !cd.matches(".simbox")) $stage.scrollBy({ top: d, behavior: "smooth" }); more(); }, 90); });
+
   /* ---------- 쪽 나누기: 한 단계는 한 화면에. 너무 작아질 때(작은 휴대폰 등)만 여러 장으로 나눈다 ---------- */
   const ONE = 0.66, S = () => font.value * Z;
   let step = 0, page = 0, pages = [[]], k = 1, ready = demo, boxes = [];
   const SPLIT = ".card,.quiz,.grid2,.split,#scenes,#quizBox,ol,ul,.concept,.blocks,.two,.cols";
   const vis = e => e.nodeType === 1 && e.getClientRects().length > 0 && e.getBoundingClientRect().height > 1;
   function paginate(keep) {
-    const sec = secs[step]; if (!sec) return;
+    const sec = secs[step]; if (!sec) return; const ph = PH(); document.documentElement.classList.toggle("sc-phone", ph);
+    if (ph && keep !== false && o.main.contains(document.activeElement) && document.activeElement.matches("textarea,input[type=text],input:not([type])")) { fit(); return; } // 자판이 올라올 때 쪽이 바뀌지 않게
     const firstNow = keep !== false && pages[page] && pages[page][0];
     secs.forEach((s, i) => s.classList.toggle("sc-off", i !== step));
     sec.querySelectorAll(".sc-hide").forEach(e => e.classList.remove("sc-hide"));
     const s = S(), W = $stage.clientWidth, H = $stage.clientHeight; if (!W || !H) return;
-    const wide = Math.min(1240, W / s - 24); $scale.style.width = wide + "px"; $scale.style.transform = "none"; k = s;
+    const wide = Math.min(1240, W / s - (ph ? 14 : 24)); $scale.style.width = wide + "px"; $scale.style.transform = "none"; k = s;
     const kOne = Math.min(s, (H - 4) / Math.max(1, sec.offsetHeight), (W - 4) / Math.max(1, $scale.offsetWidth));
-    if (kOne >= s * ONE) { pages = [[...sec.children].filter(vis)]; boxes = []; page = 0; showPage(); return; }
-    const budget = (H / s - 12) / 0.85, at = []; boxes = [];
+    if (kOne >= s * (ph ? 1 : ONE)) { pages = [[...sec.children].filter(vis)]; boxes = []; page = 0; showPage(); return; }
+    const budget = ph ? H / s - 6 : (H / s - 12) / 0.85, at = []; boxes = [];
     (function walk(el) {
       [...el.children].filter(vis).forEach(c => {
         const hgt = c.getBoundingClientRect().height, kids = [...c.children].filter(vis);
-        if (hgt > budget && kids.length > 1 && !c.hasAttribute("data-keep") && (c.matches(SPLIT) || (hgt > budget * 1.2 && kids.length > 2 && c.matches("div") && !c.querySelector("canvas,.slot,svg")))) { boxes.push(c); walk(c); }
+        if (hgt > budget && kids.length > 1 && !c.hasAttribute("data-keep") && (ph ? c.matches(".cols,.quiz") : c.matches(SPLIT) || (hgt > budget * 1.2 && kids.length > 2 && c.matches("div") && !c.querySelector("canvas,.slot,svg")))) { boxes.push(c); walk(c); }
         else at.push(c);
       });
     })(sec);
@@ -75,18 +87,19 @@ export function run(o) {
     const on = new Set(pages[page]);
     pages.flat().forEach(e => e.classList.toggle("sc-hide", !on.has(e)));
     boxes.forEach(b => b.classList.toggle("sc-hide", ![...on].some(e => b.contains(e))));
-    fit(); foot();
+    $stage.scrollTop = 0; fit(); foot();
     dispatchEvent(new Event("sc-page"));
   }
   function fit() {
     const sec = secs[step], s = S(), H = $stage.clientHeight, W = $stage.clientWidth;
     const hh = sec.offsetHeight, ww = $scale.offsetWidth; if (!hh) return;
+    if (PH()) { k = s; $scale.style.transform = `translate(${Math.max(0, (W - ww * k) / 2)}px,2px) scale(${k})`; more(); return; }
     k = Math.max(0.3, Math.min(s, (H - 4) / hh, (W - 4) / ww));
     $scale.style.transform = `translate(${Math.max(0, (W - ww * k) / 2)}px,${Math.max(2, Math.min(40, (H - hh * k) / 2))}px) scale(${k})`;
   }
   let tm = null; const later = (f, ms) => { clearTimeout(tm); tm = setTimeout(f, ms); };
   new ResizeObserver(() => later(() => paginate(), 120)).observe($stage);
-  const ro = new ResizeObserver(() => { fit(); if (k < S() * ONE * 0.97 && pages[page].length > 1) later(() => paginate(), 200); }); secs.forEach(s => ro.observe(s));
+  const ro = new ResizeObserver(() => { fit(); if (!PH() && k < S() * ONE * 0.97 && pages[page].length > 1) later(() => paginate(), 200); }); secs.forEach(s => ro.observe(s));
   new MutationObserver(ms => { if (ms.some(m => m.type === "childList" && [...m.addedNodes].some(n => n.nodeType === 1) && m.target.closest && m.target.closest(".quiz,#scenes,.split"))) later(() => paginate(), 150); }).observe(o.main, { childList: true, subtree: true });
   if (document.fonts) document.fonts.ready.then(() => paginate());
   addEventListener("load", () => paginate());
@@ -116,7 +129,7 @@ export function run(o) {
     const pg = pages.length > 1 ? `${page + 1}/${pages.length}쪽 · ` : "";
     $stay.hidden = count === null;
     $msg.textContent = over ? "수업이 끝났어요. 수고했어요!" : count !== null ? `이 단계를 마쳤어요! ${left}초 뒤 넘어가요.` : doneN > last ? "모든 활동을 마쳤어요. 수고했어요!" : end && ok && step >= lim && step < last ? "잘했어요! 선생님이 넘길 때까지 기다려요." : end && d === false && !ok ? (o.need ? o.need(step) : "") || "활동을 마치면 넘어갈 수 있어요." : pg + o.titles[step];
-    if (!demo && ready && !over && live && live.mode === "auto" && d === true && end && step < lim && step >= doneN && count === null && held !== step && fresh === step) {
+    if (!demo && ready && !over && live && live.mode === "auto" && d === true && end && below() <= 24 && step < lim && step >= doneN && count === null && held !== step && fresh === step) {
       left = 8; $stay.hidden = false; count = setInterval(() => { if (document.hidden) return; left--; if (left <= 0) { fresh = -1; next(); } else foot(); }, 1000); foot();
     }
     if (d === false) fresh = step;

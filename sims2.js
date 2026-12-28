@@ -311,8 +311,8 @@ export const SIMS2 = {
       dot(c, 350, 300, 16, "#ffc400"); T(c, "태양", 350, 330, 13, "#ffe08a"); dot(c, ex, 300, 9, "#4aa3ff"); T(c, e > 0 ? "E₂" : "E₁", ex, 324, 14, "#bcd6ff");
       dot(c, 350, sy, 7, "#ffd58a"); T(c, "별 S", 366, sy, 14, "#ffd58a", "left");
       const tx = ex + (350 - ex) * (300 - 20) / (300 - sy); ln(c, [[ex, 300], [tx, 20]], "#9ad1ff", 2); dot(c, tx, 20, 6, "#ffd58a"); T(c, e > 0 ? "S₂" : "S₁", tx, 44, 14, "#ffd58a");
-      const p = Math.atan(110 / (300 - sy)) * 180 / Math.PI; T(c, `연주 시차 (모형) 약 ${p.toFixed(1)}°`, 20, 340, 15, "#fff", "left"); T(c, "멀리 있는 별들(배경)", 690, 64, 13, "#9aa3d0", "right");
-    });
+      const p = Math.atan(110 / (300 - sy)) * 180 / Math.PI; T(c, `연주 시차 (모형) 약 ${p.toFixed(1)}°`, c.ph ? 112 : 20, c.ph ? 370 : 340, 15, "#fff", "left"); T(c, "멀리 있는 별들(배경)", c.ph ? 592 : 690, c.ph ? 74 : 64, 13, "#9aa3d0", "right");
+    }, { bg: "#0e1230", v: [[100, 0, 500, 388]] });
     const say = () => { info.innerHTML = `<b class="t">${["", "가까운", "중간 거리의", "먼"][dist]} 별 S</b><p>지구가 E₁과 E₂에 있을 때 별 S가 배경 별에 대해 <b>다른 위치</b>에 보여요. 이 시차의 <b>절반</b>이 연주 시차예요.</p><p>별이 <b>멀수록</b> 연주 시차가 <b>작아져요</b>.</p><p class="hint">실제 연주 시차는 1″(초)보다 작을 만큼 아주 작아요. 모형에서는 크게 나타냈어요.</p>`; };
     const mark = () => { seen[dist + "_" + e] = 1; if (seen[dist + "_-1"] && seen[dist + "_1"]) task("both"); if (Object.keys(seen).map(k => k[0]).filter((v, i, a) => a.indexOf(v) === i).length >= 2) task("far"); };
     left.append(seg([[-1, "지구 E₁ (1월)"], [1, "지구 E₂ (7월)"]], 1, v => { e = v; mark(); }), seg([[1, "가까운 별"], [2, "중간 별"], [3, "먼 별"]], 2, v => { dist = v; mark(); say(); })); mark(); side(box, left, info); say();
@@ -321,12 +321,12 @@ export const SIMS2 = {
   lux(box, task) {
     let d = 20; const rec = {}, info = note(), left = h("div"), I = x => Math.round(3600 * (20 / x) ** 2);
     stage(left, 700, 260, c => {
-      ln(c, [[60, 200], [680, 200]], "#c9a64a", 10); for (let x = 0; x <= 60; x += 10) { T(c, x + "", 80 + x * 9.5, 222, 13, G); }
+      if (c.vi !== 0) { ln(c, [[60, 200], [680, 200]], "#c9a64a", 10); for (let x = 0; x <= 60; x += 10) { T(c, x + "", 80 + x * 9.5, 222, 13, G); }
       dot(c, 80, 170, 18, "#ffe066", "#e0a800"); c.fillStyle = "rgba(255,230,120,.25)"; c.beginPath(); c.moveTo(80, 170); c.lineTo(680, 60); c.lineTo(680, 280 - 0); c.fill();
       const x = 80 + d * 9.5; rr(c, x - 14, 120, 28, 60, 6, "#232046"); T(c, "센서", x, 106, 14);
-      rr(c, 470, 20, 200, 60, 12, "#dff6ff", INK); T(c, `빛의 세기 ${I(d)} lx`, 570, 50, 20);
-      [1, 2, 3].forEach(n => { const s = 10, x0 = 120 + n * 90 - n * s / 2; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) rr(c, x0 + i * s, 20 + j * s, s - 1, s - 1, 1, `rgba(255,200,0,${.9 / (n * n) + .05})`); T(c, `${n}배 거리: ${n * n}칸`, 120 + n * 90, 20 + n * s + 14, 12, G); });
-    });
+      rr(c, c.ph ? 410 : 470, 20, c.ph ? 260 : 200, 60, 12, "#dff6ff", INK); T(c, `빛의 세기 ${I(d)} lx`, c.ph ? 540 : 570, 50, 20); }
+      if (c.vi !== 1) [1, 2, 3].forEach(n => { const s = 10, x0 = 120 + n * 90 - n * s / 2; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) rr(c, x0 + i * s, 20 + j * s, s - 1, s - 1, 1, `rgba(255,200,0,${.9 / (n * n) + .05})`); T(c, `${n}배 거리: ${n * n}칸`, 120 + n * 90, 20 + n * s + 14, 12, G); });
+    }, { bg: "#fffdf5", v: [[100, 6, 340, 72], [50, 10, 640, 230]] });
     const tb = h("table", { class: "mt" }), say = () => { const ds = [20, 40, 60]; tb.innerHTML = `<tr><th>거리(cm)</th>${ds.map(x => `<th>${x}</th>`).join("")}</tr><tr><th>빛의 세기(lx)</th>${ds.map(x => `<td>${rec[x] ?? ""}</td>`).join("")}</tr><tr><th>세기의 비</th>${ds.map(x => `<td>${rec[x] ? ["1", "1/4", "1/9"][ds.indexOf(x)] : ""}</td>`).join("")}</tr>`; info.innerHTML = `<b class="t">거리가 2배, 3배가 되면?</b><p>빛이 사방으로 퍼지며 더 넓은 면적(4칸, 9칸)을 비추므로, 같은 면적이 받는 빛의 밝기는 <b>1/4배, 1/9배</b>가 돼요.</p>`; info.append(tb); };
     left.append(seg([[20, "20 cm"], [40, "40 cm"], [60, "60 cm"]], 20, v => { d = v; }), h("div", { class: "controls" }, h("button", { type: "button", class: "tg pri", onclick: () => { rec[d] = I(d); if ([20, 40, 60].every(x => rec[x])) task("all"); say(); } }, "표에 기록"))); side(box, left, info); say();
   },
@@ -336,10 +336,10 @@ export const SIMS2 = {
     stage(left, 700, 300, c => {
       c.fillStyle = "#0e1230"; c.fillRect(0, 0, 700, 300); const [n, m, M] = S[k], d = 10 * 10 ** ((m - M + 5) / 5) / 10, X = v => 60 + Math.log10(v) / 3 * 580;
       ln(c, [[60, 250], [640, 250]], "#9aa3d0", 2); [1, 10, 100, 1000].forEach(v => { ln(c, [[X(v), 244], [X(v), 256]], "#9aa3d0", 2); T(c, v + " pc", X(v), 272, 13, v === 10 ? "#ffd58a" : "#9aa3d0"); });
-      dot(c, 30, 250, 10, "#4aa3ff"); T(c, "지구", 30, 272, 12, "#bcd6ff"); const x = X(at10 ? 10 : d), mm = at10 ? M : m, r = Math.max(3, 26 - mm * 3.2);
+      dot(c, 30, 250, 10, "#4aa3ff"); T(c, "지구", 30, c.ph ? 222 : 272, 12, "#bcd6ff"); const x = X(at10 ? 10 : d), mm = at10 ? M : m, r = Math.max(3, 26 - mm * 3.2);
       const g = c.createRadialGradient(x, 140, 1, x, 140, r * 3); g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(1, "rgba(255,250,220,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, 140, r * 3, 0, 7); c.fill();
       T(c, `별 ${n}`, x, 60, 17, "#fff"); T(c, at10 ? `10 pc에서 보이는 밝기: 절대 등급 ${M}` : `지금 보이는 밝기: 겉보기 등급 ${m}`, 350, 24, 17, "#ffd58a");
-    });
+    }, { bg: "#0e1230", v: [[-4, 0, 716, 292]] });
     const say = () => { const [n, m, M] = S[k]; info.innerHTML = `<b class="t">별 ${n}</b><table class="mt"><tr><th>겉보기 등급</th><td>${m}</td></tr><tr><th>절대 등급</th><td>${M}</td></tr></table><p>${m < M ? "겉보기 등급이 절대 등급보다 <b>작아요</b> → 10 pc보다 <b>가까이</b> 있어요." : m === M ? "두 등급이 <b>같아요</b> → 꼭 <b>10 pc</b>에 있어요." : "겉보기 등급이 절대 등급보다 <b>커요</b> → 10 pc보다 <b>멀리</b> 있어요."}</p><p class="hint">등급이 작을수록 밝고, 1등급 차이는 약 2.5배 밝기 차이예요.</p>`; };
     left.append(seg(S.map((s, i) => [i, "별 " + s[0]]), 0, v => { k = v; at10 = false; tb.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === 0)); say(); }), (() => { const s = seg([[false, "지금 거리"], [true, "10 pc로 옮기기"]], false, v => { at10 = v; if (v) { done.add(k); if (done.size >= 3) task("all"); task("s" + k); } }); return s; })());
     const tb = left.lastChild; side(box, left, info); say();
@@ -349,10 +349,10 @@ export const SIMS2 = {
     let T0 = 5800; const CS = [[3000, "#ff6b3d", "적색"], [4500, "#ffa94d", "주황색"], [5800, "#ffe680", "황색"], [7500, "#fff4d6", "황백색"], [10000, "#ffffff", "백색"], [15000, "#cfe0ff", "청백색"], [30000, "#9bb8ff", "청색"]];
     const pick = t => CS.reduce((a, b) => Math.abs(Math.log(b[0] / t)) < Math.abs(Math.log(a[0] / t)) ? b : a), info = note(), left = h("div");
     stage(left, 700, 280, c => {
-      c.fillStyle = "#0e1230"; c.fillRect(0, 0, 700, 280); const [, col, n] = pick(T0); const g = c.createRadialGradient(220, 130, 4, 220, 130, 120); g.addColorStop(0, "#fff"); g.addColorStop(.25, col); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.beginPath(); c.arc(220, 130, 120, 0, 7); c.fill();
-      T(c, `${n} 별`, 220, 262, 20, col); T(c, `표면 온도 약 ${T0.toLocaleString()} K`, 520, 60, 18, "#fff");
+      c.fillStyle = "#0e1230"; c.fillRect(0, 0, 700, 280); const [, col, n] = pick(T0); const g = c.createRadialGradient(220, 130, 4, 220, 130, 120); g.addColorStop(0, "#fff"); g.addColorStop(.25, col); g.addColorStop(1, "rgba(0,0,0,0)"); if (c.vi !== 1) { c.fillStyle = g; c.beginPath(); c.arc(220, 130, 120, 0, 7); c.fill(); }
+      if (c.vi !== 1) T(c, `${n} 별`, 220, 262, 20, col); if (c.vi === 0) return; T(c, `표면 온도 약 ${T0.toLocaleString()} K`, 520, 60, 18, "#fff");
       CS.forEach(([t, cc, nn], i) => { dot(c, 420 + i * 40, 140, 14, cc); T(c, nn, 420 + i * 40, 170, 11, "#cfd6ff"); }); T(c, "← 낮다   표면 온도   높다 →", 540, 200, 14, "#9aa3d0");
-    });
+    }, { bg: "#0e1230", v: [[-60, 5, 560, 272], [395, 40, 290, 180]] });
     const say = () => { const n = pick(T0)[2]; info.innerHTML = `<b class="t">${n}을 띠는 별</b><p>별의 색이 다른 까닭은 <b>표면 온도</b>가 다르기 때문이에요. <b>청색</b> 별은 표면 온도가 높고, <b>적색</b> 별은 낮아요.</p><p>${n === "적색" ? "예: 베텔게우스" : n === "황색" ? "예: 태양" : n === "백색" ? "예: 시리우스" : n === "청백색" ? "예: 리겔" : ""}</p>`; };
     left.append(h("div", { class: "controls" }, range("표면 온도", 3000, 30000, 500, 5800, " K", v => { T0 = v; const n = pick(v)[2]; if (n === "적색") task("red"); if (n === "황색") task("yellow"); if (n === "청색") task("blue"); say(); })), h("p", { class: "hint" }, "K(켈빈)은 온도의 단위예요.")); side(box, left, info); say();
   },
@@ -364,8 +364,8 @@ export const SIMS2 = {
       if (v === "top") { arms.forEach(([t, r, b]) => dot(c, cx + Math.cos(t) * r, cy + Math.sin(t) * r * .95, 1.2 + b, `rgba(200,215,255,${.3 + b * .5})`)); c.save(); c.translate(cx, cy); c.rotate(.5); rr(c, -60, -16, 120, 32, 16, "rgba(255,230,170,.85)"); c.restore(); T(c, "막대 모양 중심부", cx, cy + 48, 14, "#ffe08a"); T(c, "나선팔", cx + 150, cy - 110, 14, "#cfd6ff"); }
       else { const g = c.createRadialGradient(cx, cy, 2, cx, cy, 60); g.addColorStop(0, "rgba(255,235,190,1)"); g.addColorStop(1, "rgba(255,235,190,0)"); c.fillStyle = g; c.beginPath(); c.ellipse(cx, cy, 70, 34, 0, 0, 7); c.fill(); c.fillStyle = "rgba(200,215,255,.55)"; c.beginPath(); c.ellipse(cx, cy, 300, 10, 0, 0, 7); c.fill(); T(c, "중심부가 약간 부푼 원반 모양", cx, cy + 60, 14, "#ffe08a"); }
       ln(c, [[20, 320], [620, 320]], "#9aa3d0", 2); T(c, "지름 약 30000 pc", 320, 306, 14, "#cfd6ff");
-      if (sun) { const x = cx + 170, y = v === "top" ? cy + 20 : cy; dot(c, x, y, 7, "#ffc400", "#fff"); T(c, "태양계 (중심에서 약 8500 pc)", x, y - 18, 14, "#ffc400"); ln(c, [[cx, y + 6], [x, y + 6]], "#ffc400", 2, [4, 4]); }
-    });
+      if (sun) { const x = cx + 170, y = v === "top" ? cy + 20 : cy; dot(c, x, y, 7, "#ffc400", "#fff"); T(c, "태양계 (중심에서 약 8500 pc)", c.ph ? 440 : x, y - 18, 14, "#ffc400"); ln(c, [[cx, y + 6], [x, y + 6]], "#ffc400", 2, [4, 4]); }
+    }, { bg: "#0e1230", v: [[20, 0, 600, 335]] });
     const say = () => { info.innerHTML = `<b class="t">${v === "top" ? "위에서 본 우리은하" : "옆에서 본 우리은하"}</b><p>${v === "top" ? "중심부에 별이 <b>막대 모양</b>으로 모여 있고, 주위에 <b>나선팔</b>이 있어요." : "중심부가 약간 부풀어 있는 <b>원반 모양</b>이에요."}</p>${sun ? "<p>태양계는 중심에서 약 <b>8500 pc</b> 떨어진 <b>나선팔</b>에 있어요. 그래서 지구에서 우리은하의 일부가 띠 모양의 <b>은하수</b>로 보여요.</p>" : ""}`; };
     left.append(seg([["top", "위에서 보기"], ["side", "옆에서 보기"]], v, x => { v = x; task(x); say(); }), h("div", { class: "controls" }, h("button", { type: "button", class: "tg pri", onclick: () => { sun = !sun; if (sun) task("sun"); say(); } }, "태양계 위치 보기"))); task("top"); side(box, left, info); say();
   },
@@ -382,8 +382,8 @@ export const SIMS2 = {
       if (t === "dk") { cloud("rgba(255,90,120,.22)", 60, 300, 160, 200); for (let i = 0; i < 160; i++) dot(c, R() * 600, R() * 320, R() * 1.4, "#aab3e0"); c.fillStyle = "#070a1c"; c.beginPath(); c.moveTo(250, 320); c.lineTo(260, 190); c.quadraticCurveTo(280, 120, 330, 130); c.lineTo(350, 160); c.lineTo(320, 175); c.lineTo(330, 210); c.lineTo(360, 320); c.fill(); }
       if (t === "op") for (let i = 0; i < 40; i++) dot(c, 300 + (R() - .5) * 340, 160 + (R() - .5) * 220, 2 + R() * 3, "#cfe0ff");
       if (t === "gl") for (let i = 0; i < 2500; i++) { const r = Math.abs((R() + R() + R() - 1.5)) * 90, a = R() * 7; dot(c, 300 + Math.cos(a) * r, 160 + Math.sin(a) * r, .9, "#ffe9b0"); }
-      T(c, TY[k][1], 20, 24, 18, "#fff", "left"); T(c, "(그림으로 나타낸 모습)", 580, 304, 12, "#9aa3d0", "right");
-    });
+      T(c, TY[k][1], c.ph ? 84 : 20, 24, 18, "#fff", "left"); T(c, "(그림으로 나타낸 모습)", c.ph ? 518 : 580, 304, 12, "#9aa3d0", "right");
+    }, { bg: "#070a1c", v: [[70, 0, 460, 320]] });
     const say = () => { info.innerHTML = `<b class="t">${TY[k][1]}</b><p>${TY[k][2]}</p><p class="hint">${k < 3 ? "성운: 성간 물질이 모여 구름처럼 보이는 천체" : "성단: 수많은 별이 무리를 이루는 천체"}</p>`; };
     left.append(seg(TY.map((x, i) => [i, x[1]]), 0, v => { k = v; seen.add(v); if (seen.size >= 5) task("all"); if ([0, 1, 2].every(x => seen.has(x))) task("neb"); if ([3, 4].every(x => seen.has(x))) task("clu"); say(); })); side(box, left, info); say();
   },
@@ -394,8 +394,8 @@ export const SIMS2 = {
     stage(left, 600, 320, c => {
       c.fillStyle = "#fffdf5"; c.fillRect(0, 0, 600, 320); const g = c.createRadialGradient(270, 140, 10, 300, 160, r); g.addColorStop(0, "#ffd0d6"); g.addColorStop(1, "#ff8fa0"); c.fillStyle = g; c.beginPath(); c.arc(300, 160, r, 0, 7); c.fill(); ln(c, [[300, 160 + r], [300, 310]], "#8a86a8", 2);
       A.forEach((a, i) => { const x = 300 + Math.cos(a) * r * .8, y = 160 + Math.sin(a) * r * .8; T(c, "★", x, y, 16 + r / 20, ["#232046", "#2265c9", "#0b6b33", "#a07a00"][i]); T(c, "ABCD"[i], x + 14, y - 12, 13); });
-      T(c, `풍선 크기 ${r < 90 ? "작게" : r > 130 ? "크게" : "중간"}`, 20, 24, 16, INK, "left");
-    });
+      T(c, `풍선 크기 ${r < 90 ? "작게" : r > 130 ? "크게" : "중간"}`, c.ph ? 92 : 20, 24, 16, INK, "left");
+    }, { bg: "#fffdf5", v: [[80, 0, 440, 316]] });
     const tb = h("table", { class: "mt" }), say = () => { tb.innerHTML = `<tr><th>풍선</th><th>A–B (가까운 것)</th><th>A–C (먼 것)</th></tr>` + rows.map(x => `<tr><th>${x[0]}</th><td>${x[1]} cm</td><td>${x[2]} cm</td></tr>`).join(""); info.innerHTML = `<b class="t">붙임딱지 사이의 거리</b><p>풍선을 작게 했을 때와 크게 했을 때 거리를 재어 비교해 보세요.</p><p>${rows.length >= 2 ? "풍선이 커지면 <b>모든</b> 붙임딱지 사이가 멀어지고, <b>멀리 있던 것일수록 더 많이</b> 멀어져요. 풍선 표면=우주, 붙임딱지=은하" : ""}</p>`; info.append(tb); };
     left.append(h("div", { class: "controls" }, range("풍선 불기", 60, 150, 10, 70, "", v => { r = v; }), h("button", { type: "button", class: "tg pri", onclick: () => { const n = r < 90 ? "작게" : r > 130 ? "크게" : "중간"; const i = rows.findIndex(x => x[0] === n); const row = [n, D(0, 1), D(0, 2)]; if (i >= 0) rows[i] = row; else rows.push(row); if (n === "작게") task("small"); if (n === "크게") task("big"); say(); } }, "거리 재기"))); side(box, left, info); say();
   },
@@ -408,7 +408,7 @@ export const SIMS2 = {
       if (k === 1) { dot(c, 300, 150, 60, "#3d7bd9"); c.strokeStyle = "#4a5280"; c.beginPath(); c.ellipse(300, 150, 130, 50, 0, 0, 7); c.stroke(); const a = t * 1.2; T(c, "🛰", 300 + Math.cos(a) * 130, 150 + Math.sin(a) * 50, 22); }
       if (k === 2) { dot(c, 150, 240, 70, "#3d7bd9"); const a = t * .6; const x = 150 + Math.cos(a) * 120, y = 240 + Math.sin(a) * 40 - 60; rr(c, x - 22, y - 8, 44, 16, 4, "#cfd3de"); ln(c, [[x + 22, y], [520, 70]], "rgba(255,230,140,.4)", 2, [4, 6]); for (let i = 0; i < 60; i++) { const b = i * .5; dot(c, 520 + Math.cos(b) * i * .5, 70 + Math.sin(b) * i * .3, 1.2, "#ffe9b0"); } T(c, "은하", 520, 110, 13, "#ffe9b0"); }
       T(c, M[k][0], 20, 24, 18, "#fff", "left");
-    });
+    }, { bg: "#0e1230", v: [[0, 0, 560, 296]] });
     const seen = new Set([0]), say = () => { info.innerHTML = `<b class="t">${M[k][0]}</b><p>${M[k][1]}</p>`; };
     left.append(seg(M.map((m, i) => [i, m[0]]), 0, v => { k = v; t = 0; seen.add(v); if (seen.size >= 3) task("all"); say(); })); side(box, left, info); say();
   }

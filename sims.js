@@ -1,13 +1,25 @@
 /* 7단원 움직이는 모형. 각 함수는 요소 안에 모형을 만들고, task(이름)을 부르면 활동 하나를 해낸 것으로 친다 */
 import { h } from "./fb.js";
 const P = "#e0366b", N = "#2265c9", INK = "#232046";
-function stage(box, W, H, draw) {
-  const cv = h("canvas", { class: "simcv" }), d = Math.min(devicePixelRatio || 1, 2); cv.width = W * d; cv.height = H * d; cv.style.aspectRatio = W + "/" + H; const c = cv.getContext("2d"); box.append(cv);
+/* ph: 휴대폰 배치(html.sc-phone)에서 보일 부분들 { v: [[x, y, 너비, 높이], …], bg }. 부분마다 화면 너비에 맞춰 키우고 위아래로 쌓는다.
+   그릴 때 c.ph 는 휴대폰인지, c.vi 는 몇 번째 부분인지(컴퓨터는 undefined), c.tz 는 글자의 가장 작은 크기 */
+function stage(box, W, H, draw, ph) {
+  const cv = h("canvas", { class: "simcv" }), d = Math.min(devicePixelRatio || 1, 2), c = cv.getContext("2d"), BW = 360; let on = null, V = [];
+  const size = p => { on = p; let y = 0; V = p ? ph.v.map(([vx, vy, w, hh]) => { const k = BW / w, o = { vx, vy, w, hh, k, y }; y += hh * k + 6; return o; }) : []; const w = p ? BW : W, hh = p ? y - 6 : H, r = p ? Math.max(d, 2) : d; cv.width = Math.round(w * r); cv.height = Math.round(hh * r); cv.style.aspectRatio = w + "/" + hh; c.ph = p; c.vi = c.tz = undefined; };
+  size(!!ph && document.documentElement.classList.contains("sc-phone")); box.append(cv);
   let last = performance.now();
-  (function loop(t) { const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (cv.getClientRects().length) { c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); draw(c, dt, t / 1000); } requestAnimationFrame(loop); })(last);
-  return { cv, at(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; } };
+  (function loop(t) {
+    const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t;
+    if (cv.getClientRects().length) {
+      const p = !!ph && document.documentElement.classList.contains("sc-phone") && cv.clientWidth < 520; if (p !== on) size(p);
+      if (!on) { c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); draw(c, dt, t / 1000); }
+      else { const r = cv.width / BW; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); V.forEach((v, n) => { const q = v.k * r; c.save(); c.setTransform(q, 0, 0, q, -v.vx * q, v.y * r - v.vy * q); c.beginPath(); c.rect(v.vx, v.vy, v.w, v.hh); c.clip(); if (ph.bg) { c.fillStyle = ph.bg; c.fillRect(v.vx, v.vy, v.w, v.hh); } c.vi = n; c.tz = 14 / (v.k * cv.clientWidth / BW); draw(c, n ? 0 : dt, t / 1000); c.restore(); }); }
+    }
+    requestAnimationFrame(loop);
+  })(last);
+  return { cv, get ph() { return on; }, at(e) { const r = cv.getBoundingClientRect(); if (!on) return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; const x = (e.clientX - r.left) * BW / r.width, y = (e.clientY - r.top) * BW / r.width, v = V.filter(v => y >= v.y - 3).pop() || V[0]; return { x: v.vx + x / v.k, y: v.vy + (y - v.y) / v.k }; } };
 }
-const T = (c, s, x, y, z = 18, col = INK, al = "center", w = 700) => { c.fillStyle = col; if (c.canvas.clientWidth && c.canvas.clientWidth < 430) z *= 1.25; c.font = `${w} ${z}px "Noto Sans KR",sans-serif`; c.textAlign = al; c.textBaseline = "middle"; c.fillText(s, x, y); };
+const T = (c, s, x, y, z = 18, col = INK, al = "center", w = 700) => { c.fillStyle = col; if (c.tz) z = Math.max(z, c.tz); else if (c.canvas.clientWidth && c.canvas.clientWidth < 430) z *= 1.25; c.font = `${w} ${z}px "Noto Sans KR",sans-serif`; c.textAlign = al; c.textBaseline = "middle"; c.fillText(s, x, y); };
 const rr = (c, x, y, w, hh, r, f, s, lw = 3) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, hh, r) : c.rect(x, y, w, hh); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = lw; c.stroke(); } };
 const ball = (c, x, y, r, sign) => { c.fillStyle = sign > 0 ? P : N; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = Math.max(1.5, r / 5); c.beginPath(); c.moveTo(x - r * .5, y); c.lineTo(x + r * .5, y); if (sign > 0) { c.moveTo(x, y - r * .5); c.lineTo(x, y + r * .5); } c.stroke(); };
 const ln = (c, pts, col, w = 4, dash) => { c.save(); c.strokeStyle = col; c.lineWidth = w; c.lineJoin = "round"; c.lineCap = "round"; c.setLineDash(dash || []); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.restore(); };
