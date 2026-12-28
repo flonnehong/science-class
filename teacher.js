@@ -86,11 +86,25 @@ async function enter() { try { if (!(await get(R("cfg/admins/" + fb.auth.current
   if (L0) lesson(L0, +q.get("c") || 0); else lessons();
 }
 
+/* ---------- 놀이 랭킹: 학년 단추로 나누어 보기 (고른 학년은 이 컴퓨터에 기억) ---------- */
+function gameRanks() {
+  const G = GRADES.filter(g => LESSONS.some(l => l.game && l.g === g)); if (!G.length) return null;
+  let g = 0; try { g = +localStorage.getItem("tp-rank-grade"); } catch (e) {} if (!G.includes(g)) g = G[0];
+  const box = h("section", { class: "games" });
+  const paint = () => {
+    const L = LESSONS.filter(l => l.game && l.g === g).sort((a, b) => a.unit - b.unit); // 단원 차례로
+    box.textContent = "";
+    box.append(h("div", { class: "ghd" }, h("h2", {}, "놀이 랭킹"), h("div", { class: "tabs", role: "group", "aria-label": "학년 고르기" }, G.map(x => { const b = btn(`${x}학년`, () => { g = x; try { localStorage.setItem("tp-rank-grade", x); } catch (e) {} paint(); box.querySelector(".tabs .on").focus(); }, x === g ? "on" : ""); b.setAttribute("aria-pressed", x === g); return b; }))),
+      h("div", { class: "ggrid" }, L.map(l => btn([h("b", {}, "🏆 " + l.title), h("small", {}, `${l.g}학년 ${l.unit}단원 놀이 · 반별 순위 보기`)], () => lesson(l), "gbtn"))));
+  };
+  paint(); return box;
+}
+
 /* ---------- 첫 화면: 단원별 모든 차시 ---------- */
 function lessons() {
   clear(); $.className = "tp scroll"; crumb.textContent = "차시 선택";
   view(h("div", { class: "pgt" }, h("h1", {}, "오늘 수업할 차시를 골라 주세요"), h("span", { class: "sp" }), btn("QR·주소", qr), btn(bridge ? "시트 연결됨 ✓" : "시트 연결하기", pair, bridge ? "" : "warn"), btn("로그아웃", async () => { clear(); await signOut(fb.auth); login(); })),
-    LESSONS.some(l => l.game) ? h("section", { class: "games" }, h("h2", {}, "놀이 랭킹"), LESSONS.filter(l => l.game).map(l => btn([h("b", {}, "🏆 " + l.title + " 랭킹"), h("small", {}, `${l.g}학년 ${l.unit}단원 놀이 · 반별 순위 보기`)], () => lesson(l), "gbtn"))) : null,
+    gameRanks(),
     ...GRADES.flatMap(g => { const us = UNITS.filter(u => u.g === g && u.n && LESSONS.some(l => l.g === g && l.unit === u.n && !l.hidden)); return [h("h2", { class: "grade" }, g + "학년"), ...us.map(u => [u.n, u, g])]; }).concat([[0, unitOf(2, 0), 2]]).map(x => { if (!Array.isArray(x)) return x; const [n, u, g] = x, ls_ = LESSONS.filter(l => l.g === g && l.unit === n && !l.hidden); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${g}학년 ${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, DATA[l.id] ? `${noOf(l)} · ${stepsOf(l.id)}단계` : noOf(l)), h("b", {}, l.title), introOf(l.id) ? h("span", { class: "iq" }, introOf(l.id)) : null], () => lesson(l))))); }));
 }
 
