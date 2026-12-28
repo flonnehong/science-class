@@ -30,9 +30,9 @@ import { UNITS, LESSONS, GRADES } from "./catalog.js";
 import { h, clock, fontControl, ls } from "./fb.js";
 const $ = i => document.getElementById(i), f = fontControl(v => document.documentElement.style.setProperty("--fs", v), "hfont"); document.documentElement.style.setProperty("--fs", f.value);
 document.querySelector(".tb").append(f.el, clock(h("time", { class: "sc-clock", "aria-label": "지금 시각" })));
-// 학년: 주소(?g=3, #g3) → 로그인한 학년 → 2학년
+// 학년: 주소(?g=1, #g3) → 로그인한 학년 → 2학년
 let me = null; try { me = JSON.parse(ls.get("me") || "null"); } catch (e) {}
-const gm = /[?&#]g=?([23])/.exec(location.search + location.hash);
+const gm = /[?&#]g=?([123])/.exec(location.search + location.hash);
 let g = gm ? +gm[1] : me && me.g ? me.g : 2;
 const unitsOf = g => UNITS.filter(u => u.g === g && LESSONS.some(l => l.g === g && l.unit === u.n && !l.hidden));
 let cur = g === 2 ? 7 : (unitsOf(g)[0] || {}).n; const m = /[#?&]u(?:nit)?=?([0-8])/.exec(location.hash + location.search); if (m) cur = +m[1];

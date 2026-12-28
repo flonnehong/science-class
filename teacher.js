@@ -101,7 +101,7 @@ function lesson(l, c0) {
   const peek = h("div", { class: "peek" }, h("div", { class: "ph" }, h("b", {}, "학생 화면"), gsel, pinfo, h("span", { class: "sp" }), bigBtn, gm ? null : btn("닫기", () => setPeek(false))), fw);
   const low = h("div", { class: "low" }, det, peek), bw = h("div", { class: "bw" + (gm ? " gm" : "") }, clsBox, stu, low);
   const peekBtn = btn("", () => setPeek(!bw.classList.contains("pk")), "pri");
-  view(h("div", { class: "pgt" }, btn("◀ 차시 선택", lessons), h("span", { class: "chip" }, `${l.g === 3 ? "3학년 " : ""}${l.unit ? l.unit + "단원 " : ""}${noOf(l)}`), h("h1", {}, l.title), h("span", { class: "sp" }), gm ? null : peekBtn), bw);
+  view(h("div", { class: "pgt" }, btn("◀ 차시 선택", lessons), h("span", { class: "chip" }, `${l.g !== 2 ? l.g + "학년 " : ""}${l.unit ? l.unit + "단원 " : ""}${noOf(l)}`), h("h1", {}, l.title), h("span", { class: "sp" }), gm ? null : peekBtn), bw);
   // 학생 화면: 너비 1200px 화면을 줄여서 보여 준다 (미리 보기라 저장되지 않음)
   let src = "", want = 0, who0 = "";
   function fitFrame() { const w = fw.clientWidth, hh = fw.clientHeight; if (!w || !hh) return;

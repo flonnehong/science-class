@@ -1,9 +1,12 @@
-/* 차시 목록: 학생용·교사용이 함께 쓴다. sheet = 구글 시트 탭 이름, g = 학년 (2학년·3학년) */
+/* 차시 목록: 학생용·교사용이 함께 쓴다. sheet = 구글 시트 탭 이름, g = 학년 (1학년·2학년·3학년) */
 const B = location.hostname.endsWith("github.io") ? "https://flonnehong.github.io" : "";
 const L = (id, unit, no, title, path, g = 2) => ({ id, g, unit, no, title, sheet: `${id} ${title}`.slice(0, 60), url: B + path });
 const L3 = (id, unit, no, title) => L(id, unit, no, title, C(id), 3); // 3학년 차시 (id는 g3u단원-차시)
+const L1 = (id, unit, no, title) => L(id, unit, no, title, C(id), 1); // 1학년 차시 (id는 g1u단원-차시)
 const C = id => `/science-class/lesson.html?l=${id}`;
 export const UNITS = [
+  /* 1학년 (2022 개정 비상교육 중학교 과학 1) */
+  { g: 1, n: 1, t: "과학과 인류의 지속가능한 삶", c: "#6fcf97" },
   { g: 2, n: 1, t: "물질의 특성", c: "#ff8fb1" }, { g: 2, n: 2, t: "지권의 변화", c: "#d9a86c" },
   { g: 2, n: 3, t: "빛과 파동", c: "#7fb2ff" }, { g: 2, n: 4, t: "물질의 구성", c: "#4fd6be" },
   { g: 2, n: 5, t: "식물과 에너지", c: "#3ddc7a" }, { g: 2, n: 6, t: "동물과 에너지", c: "#ff8f45" },
@@ -14,8 +17,16 @@ export const UNITS = [
   { g: 3, n: 5, t: "자극과 반응", c: "#f48fb1" }, { g: 3, n: 6, t: "생식과 유전", c: "#9ccc65" },
   { g: 3, n: 7, t: "재해·재난과 안전", c: "#ff8a80" }, { g: 3, n: 8, t: "과학과 나의 미래", c: "#b39ddb" }
 ];
-export const GRADES = [2, 3];
+export const GRADES = [1, 2, 3];
 export const LESSONS = [
+  /* 1학년 1단원 과학과 인류의 지속가능한 삶 (2026-12-28) */
+  L1("g1u1-1", 1, "1", "과학적 탐구 방법"),
+  L1("g1u1-2", 1, "2", "종이 헬리콥터로 탐구하기"),
+  L1("g1u1-3", 1, "3", "탐구 문제와 탐구 계획서"),
+  L1("g1u1-4", 1, "4", "과학의 발전과 인류 문명"),
+  L1("g1u1-5", 1, "5", "첨단 과학기술과 미래 사회"),
+  L1("g1u1-6", 1, "6", "지속가능한 삶과 과학기술"),
+  L1("g1u1-7", 1, "7", "지속가능한 삶을 실천하기"),
   L("u1-1", 1, "1", "물질의 고유한 성질", C("u1-1")),
   L("u1-2", 1, "2", "물질이 뜨고 가라앉는 성질", C("u1-2")),
   L("u1-3", 1, "3", "물질이 녹는 정도", C("u1-3")),

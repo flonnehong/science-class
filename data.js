@@ -67,3 +67,6 @@ import { DATA_G3U5 } from "./data-g3u5.js"; // 3학년 5단원 자극과 반응
 Object.assign(DATA, DATA_G3U5);
 import { DATA_G3U6 } from "./data-g3u6.js"; // 3학년 6단원 생식과 유전
 Object.assign(DATA, DATA_G3U6);
+/* 1학년 1단원 과학과 인류의 지속가능한 삶 (2026-12-28) */
+import { DATA_G1U1 } from "./data-g1u1.js";
+Object.assign(DATA, DATA_G1U1);
