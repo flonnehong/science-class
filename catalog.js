@@ -7,6 +7,12 @@ const C = id => `/science-class/lesson.html?l=${id}`;
 export const UNITS = [
   /* 1학년 (2022 개정 비상교육 중학교 과학 1) */
   { g: 1, n: 1, t: "과학과 인류의 지속가능한 삶", c: "#6fcf97" },
+  { g: 1, n: 2, t: "생물의 구성과 다양성", c: "#9ccc65" },
+  { g: 1, n: 3, t: "열", c: "#ff9a76" },
+  { g: 1, n: 4, t: "물질의 상태 변화", c: "#7fc8ff" },
+  { g: 1, n: 5, t: "힘의 작용", c: "#ffb547" },
+  { g: 1, n: 6, t: "기체의 성질", c: "#b39ddb" },
+  { g: 1, n: 7, t: "태양계", c: "#f48fb1" },
   { g: 2, n: 1, t: "물질의 특성", c: "#ff8fb1" }, { g: 2, n: 2, t: "지권의 변화", c: "#d9a86c" },
   { g: 2, n: 3, t: "빛과 파동", c: "#7fb2ff" }, { g: 2, n: 4, t: "물질의 구성", c: "#4fd6be" },
   { g: 2, n: 5, t: "식물과 에너지", c: "#3ddc7a" }, { g: 2, n: 6, t: "동물과 에너지", c: "#ff8f45" },
@@ -27,6 +33,14 @@ export const LESSONS = [
   L1("g1u1-5", 1, "5", "첨단 과학기술과 미래 사회"),
   L1("g1u1-6", 1, "6", "지속가능한 삶과 과학기술"),
   L1("g1u1-7", 1, "7", "지속가능한 삶을 실천하기"),
+  /* 1학년 단원별 빙고 (교과서 단어, 4×4·5×5): wordbingo.html + bingo-g1.js */
+  { ...L("g1u1-0", 1, "놀이", "1단원 빙고: 과학과 인류의 지속가능한 삶", "/science-class/wordbingo.html?l=g1u1-0", 1), game: true },
+  { ...L("g1u2-0", 2, "놀이", "2단원 빙고: 생물의 구성과 다양성", "/science-class/wordbingo.html?l=g1u2-0", 1), game: true },
+  { ...L("g1u3-0", 3, "놀이", "3단원 빙고: 열", "/science-class/wordbingo.html?l=g1u3-0", 1), game: true },
+  { ...L("g1u4-0", 4, "놀이", "4단원 빙고: 물질의 상태 변화", "/science-class/wordbingo.html?l=g1u4-0", 1), game: true },
+  { ...L("g1u5-0", 5, "놀이", "5단원 빙고: 힘의 작용", "/science-class/wordbingo.html?l=g1u5-0", 1), game: true },
+  { ...L("g1u6-0", 6, "놀이", "6단원 빙고: 기체의 성질", "/science-class/wordbingo.html?l=g1u6-0", 1), game: true },
+  { ...L("g1u7-0", 7, "놀이", "7단원 빙고: 태양계", "/science-class/wordbingo.html?l=g1u7-0", 1), game: true },
   L("u1-1", 1, "1", "물질의 고유한 성질", C("u1-1")),
   L("u1-2", 1, "2", "물질이 뜨고 가라앉는 성질", C("u1-2")),
   L("u1-3", 1, "3", "물질이 녹는 정도", C("u1-3")),
