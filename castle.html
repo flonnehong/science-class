@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="class.css">
+<link rel="stylesheet" href="game-phone.css">
 <style>
 /* 5단원 정리 놀이: 드라큘라 성의 방 4개(4단계, 15문제)를 차례로 풀어 비밀번호 4자리를 모아 탈출한다 */
 :root{--night:#140a1f;--plum:#2c1539;--blood:#b81f38;--moon:#f6dc8c;--paper:#f3e6c8;--paper2:#fff9ea;--ink:#2b1a14;--soft:#6b5140;--edge:#c9ab77;--good:#2f7d3b;--bad:#b81f38;--disp:"East Sea Dokdo","Noto Sans KR",cursive}
@@ -205,7 +206,8 @@ h2.disp{margin:0;font:400 44px/1 var(--disp);color:var(--blood)}
   <li>틀리면 <b>10초</b>, 거미에게 힌트를 물으면 <b>30초</b>가 더해져요.</li></ol><button id="howgo">알겠어요</button></div></div>
 <div id="swarm" class="celebrate" aria-hidden="true"></div>
 <script type="module">
-import { run } from "./core.js";
+import { run, phoneSize } from "./core.js";
+if(phoneSize())document.documentElement.classList.add('sc-phone'); // 휴대폰 배치: game-phone.css
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,DEMO=new URLSearchParams(location.search).get('demo')==='1';
 const $=s=>document.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -342,7 +344,8 @@ const saved=()=>{try{const g=JSON.parse(localStorage.getItem(SAVE)||'null');retu
 let calm=0;
 function say(html,m='calm'){$('#say').innerHTML=html;$('#ch').innerHTML=drac(m);clearTimeout(calm);if(m!=='calm')calm=setTimeout(()=>{$('#ch').innerHTML=drac()},2600)}
 function inv(){$('#digits').innerHTML=ROOMS.map((_,i)=>i<G.st?`<span>${G.code[i]}</span>`:'<span class="e">?</span>').join('');$('#hn').textContent=G.hints;$('#xn').textContent=G.wrong;$('#tm').textContent=fmt(total())}
-function show(v){['start','map','room'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#rw').classList.toggle('solo',v==='start');$('#rw').classList.toggle('play',v==='room'&&G.st<4)}
+const phoneSee=q=>{if(document.documentElement.classList.contains('sc-phone'))setTimeout(()=>{const e=$(q);if(e)e.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})},60)},phoneTop=()=>{if(document.documentElement.classList.contains('sc-phone')){const s=$('.sc-stage');if(s)s.scrollTop=0}}; // 휴대폰: 결과가 보이게 밀기 / 새 화면은 맨 위부터
+function show(v){phoneTop();['start','map','room'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#rw').classList.toggle('solo',v==='start');$('#rw').classList.toggle('play',v==='room'&&G.st<4)}
 function best(){$('#bestline').innerHTML=REC.t?`<b style="color:#f6dc8c">내 최고 기록 ${fmt(REC.t)}</b>`:'';$('#resume').hidden=!saved()}
 function swarm(n){if(RM)return;const s=$('#swarm');s.innerHTML=Array.from({length:n},()=>{const a=Math.random()*6.283;return `<div class="bat" style="--x:${(Math.cos(a)*75).toFixed(0)}vw;--y:${(Math.sin(a)*85-20).toFixed(0)}vh;--w:${(Math.random()*.35).toFixed(2)}s">${BAT()}</div>`}).join('');clearTimeout(swarm.t);swarm.t=setTimeout(()=>{s.innerHTML=''},2200)}
 setInterval(()=>{if(on&&$('#how').hidden&&!document.hidden){G.sec++;$('#tm').textContent=fmt(total());if(G.sec%5===0)keep()}},1000);
@@ -372,7 +375,7 @@ function room(){
      const lastQ=G.q===r.q.length-1,digit=G.code[G.st];G.hinted=false;if(lastQ){G.st++;G.q=0}else G.q++;keep();inv();
      $('#chk').outerHTML=`<div class="why"><p><b>정답!</b> ${p.why}${lastQ?`<br><b>봉인이 풀렸다! 비밀번호 숫자는 ${digit}</b>`:''}</p><button class="go" id="nx">${!lastQ?'다음 문제':G.st>=4?'성문으로':'복도로 나가기'}</button></div>`;
      say(`<b>드라큘라 백작</b><br>${pick(GROAN)}`,'shock');
-     $('#nx').onclick=()=>{SFX.tap();if(!lastQ)room();else{SFX.door();G.st>=4?gateDoor():map()}};$('#nx').focus({preventScroll:true})}};
+     $('#nx').onclick=()=>{SFX.tap();if(!lastQ)room();else{SFX.door();G.st>=4?gateDoor():map()}};$('#nx').focus({preventScroll:true});phoneSee('.why')}};
   TYPES[p.type](api);
   if(G.q===0||!$('#say').innerHTML)say(`<b>드라큘라 백작</b><br>${r.name}에 온 것을 환영한다.`);
 }
@@ -474,6 +477,7 @@ window.__cas={get G(){return G},ROOMS,begin,room,gateDoor,win,map};
 /* ---------- 시작 ---------- */
 $('#bigd').innerHTML=drac();$('#ch').innerHTML=drac();show('start');inv();best();how(true);
 run({
+  phone:true,
   lesson:'u5-5',main:$('#gm'),titles:['공포의 성 방탈출'],prefix:'castle-',
   done:()=>true,
   collect:()=>[{k:'cas_t',l:'최단 탈출 기록(초, 힌트 +30초·실수 +10초)',v:REC.t?String(REC.t):''},{k:'cas_h',l:'그때 쓴 힌트 수',v:REC.t?String(REC.h):''},{k:'cas_x',l:'그때 실수한 횟수',v:REC.t?String(REC.x):''}],

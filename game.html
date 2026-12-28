@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Fredoka:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="class.css">
+<link rel="stylesheet" href="game-phone.css">
 <style>
 /* 원소·이온 놀이터: 원소 카드 → 원소 빙고 → 이온 빙고 → 타임어택 4범위 → 이온 시소 퍼즐 (8단계). 기록은 core.js 가 반·번호로 저장한다 */
 :root{color-scheme:light;--panel:#fff;--ink:#3b1236;--soft:#86557c;--line:#f6bfd3;--pink:#ff4f8b;--pinkd:#d92d6f;--lav:#8b6cf0;--lemon:#ffd23f;--mint:#11a27a;--coral:#ff6b5e;--beam:#3b1236}
@@ -70,6 +71,7 @@ body{background:#ffe6ef;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 .qs{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 16px}
 .h2{font:400 32px/1.1 Jua,sans-serif;margin:0}
 .qs p{margin:0}
+#qbody [hidden]{display:none!important} /* .qs 의 display:flex 가 hidden 을 이겨 시작·문제·결과가 함께 보이던 것 */
 #gm .big{font:400 24px Jua,sans-serif;padding:12px 44px}
 .res{text-align:center}
 .res .score{font:400 64px/1 Jua,sans-serif;color:var(--pinkd);margin:6px 0}
@@ -185,7 +187,8 @@ body{background:#ffe6ef;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 <canvas id="fx" class="celebrate"></canvas>
 
 <script type="module">
-import { run } from "./core.js";
+import { run, phoneSize } from "./core.js";
+if(phoneSize())document.documentElement.classList.add('sc-phone'); // 휴대폰 배치: game-phone.css
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -453,6 +456,7 @@ setKind('el');zNew();
 const TITLES=['원소 카드','원소 빙고','이온 빙고','타임어택 · 원소기호','타임어택 · 이온','타임어택 · 분자·화합물','타임어택 · 전체','이온 시소 퍼즐'];
 const LID=new URLSearchParams(location.search).get('l')==='g3u1-0'?'g3u1-0':'u4-7'; // 3학년은 g3u1-0
 run({
+  phone:true,
   lesson:LID,main:$('#gm'),titles:TITLES,prefix:'ato-',
   done:i=>i===0?cardsDone():true,
   need:i=>i===0?'원소 카드를 모두 한 번씩 눌러 보면 넘어갈 수 있어요.':'',

@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Fredoka:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="class.css">
+<link rel="stylesheet" href="game-phone.css">
 <style>
 /* 4단원 정리 놀이: 화학빙고 (초안)
    왼쪽 목록에서 골라 오른쪽 빙고판(4×4 또는 5×5)을 채우고, 이름을 부르면 그 기호·식을 찾아 표시한다
@@ -119,7 +120,8 @@ canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <div id="win" class="celebrate" hidden><div class="box" role="dialog" aria-labelledby="wint"><h2 id="wint">빙고!</h2><p id="winp"></p><div class="acts"><button class="btn" id="wgo">계속 표시하기</button><button class="btn go" id="wnew">새 판 만들기</button></div></div></div>
 <canvas id="fx" class="fx celebrate"></canvas>
 <script type="module">
-import { run } from "./core.js";
+import { run, phoneSize } from "./core.js";
+if(phoneSize())document.documentElement.classList.add('sc-phone'); // 휴대폰 배치: game-phone.css
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -183,7 +185,7 @@ function drawPool(){
   $('#left').innerHTML=`<div class="ph"><h3>${KNAME[S.k]} 목록<small>눌러서 빙고판에 넣어요 · ${items().length}개</small></h3><button class="btn nm" id="hideb" aria-pressed="${S.hide}">${S.hide?'👀 '+KWORD[S.k]+' 이름 보이기':'🙈 '+KWORD[S.k]+' 이름 지우기'}</button></div>
   <div class="pool${S.hide?' hide':''}">${items().map((it,i)=>`<button class="it${used.has(i)?' used':''}" data-i="${i}" aria-label="${S.hide?'':it.n+' '}${plain(it)}">${chem(it.f,it.q)}<small>${it.n}</small></button>`).join('')}</div>`;
   $('#binfo').innerHTML=`<span>${S.n}×${S.n} 빙고판 · <b>${cnt}</b> / ${N2()}칸 채움</span>`;
-  $('#acts').innerHTML=`<button class="btn" id="rnd">🎲 빈칸 무작위로 채우기</button><button class="btn" id="clr"${cnt?'':' disabled'}>모두 비우기</button><button class="btn go" id="start"${full()?'':' disabled'}>빙고 시작!</button>`;
+  $('#acts').innerHTML=`<button class="btn" id="rnd">🎲 ${document.documentElement.classList.contains('sc-phone')?'무작위 채우기':'빈칸 무작위로 채우기'}</button><button class="btn" id="clr"${cnt?'':' disabled'}>모두 비우기</button><button class="btn go" id="start"${full()?'':' disabled'}>빙고 시작!</button>`;
 }
 function drawCaller(){
   const goal=GOAL[S.n],ln=lines().length;
@@ -205,7 +207,7 @@ function drawCaller(){
   $('#acts').innerHTML=REC.w?`<span class="lab">빙고 성공 ${REC.w}번${REC.c?` · 가장 빨리 ${REC.c}번 만에 빙고`:''}</span>`:'';
 }
 function drawBoard(){
-  const b=$('#board'),ln=new Set(lines().flat());b.style.setProperty('--n',S.n);b.classList.toggle('hide',S.hide);
+  const b=$('#board'),ln=new Set(lines().flat());b.style.setProperty('--n',S.n);b.style.setProperty('--ar',S.n===5?1.45:1.75);b.classList.toggle('hide',S.hide);
   b.innerHTML=S.cells.map((x,i)=>{
     if(x<0)return `<button class="cell${S.phase==='make'&&S.sel===i?' sel':''}" data-c="${i}" aria-label="빈칸"><span class="plus">+</span></button>`;
     const it=items()[x],mk=S.marks.has(i);
@@ -215,7 +217,7 @@ function drawBoard(){
 }
 /* 칸 크기에 맞춰 글자 크기를 정하고, 긴 식은 칸 안에 들어갈 때까지 줄인다 */
 function fitCells(){$$("#board .cell .chem").forEach(t=>{const c=t.parentElement,w=c.clientWidth,h=c.clientHeight,nm=c.querySelector('.cn'),on=nm&&nm.offsetParent;
-  if(on){let g=Math.max(9,Math.round(w*.14));nm.style.fontSize=g+"px";while((nm.scrollWidth>w*.94||nm.offsetHeight>h*.4)&&g>8){g--;nm.style.fontSize=g+"px"}}
+  if(on){const lo=document.documentElement.classList.contains('sc-phone')?10:8;let g=Math.max(lo>8?14:9,Math.round(w*.14));nm.style.fontSize=g+"px";while((nm.scrollWidth>w*.94||nm.offsetHeight>h*.4)&&g>lo){g--;nm.style.fontSize=g+"px"}}
   const nh=on?nm.offsetHeight:0;let f=Math.round(w*(on?.34:.4));t.style.fontSize=f+"px";while((t.scrollWidth>w*.86||t.offsetHeight+nh>h*.92)&&f>10){f--;t.style.fontSize=f+"px"}})}
 addEventListener("resize",fitCells);
 
@@ -226,7 +228,7 @@ function put(i){
   S.cells[t]=i;SFX.put();const nx=firstEmpty(t+1);S.sel=nx<0?t:nx;draw();
 }
 function fillRandom(){const used=new Set(S.cells),free=shuffle(items().map((_,i)=>i).filter(i=>!used.has(i)));S.cells=S.cells.map(x=>x<0?free.pop():x);S.sel=0;SFX.put();draw()}
-function startPlay(){if(!full())return;S.phase='play';S.deck=shuffle(items().map((_,i)=>i));S.called=[];S.marks=new Set;S.won=false;S.msg=S.caller==='app'?'「처음 부르기」를 눌러 시작해요.':'';SFX.ok();draw()}
+function startPlay(){if(!full())return;const st=$('.sc-stage');if(st)st.scrollTop=0;S.phase='play';S.deck=shuffle(items().map((_,i)=>i));S.called=[];S.marks=new Set;S.won=false;S.msg=S.caller==='app'?'「처음 부르기」를 눌러 시작해요.':'';SFX.ok();draw()}
 function callNext(){if(!S.deck.length)return;const i=S.deck.pop();S.called.push(i);S.msg='';SFX.call();speak(items()[i].n);draw()}
 
 /* ---------- 빙고 표시 ---------- */
@@ -267,6 +269,7 @@ window.__cb={S,POOL,put,fillRandom,startPlay,callNext,mark,lines};
 /* ---------- 시작 ---------- */
 reset();
 run({
+  phone:true,
   lesson:'u4-9',main:$('#gm'),titles:['화학빙고'],prefix:'cb-',
   done:()=>true,
   collect:()=>[{k:'cb_w',l:'빙고 성공 횟수',v:REC.w?String(REC.w):''},{k:'cb_c',l:'가장 빨리 빙고한 부른 횟수',v:REC.c?String(REC.c):''}],

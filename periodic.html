@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="class.css">
+<link rel="stylesheet" href="game-phone.css">
 <style>
 /* 4단원 정리 놀이: 주기율표(원자 번호 1~20)에서 원소의 주소(몇 주기 몇 족)를 읽고 찾는다
    교과서 142~148쪽(비상교육 중학교 과학 2), 지도서: 주기율표를 외우게 하지 않는다 → 표는 늘 보이게 둔다 */
@@ -183,7 +184,8 @@ body{background:#e8fbf7;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 </div><p style="margin:12px 0 0;font-weight:700;color:#5b7d77">주기율표는 외우지 않아도 돼요. 늘 화면에 있으니 <b style="color:#173b36">보고 찾으면</b> 돼요.<br>칸 위의 작은 숫자는 <b style="color:#173b36">원자 번호 = 양성자 수</b>예요.</p><button id="howgo">알겠어요!</button></div></div>
 <canvas id="fx" class="celebrate"></canvas>
 <script type="module">
-import { run } from "./core.js";
+import { run, phoneSize } from "./core.js";
+if(phoneSize())document.documentElement.classList.add('sc-phone'); // 휴대폰 배치: game-phone.css
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -467,6 +469,7 @@ window.__pt={EL,CLUES,FRIENDS,OX,G,answer,start,deck};
 /* ---------- 시작 ---------- */
 home();how(true);
 run({
+  phone:true,
   lesson:'u4-8',main:$('#gm'),titles:['원소주소찾기: 주기율표'],prefix:'pt-',
   done:()=>true,
   collect:()=>[{k:'pt_s',l:'60초 도전 최고 점수',v:REC.s?String(REC.s):''},{k:'pt_n',l:'60초 도전 최고 맞힌 개수',v:REC.s?String(REC.n):''},{k:'pt_st',l:'끝낸 단계 (3단계 중)',v:REC.st?String(REC.st):''}],

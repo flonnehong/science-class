@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="class.css">
+<link rel="stylesheet" href="game-phone.css">
 <style>
 /* 3단원 정리 놀이: 평면거울을 돌려 레이저 빛을 보석과 눈에 보낸다 (반사 법칙: 입사각 = 반사각) */
 :root{color-scheme:light;--ink:#1d2350;--soft:#5d6699;--line:#cfdcff;--blue:#3a6fd8;--sky:#7fb2ff;--pink:#ff4f8b;--mint:#11a27a;--coral:#ff6b5e}
@@ -112,7 +113,8 @@ body{background:#eef4ff;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 <canvas id="fx" class="celebrate"></canvas>
 
 <script type="module">
-import { run } from "./core.js";
+import { run, phoneSize } from "./core.js";
+if(phoneSize())document.documentElement.classList.add('sc-phone'); // 휴대폰 배치: game-phone.css
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -253,7 +255,14 @@ function arcPath(x,y,r,a1,a2){ // a1→a2 짧은 쪽 호
   const p1=[x+r*Math.cos(rad(a1)),y+r*Math.sin(rad(a1))],p2=[x+r*Math.cos(rad(a2)),y+r*Math.sin(rad(a2))];
   return `M${f1(p1[0])} ${f1(p1[1])}A${r} ${r} 0 0 1 ${f1(p2[0])} ${f1(p2[1])}`;
 }
-function pill(x,y,t,c){const w=t.length*13+14;return `<g transform="translate(${f1(x)} ${f1(y)})"><rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="#fff" stroke="${c}" stroke-width="2"/><text y="5.5" text-anchor="middle" font-size="16" font-weight="900" fill="${c}">${t}</text></g>`}
+function pill(x,y,t,c,w=t.length*13+14){const k=labelK();return `<g transform="translate(${f1(x)} ${f1(y)})${k>1?` scale(${k.toFixed(2)})`:''}"><rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="#fff" stroke="${c}" stroke-width="2"/><text y="5.5" text-anchor="middle" font-size="16" font-weight="900" fill="${c}">${t}</text></g>`}
+/* 휴대폰: 판에서 쓰는 곳만 크게 보여 주고, 각도 이름표를 키운다 */
+const isPhone=()=>document.documentElement.classList.contains('sc-phone');let VB=[0,0,BW,BH];
+function viewOf(L){if(!isPhone())return [0,0,BW,BH];const P=[[L.src.x,L.src.y,30],...L.mirrors.map(m=>[m.x,m.y,56]),...L.tg.map(g=>[g.x,g.y,44])];
+  let x0=Math.max(0,Math.min(...P.map(p=>p[0]-p[2]))),x1=Math.min(BW,Math.max(...P.map(p=>p[0]+p[2]))),y0=Math.max(0,Math.min(...P.map(p=>p[1]-p[2]))),y1=Math.min(BH,Math.max(...P.map(p=>p[1]+p[2])));
+  const w=Math.max(x1-x0,440),h=Math.max(y1-y0,w*.62);x0=Math.max(0,Math.min(BW-w,(x0+x1-w)/2));y0=Math.max(0,Math.min(BH-h,(y0+y1-h)/2));return [x0,y0,w,Math.min(h,BH)].map(Math.round)}
+const labelK=()=>isPhone()?Math.max(1,VB[2]*14.5/16/Math.max(280,Math.min(innerWidth,640)-24)):1;
+addEventListener('resize',()=>setTimeout(()=>{if(!drag)draw()},300)); // core.js 가 sc-phone 을 바꾼 다음에 다시 그린다
 function gemSvg(g,on){
   const s=on?`<g class="spark"><path d="M18-26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/><path d="M-22-8l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#ffe7f0"/></g>`:'';
   return `<g transform="translate(${g.x} ${g.y})">${on?'<circle r="26" fill="#ff8fd0" opacity=".35" filter="url(#glow)"/>':''}<path d="M-16-6L-8-16H8L16-6L0 18Z" fill="${on?'url(#gemOn)':'#3c4675'}" stroke="${on?'#fff':'#7883b8'}" stroke-width="2" stroke-linejoin="round"/><path d="M-16-6H16M-8-16L-4-6L0 18L4-6L8-16" fill="none" stroke="${on?'#fff8':'#7883b866'}" stroke-width="1.5"/>${s}</g>`;
@@ -276,23 +285,26 @@ function mirrorSvg(m,i){
     <circle r="4.5" fill="${m.fix?'#8b93b8':'#ffd23f'}" stroke="#141a3d" stroke-width="1.5"/>
     ${m.fix?'':'<circle class="mhit" r="44" fill="transparent"/>'}</g>`;
 }
-function angSvg(h){
+let PILLS=[];
+function angSvg(h,one){
   let s='';
     const na=md(Math.atan2(h.n.y,h.n.x)*180/Math.PI),ia=md(h.a+180),R=34;
     s+=`<path d="M${f1(h.x)} ${f1(h.y)}l${f1(h.n.x*86)} ${f1(h.n.y*86)}" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" opacity=".9"/>
       <path d="${arcPath(h.x,h.y,R,ia,na)}" fill="none" stroke="#7fe0ff" stroke-width="3"/><path d="${arcPath(h.x,h.y,R+7,na,h.na)}" fill="none" stroke="#ffd23f" stroke-width="3"/>`;
     const mid=(a,b)=>{let dd=md(b-a);if(dd>180)dd-=360;return a+dd/2};
     // 이름표는 각의 가운데 방향에 두고, 겹치면 법선에서 양쪽으로 벌린다
-    const bi=mid(ia,na),br=mid(na,h.na),LR=88,tx=-h.n.y,ty=h.n.x;
+    const bi=mid(ia,na),br=mid(na,h.na),LK=labelK(),LR=88*(LK>1?1.15:1),tx=-h.n.y,ty=h.n.x;
     const A={x:h.x+LR*Math.cos(rad(bi)),y:h.y+LR*Math.sin(rad(bi))},B={x:h.x+LR*Math.cos(rad(br)),y:h.y+LR*Math.sin(rad(br))};
-    const sa=Math.sign((A.x-h.x)*tx+(A.y-h.y)*ty)||1,PW=126,PH=30;
-    for(let k=0;k<40&&Math.abs(A.x-B.x)<PW&&Math.abs(A.y-B.y)<PH;k++){A.x+=tx*sa*3;A.y+=ty*sa*3;B.x-=tx*sa*3;B.y-=ty*sa*3}
-    const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));[A,B].forEach(P=>{P.x=cl(P.x,70,BW-70);P.y=cl(P.y,18,BH-18)});
+    const sa=Math.sign((A.x-h.x)*tx+(A.y-h.y)*ty)||1,PW=126*LK*(LK>1?.9:1),PH=30*LK;
+    for(let k=0;k<(LK>1?70:40)&&Math.abs(A.x-B.x)<PW&&Math.abs(A.y-B.y)<PH;k++){A.x+=tx*sa*3;A.y+=ty*sa*3;B.x-=tx*sa*3;B.y-=ty*sa*3}
+    const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));[A,B].forEach(P=>{P.x=cl(P.x,VB[0]+70*(LK>1?LK*.9:1),VB[0]+VB[2]-70*(LK>1?LK*.9:1));P.y=cl(P.y,VB[1]+18*LK,VB[1]+VB[3]-18*LK)});
+    if(one){const d=66+24*LK*Math.abs(h.n.x)*1.6,P={x:cl(h.x+h.n.x*d,VB[0]+46*LK,VB[0]+VB[2]-46*LK),y:cl(h.y+h.n.y*d,VB[1]+18*LK,VB[1]+VB[3]-18*LK)};for(let k=0;k<12&&PILLS.some(q=>Math.abs(q.x-P.x)<88*LK&&Math.abs(q.y-P.y)<28*LK);k++)P.y-=6*LK;PILLS.push(P);return `<g pointer-events="none">${s}${pill(P.x,P.y,`${h.inc}°=${h.inc}°`,'#1b8fc4',84)}</g>`} // 휴대폰에서 반사가 둘 이상이면 이름표를 하나로
     s+=pill(A.x,A.y,`입사각 ${h.inc}°`,'#1b8fc4')+pill(B.x,B.y,`반사각 ${h.inc}°`,'#c98a00');
+  s=`<g pointer-events="none">${s}</g>`; // 각도 표시가 거울 누르기를 가로막지 않게
   return s;
 }
 function draw(){
-  const L=LV[G.lv],t=trace(L,G.rot);
+  const L=LV[G.lv],t=trace(L,G.rot);VB=viewOf(L);$('#board').setAttribute('viewBox',VB.join(' '));
   let s=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
     <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9e4ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#a9cdf5"/></linearGradient>
     <linearGradient id="gemOn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3d9"/><stop offset=".5" stop-color="#ff4f8b"/><stop offset="1" stop-color="#b28bff"/></linearGradient>
@@ -310,7 +322,7 @@ function draw(){
   if(t.end==='back'||t.end==='wall')s+=`<g transform="translate(${f1(e[2])} ${f1(e[3])})"><circle r="9" fill="#ffd23f" opacity=".7" filter="url(#glow)"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/></g>`;
   L.mirrors.forEach((m,i)=>{s+=mirrorSvg(m,i)});
   // 법선과 입사각·반사각: 성공하면 빛이 반사된 모든 거울, 아니면 고른 거울(없으면 첫 반사)
-  if(G.won)t.hits.filter(h=>!h.back).forEach(h=>{s+=angSvg(h)});
+  if(G.won){PILLS=[];const H=t.hits.filter(h=>!h.back);H.forEach(h=>{s+=angSvg(h,isPhone()&&H.length>1)})}
   else if(G.ang){
     const h=t.hits.find(h=>h.i===G.sel&&!h.back)||(G.sel<0?t.hits.find(h=>!h.back):null);
     if(h)s+=angSvg(h);
@@ -392,6 +404,7 @@ $('#hint').onclick=()=>{
 /* ---------- 시작 ---------- */
 load(0);
 run({
+  phone:true,
   lesson:'u3-8',main:$('#gm'),titles:['레이저 거울 퍼즐'],prefix:'laser-',
   done:()=>true,
   collect:()=>[{k:'laser_s',l:'모은 별 (36개 중)',v:total()?String(total()):''},{k:'laser_n',l:'깬 단계 수 (12단계 중)',v:REC.best.some(v=>v)?String(REC.best.filter(v=>v).length):''},{k:'laser_p',l:'단계별 별',v:REC.best.some(v=>v)?REC.best.join(''):''}],

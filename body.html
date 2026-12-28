@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="class.css">
+<link rel="stylesheet" href="game-phone.css">
 <style>
 /* 6단원 정리 놀이: 왼쪽 기관계 / 가운데 인체 / 오른쪽 기관 스티커. 기관계별로 기관 스티커를 인체의 제자리에 붙인다 */
 :root{color-scheme:light;--ink:#3b1236;--soft:#86557c;--line:#f3d3c2;--pinkd:#d92d6f;--mint:#11a27a;--coral:#ff6b5e}
@@ -98,7 +99,9 @@ body{background:#fff3e8;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 <canvas id="fx" class="celebrate"></canvas>
 
 <script type="module">
-import { run } from "./core.js";
+import { run, phoneSize } from "./core.js";
+if(phoneSize())document.documentElement.classList.add('sc-phone'); // 휴대폰 배치: game-phone.css
+const PHONE=()=>document.documentElement.classList.contains('sc-phone');addEventListener('resize',()=>setTimeout(()=>{if(!drag)draw()},300));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -219,7 +222,7 @@ function newRun(){
   Object.assign(G,{act:'dig',placed:new Set(),miss:0,t0:0,sel:null});clearInterval(G.tick);G.tick=0;
   SYS.forEach(s=>{const others=shuf(O.filter(o=>o.sys!==s.k)).slice(0,2);G.sheet[s.k]=shuf([...of(s.k),...others]).map(o=>o.id)});
   $('#tm').textContent=0;$('#ms').textContent=0;draw();
-  say(`<span>오늘은 몸속 탐험이야! 왼쪽에서 기관계를 고르고</span><span class="call">오른쪽 스티커를 <b>제자리</b>에 붙여 줘.</span>`);
+  say(`<span>오늘은 몸속 탐험이야! ${PHONE()?'위':'왼쪽'}에서 기관계를 고르고</span><span class="call">오른쪽 스티커를 <b>제자리</b>에 붙여 줘.</span>`);
 }
 const done=k=>of(k).every(o=>G.placed.has(o.id));
 
@@ -261,8 +264,8 @@ function draw(){
   const placed=O.filter(o=>G.placed.has(o.id)).sort((a,b)=>(a.sys===act)-(b.sys===act)||a.z-b.z);
   const g=placed.map(o=>`<g transform="translate(${o.x} ${o.y})" opacity="${o.sys===act?1:.28}">${o.a}</g>`).join('');
   const slots=of(act).filter(o=>!G.placed.has(o.id)).map(o=>`<circle class="slot" data-id="${o.id}" cx="${o.sx??o.x}" cy="${o.sy??o.y}" r="13" fill="${S.c}33" stroke="${S.c}" stroke-width="2.5" stroke-dasharray="4 3"/>`).join('');
-  const tags=of(act).filter(o=>G.placed.has(o.id)).map(o=>{const sx=o.sx??o.x,sy=o.sy??o.y,lx=o.side==='l'?-6:306,w=o.n.length*13+14,bx=o.side==='l'?lx:lx-w;
-    return `<path d="M${sx} ${sy}L${o.side==='l'?bx+w:bx} ${sy}" stroke="${S.c}" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="${sx}" cy="${sy}" r="2.5" fill="${S.c}"/><rect x="${bx}" y="${sy-11}" width="${w}" height="22" rx="11" fill="#fff" stroke="${S.c}" stroke-width="2"/><text x="${bx+w/2}" y="${sy+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#3b1236" font-family="Noto Sans KR,sans-serif">${o.n}</text>`}).join('');
+  const tags=of(act).filter(o=>G.placed.has(o.id)).map(o=>{const sx=o.sx??o.x,sy=o.sy??o.y,lx=o.side==='l'?-6:306,FS=PHONE()?22:13,HH=PHONE()?17:11,w=o.n.length*FS+14,bx=o.side==='l'?lx:lx-w;
+    return `<path d="M${sx} ${sy}L${o.side==='l'?bx+w:bx} ${sy}" stroke="${S.c}" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="${sx}" cy="${sy}" r="2.5" fill="${S.c}"/><rect x="${bx}" y="${sy-HH}" width="${w}" height="${HH*2}" rx="${HH}" fill="#fff" stroke="${S.c}" stroke-width="2"/><text x="${bx+w/2}" y="${sy+FS*.37}" text-anchor="middle" font-size="${FS}" font-weight="900" fill="#3b1236" font-family="Noto Sans KR,sans-serif">${o.n}</text>`}).join('');
   $('#body').innerHTML=bodyBase()+g+slots+tags;
   // 왼쪽 기관계
   $('#systems').innerHTML=SYS.map(s=>`<button class="sys${done(s.k)?' done':''}" style="--c:${s.c}" data-k="${s.k}" aria-pressed="${s.k===act}"><span class="dot"></span><b>${s.n}</b><i>${of(s.k).filter(o=>G.placed.has(o.id)).length}/${of(s.k).length}</i><small>${s.f}</small></button>`).join('');
@@ -320,6 +323,7 @@ $('#reset').onclick=()=>{SFX.tap();newRun()};
 
 newRun();
 run({
+  phone:true,
   lesson:'u6-10',main:$('#gm'),titles:['기관계 스티커북'],prefix:'body-',
   done:()=>true,
   collect:()=>[{k:'body_t',l:'인체 완성 최단 시간(초)',v:REC.t?String(REC.t):''},{k:'body_m',l:'완성할 때 가장 적은 실수',v:REC.m===null?'':String(REC.m)},{k:'body_n',l:'인체 완성 횟수',v:REC.n?String(REC.n):''}],

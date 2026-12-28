@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="class.css">
+<link rel="stylesheet" href="game-phone.css">
 <style>
 /* 2·3단원 정리 놀이: 방 6개의 자물쇠를 풀어 비밀번호 6자리를 모아 탈출한다 */
 :root{color-scheme:light;--ink:#2a2140;--soft:#6f668c;--line:#e2dcf3;--pink:#e8577f;--mint:#11a27a;--coral:#ff6b5e;--u2:#c48a2c;--u3:#3f7fe0}
@@ -149,7 +150,8 @@ body{background:#f3f0fb;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 </div><p style="margin:12px 0 0;font-weight:700;color:#6f668c">힌트를 쓰면 시간이 30초 더해져요. 빨리 탈출할수록 좋아요.</p><button id="howgo">알겠어요!</button></div></div>
 <canvas id="fx" class="celebrate"></canvas>
 <script type="module">
-import { run } from "./core.js";
+import { run, phoneSize } from "./core.js";
+if(phoneSize())document.documentElement.classList.add('sc-phone'); // 휴대폰 배치: game-phone.css
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
@@ -239,7 +241,8 @@ const REC={t:0,h:0};
 const changed=()=>dispatchEvent(new Event('sc-change'));
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function inv(){$('#digits').innerHTML=ROOMS.map((_,i)=>G.got[i]?`<span>${G.code[i]}</span>`:'<span class="e">?</span>').join('');$('#hn').textContent=G.hints;$('#tm').textContent=fmt(G.sec)}
-function show(v){['start','map','room'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#mapbtn').disabled=v!=='room'||G.won}
+const phoneSee=q=>{if(document.documentElement.classList.contains('sc-phone'))setTimeout(()=>{const e=$(q);if(e)e.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})},60)},phoneTop=()=>{if(document.documentElement.classList.contains('sc-phone')){const s=$('.sc-stage');if(s)s.scrollTop=0}}; // 휴대폰: 결과가 보이게 밀기 / 새 화면은 맨 위부터
+function show(v){phoneTop();['start','map','room'].forEach(k=>$('#v-'+k).hidden=k!==v);$('#mapbtn').disabled=v!=='room'||G.won}
 function bestLine(){$('#bestline').innerHTML=REC.t?`내 최고 기록: <b style="color:#e8577f">${fmt(REC.t)}</b> (힌트 ${REC.h}개)`:''}
 function start(){
   G.code=ROOMS.map(()=>rnd(10));G.got=ROOMS.map(()=>false);G.hints=0;G.used=ROOMS.map(()=>false);G.sec=0;G.on=true;G.won=false;G.cur=-1;
@@ -263,13 +266,13 @@ function room(i){
 function solved(i){
   G.got[i]=true;inv();SFX.win();rain(60);
   const p=$('#puz');p.insertAdjacentHTML('beforeend',`<p class="msg yes" style="font-size:20px">🔓 자물쇠가 열렸어요! 방 ${i+1}의 숫자는 <b style="font:400 36px Jua,sans-serif;color:#e8577f">${G.code[i]}</b></p><div class="chk"><button class="go" id="back">문 목록으로</button></div>`);
-  $('#hintb').hidden=true;$('#back').onclick=()=>{SFX.tap();map()};
+  $('#hintb').hidden=true;phoneSee('#back');$('#back').onclick=()=>{SFX.tap();map()};
   const n=G.got.filter(Boolean).length;
   say(n<ROOMS.length?`<span class="ok">${pick(['잘했어!','대단해!','풀었다!'])}</span><span class="call">숫자 ${n}개를 모았어. 남은 방은 ${ROOMS.length-n}개!</span>`:`<span class="ok">숫자 6개를 다 모았어!</span><span class="call">이제 <b>마지막 문</b>으로 가자!</span>`,'joy');
 }
 function finalDoor(){
   G.cur=6;show('room');const v=$('#v-room');
-  v.innerHTML=`<div class="rhead"><span class="tag" style="background:#2a2140">마지막 문</span><h2>🚪 비밀번호를 넣어요</h2></div><p class="story">방 1부터 방 6까지 <b>방 번호 순서대로</b> 숫자를 넣어요. 왼쪽 위 ‘모은 비밀번호’를 보세요.</p><div class="pad" id="pad">${ROOMS.map((_,i)=>`<input inputmode="numeric" maxlength="1" aria-label="방 ${i+1}의 숫자">`).join('')}</div><p class="msg" id="fmsg"></p><div class="chk"><button class="okb" id="open">문 열기</button></div>`;
+  v.innerHTML=`<div class="rhead"><span class="tag" style="background:#2a2140">마지막 문</span><h2>🚪 비밀번호를 넣어요</h2></div><p class="story">방 1부터 방 6까지 <b>방 번호 순서대로</b> 숫자를 넣어요. ${phoneSize()?'위쪽':'왼쪽 위'} ‘모은 비밀번호’를 보세요.</p><div class="pad" id="pad">${ROOMS.map((_,i)=>`<input inputmode="numeric" maxlength="1" aria-label="방 ${i+1}의 숫자">`).join('')}</div><p class="msg" id="fmsg"></p><div class="chk"><button class="okb" id="open">문 열기</button></div>`;
   const ins=[...v.querySelectorAll('#pad input')];
   ins.forEach((x,i)=>{x.oninput=()=>{x.value=x.value.replace(/\D/g,'').slice(-1);if(x.value&&ins[i+1])ins[i+1].focus()};x.onkeydown=e=>{if(e.key==='Backspace'&&!x.value&&ins[i-1])ins[i-1].focus();if(e.key==='Enter')$('#open').click()}});
   ins[0].focus();
@@ -377,6 +380,7 @@ window.__esc={G,ROOMS,start,room,finalDoor};
 show('start');inv();bestLine();how(true);
 say(`<span>나는 <b>몽이</b>야!</span><span class="call">보석이 사라졌어. 같이 방을 탈출하자!</span>`);
 run({
+  phone:true,
   lesson:'u3-9',main:$('#gm'),titles:['과학 방탈출'],prefix:'esc-',
   done:()=>true,
   collect:()=>[{k:'esc_t',l:'최단 탈출 기록(초, 힌트 1개당 +30초)',v:REC.t?String(REC.t):''},{k:'esc_h',l:'그때 쓴 힌트 수',v:REC.t?String(REC.h):''}],

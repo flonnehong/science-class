@@ -1,0 +1,202 @@
+/* 게임 화면(rock, laser, escape, castle, game, body, periodic, chembingo)의 휴대폰 배치 (2026-12-28)
+   core.js 의 phone:true 일 때만 켜지는 html.sc-phone 에만 적용된다. 컴퓨터 화면은 바뀌지 않는다.
+   원칙: 글자를 줄이지 않는다(본문 16px 이상), 말풍선은 위에 붙여 두고, 놀이판을 먼저, 도움 단추는 맨 아래 */
+/* 한 단계짜리 놀이는 아래 단계 번호 줄을 없애 자리를 넓힌다 */
+.sc-phone:not(:has(.sc-steps button:nth-child(2))) .sc-stage{bottom:62px}
+.sc-phone:not(:has(.sc-steps button:nth-child(2))) .sc-steps{display:none}
+.sc-phone:not(:has(.sc-steps button:nth-child(2))) .sc-foot{height:62px;grid-template-rows:52px}
+.sc-phone:not(:has(.sc-steps button:nth-child(2))) :is(.sc-foot>.sc-nav:not(.main),.sc-stay){grid-area:1/1/2/2}
+.sc-phone:not(:has(.sc-steps button:nth-child(2))) .sc-nav.main{grid-area:1/3/2/4}
+.sc-phone:not(:has(.sc-steps button:nth-child(2))) .sc-msg{grid-area:1/2/2/3}
+/* 더 있다는 표시가 놀이판을 가리지 않게: 한 단계 놀이는 아래 줄 가운데, 여러 단계 놀이는 오른쪽 아래 작은 화살표 */
+.sc-phone .sc-more{left:auto;right:10px;bottom:112px;transform:none;width:44px;height:44px;padding:0;font-size:0}.sc-phone .sc-more::before{content:"↓";font-size:22px}
+.sc-phone:not(:has(.sc-steps button:nth-child(2))) .sc-more{left:calc(50% - 14px);right:auto;bottom:10px;transform:translateX(-50%);z-index:51;width:auto;height:42px;padding:0 13px;font-size:15px;box-shadow:none}.sc-phone:not(:has(.sc-steps button:nth-child(2))) .sc-more::before{content:none}
+
+/* 함께 쓰는 틀 */
+.sc-phone #gm>section{font-size:17px;padding:0 8px 52px!important}
+.sc-phone #gm>section>div{max-width:640px;margin:0 auto}
+.sc-phone :is(#s-rock .rw,#s-pt .rw,#s-esc .rw,#s-laser .lw,.gw){display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.sc-phone :is(#s-rock,#s-pt,#s-esc,#s-laser,#s-body) .side,.sc-phone .hslot{display:contents}
+.sc-phone .host{position:sticky;top:0;z-index:15;order:0;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:12px;padding:6px 0;background:var(--pg)}
+.sc-phone .host .ch{width:54px;flex:none}
+.sc-phone .host .bubble{flex:1;width:auto;min-height:3.6em;font-size:16px;line-height:1.35;padding:7px 11px;border-radius:16px;display:flex;flex-direction:column;justify-content:center}
+.sc-phone .host .bubble::before{left:-10px;top:50%;transform:translateY(-50%) rotate(-45deg)}
+.sc-phone .host .bubble .call{margin-top:1px}
+.sc-phone #gm .btn{font-size:16px;min-height:44px;padding:6px 14px}
+.sc-phone .row{gap:8px}
+.sc-phone :is(#s-rock,#s-pt,#s-esc,#s-laser) .side>.row{order:9;justify-content:center;margin-top:8px}
+.sc-phone :is(#s-rock,#s-pt) .stats{order:3;gap:6px}
+.sc-phone :is(#s-rock,#s-pt) .stats span{font-size:15px;padding:2px 0;display:flex;align-items:center;justify-content:center;gap:7px}
+.sc-phone :is(#s-rock,#s-pt) .stats b{font-size:21px}
+.sc-phone :is(#s-rock,#s-pt) .rw:has(#home:not([hidden])) .stats{display:none}
+.sc-phone :is(.mainw,.home,.result){order:2}
+.sc-phone .home{padding:18px 12px}.sc-phone .home h2{font-size:32px;line-height:1.15}
+.sc-phone .modes{grid-template-columns:1fr}
+.sc-phone #gm .mode small{font-size:16px;line-height:1.4}
+.sc-phone .mainw{gap:8px}.sc-phone .bar .tag{padding:2px 10px}
+.sc-phone .hint{font-size:16px}
+.sc-phone .miss div{font-size:16px;line-height:1.45}
+.sc-phone .result .row .go{padding:10px 20px}
+
+.sc-phone #board{outline:none}.sc-phone .why,.sc-phone #back{scroll-margin-bottom:16px}
+
+/* 놀이 방법·축하 창 */
+.sc-phone :is(#how,#party,#win){padding:12px;overflow:auto}
+.sc-phone .hbox{padding:16px 14px;font-size:16px;max-height:none}.sc-phone .hbox ol{font-size:17px}
+.sc-phone .hsteps{grid-template-columns:1fr;gap:8px}
+.sc-phone .hstep{flex-direction:row;text-align:left;font-size:16px;gap:10px}
+.sc-phone .hstep svg{width:104px;height:auto;flex:none}.sc-phone .hstep i{flex:none;width:36px;height:36px;font-size:22px}.sc-phone .hstep .e{width:44px;flex:none;text-align:center;font-size:34px}
+.sc-phone .pbox{padding:22px 16px}.sc-phone .ptitle{font-size:44px}.sc-phone .psub{font-size:17px}
+
+/* 암석 분류 상자 */
+.sc-phone:has(#s-rock){--pg:#fbf3e8}
+.sc-phone #s-rock .deck{min-height:178px}
+.sc-phone #s-rock .card{padding:8px 12px 10px;gap:3px}.sc-phone #s-rock .card .pic{height:68px}.sc-phone #s-rock .card .nm{font-size:29px}
+.sc-phone #s-rock .card .tip{display:none}.sc-phone #s-rock .hint{order:5}
+.sc-phone #s-rock .boxes{gap:6px}
+.sc-phone #gm .box{min-height:130px;padding:10px 3px 6px;border-radius:18px 18px 22px 22px}.sc-phone #gm .box .num{display:none}
+.sc-phone #gm .box b{font-size:26px;margin-top:8px}.sc-phone #gm .box .key{font-size:15px;line-height:1.3;word-break:keep-all;letter-spacing:-.5px}
+
+/* 레이저 거울 퍼즐: 판 → 돌리기 단추 → 단계 고르기 */
+.sc-phone:has(#s-laser){--pg:#eef4ff}
+.sc-phone #s-laser .lvcard{order:1;padding:5px 12px 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.sc-phone #s-laser .lvcard b{font-size:21px}.sc-phone #s-laser .lvcard small{font-size:16px}
+.sc-phone #s-laser .mainw{display:contents}
+.sc-phone #s-laser .boardw{order:2;padding:3px;border-radius:18px}.sc-phone #board{max-height:none}
+.sc-phone #s-laser .turn{order:3}.sc-phone #s-laser .done{order:3;padding:10px}
+.sc-phone #s-laser .lw:has(#done:not([hidden])) .lvcard{display:none}
+.sc-phone #s-laser .done small{font-size:16px}.sc-phone #gm .again{font-size:16px;min-height:44px}
+.sc-phone #gm .tb{min-height:52px;font-size:23px}
+.sc-phone #s-laser .stats{order:4}.sc-phone #s-laser .side>.row{order:5;margin:0}
+.sc-phone #s-laser .how{order:6;display:block;font-size:16px;text-align:center}
+.sc-phone #s-laser .lvs{order:7;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sc-phone #gm .lv{min-height:48px}.sc-phone #gm .lv b{font-size:21px}.sc-phone #gm .lv i{font-size:14px}
+
+/* 과학 방탈출 */
+.sc-phone:has(#s-esc){--pg:#f3f0fb}
+.sc-phone #s-esc .inv{order:1;display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:14px}
+.sc-phone #s-esc .inv small{font-size:15px;line-height:1.2;width:6.4em;text-align:left;flex:none;word-break:keep-all}.sc-phone #s-esc .digits{flex:1;margin:0}
+.sc-phone #s-esc .stats{order:1;justify-content:center;gap:28px}
+.sc-phone #s-esc .rw>div:not(.side){order:2}
+.sc-phone #s-esc .card0{padding:14px 12px;border-radius:20px}.sc-phone #s-esc .card0 h2{font-size:29px;line-height:1.2}
+.sc-phone #s-esc .doors{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sc-phone #s-esc .door small{font-size:16px!important}
+.sc-phone #gm .final{font-size:23px;padding:12px 8px}
+.sc-phone #s-esc .rhead{gap:4px 10px}.sc-phone .rhead .tag{font-size:16px}.sc-phone #s-esc .rhead h2{font-size:26px;white-space:nowrap}
+.sc-phone #s-esc .rw:has(#v-room:not([hidden])):not(:has(#pad)) .inv{display:none}
+.sc-phone #s-esc .item{padding:8px}.sc-phone #s-esc .item>b{font-size:18px;min-width:0;width:auto;flex:1}.sc-phone #s-esc .item .opts{flex-basis:100%}
+.sc-phone #gm #s-esc .op{font-size:16px;min-height:44px;padding:5px 13px}
+.sc-phone #gm #s-esc .mc{font-size:17px;padding:11px 12px}.sc-phone #s-esc .multi{grid-template-columns:1fr}
+.sc-phone #s-esc .svgbox{margin:0 -4px;padding:3px}.sc-phone #s-esc .svgbox svg text{font-size:18px}.sc-phone #s-esc .svgbox svg text[font-size="34"]{font-size:34px}.sc-phone #msvg text:first-of-type{transform:translateX(10px)}
+.sc-phone #s-esc .puz small{font-size:16px}
+.sc-phone #gm #s-esc .lt{font-size:17px;padding:6px 14px}
+.sc-phone #s-esc .waves{grid-template-columns:1fr}.sc-phone #s-esc .wv{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:6px;align-items:center}.sc-phone #s-esc .wv svg{height:56px}.sc-phone #gm #s-esc .wv .btn{padding:6px 10px}
+.sc-phone #s-esc .pad{gap:5px}.sc-phone #s-esc .pad input{padding:6px 0}
+
+/* 공포의 성 방탈출 */
+.sc-phone #s-cas .rw{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.sc-phone #s-cas .rw .side{position:sticky;top:0;z-index:15;display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 10px;align-items:center;background:#241030;border-radius:0 0 14px 14px;padding:6px 8px}
+.sc-phone #s-cas .rw.solo .side{display:none}
+.sc-phone #s-cas .ch{width:60px;margin:0}
+.sc-phone #s-cas .rw .bubble{font-size:16px;line-height:1.35;min-height:3.4em;padding:6px 10px}
+.sc-phone #s-cas .side>:is(.inv,.stats,.row){grid-column:1/-1}
+.sc-phone #s-cas .inv{display:flex;align-items:center;gap:10px;padding:4px 10px}.sc-phone #s-cas .inv small{font-size:16px;flex:none}.sc-phone #s-cas .digits{flex:1;margin:0}.sc-phone #s-cas .digits span{font-size:21px}
+.sc-phone #s-cas .stats{font-size:16px}
+.sc-phone #s-cas .rw.play :is(.inv,.row){display:none}
+.sc-phone #s-cas .open{grid-template-columns:minmax(0,1fr);gap:6px;padding:0 4px}.sc-phone #s-cas .open h1{font-size:80px}.sc-phone #s-cas .open .big{width:150px;margin:0 auto;order:-1}.sc-phone #s-cas .open p{font-size:17px}
+.sc-phone #s-cas .open .sub{font-size:18px}
+.sc-phone #s-cas .doors{grid-template-columns:1fr 1fr;gap:10px}.sc-phone #gm #s-cas .door{min-height:236px;padding:26px 8px 10px}.sc-phone #s-cas .door svg{width:66px;height:66px}
+.sc-phone #s-cas .door b{font-size:18px}.sc-phone #s-cas .door small{font-size:16px;min-height:0;line-height:1.35;flex:1}.sc-phone #s-cas .door i{font-size:16px}
+.sc-phone #s-cas .paper{padding:12px;gap:10px}.sc-phone #s-cas h2.disp{font-size:38px}.sc-phone #s-cas .rhead{gap:0 10px}
+.sc-phone #s-cas .rhead .goal{font-size:16px;order:3;flex-basis:100%}.sc-phone #s-cas .tale{font-size:16px}.sc-phone #s-cas .ask{font-size:19px}
+.sc-phone #s-cas .multi{grid-template-columns:1fr 1fr;gap:8px}.sc-phone #s-cas .multi.one{grid-template-columns:1fr}.sc-phone #gm #s-cas .mc{font-size:17px;padding:9px 10px;line-height:1.35}
+.sc-phone #s-cas .item{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px}.sc-phone #s-cas .item>b{font-size:17px;line-height:1.4}.sc-phone #s-cas .item .op{flex:1}
+.sc-phone #gm #s-cas .op{font-size:17px;padding:5px 6px;min-height:46px}
+.sc-phone #s-cas .graves{grid-template-columns:1fr;gap:9px}.sc-phone #s-cas .graves .item{min-height:0;padding:18px 14px 10px;border-radius:40px 40px 6px 6px;align-items:stretch}.sc-phone #s-cas .graves .item>b{font-size:17px}
+.sc-phone #s-cas .pair{grid-template-columns:minmax(0,1fr);gap:9px}.sc-phone #s-cas .fig svg{max-height:none}
+.sc-phone #s-cas .three{grid-template-columns:1fr 1fr;gap:8px}.sc-phone #s-cas .three>:nth-child(3):last-child{grid-column:1/-1;width:calc(50% - 4px);justify-self:center}
+.sc-phone #s-cas .three svg text{font-size:22px}.sc-phone #s-cas .three svg{overflow:visible}
+.sc-phone #gm #s-cas .pc{font-size:16px;padding:5px;line-height:1.35}
+.sc-phone #s-cas .slots{font-size:17px;padding:8px 12px}.sc-phone #gm #s-cas .sl{min-width:104px}
+.sc-phone #gm #s-cas .hintb{font-size:17px}.sc-phone #s-cas .why{flex-direction:column;align-items:stretch;gap:10px}.sc-phone #gm #s-cas .why .go{align-self:center}
+.sc-phone #s-cas .lab{gap:8px}.sc-phone #s-cas .lab input{height:40px}
+.sc-phone #s-cas .dials{gap:8px}.sc-phone #s-cas .dial{font-size:17px}.sc-phone #s-cas .dial span,.sc-phone #gm #s-cas .dial button{width:70px}
+.sc-phone #s-cas .wingrid{grid-template-columns:minmax(0,1fr);gap:8px;text-align:center}.sc-phone #s-cas .wingrid svg{max-height:170px}.sc-phone #s-cas .recap{font-size:16px}
+
+/* 아토의 원소 놀이터 */
+.sc-phone:has(.gw){--pg:#ffe6ef}
+.sc-phone .gw .gbody{gap:10px}.sc-phone .gw .hslot~*{order:2}
+.sc-phone .gw .host .bubble{flex-basis:0}.sc-phone .gw .bubble b{font-size:1.25em}
+.sc-phone .gw .hslot .snd{display:none}
+.sc-phone .gt{font-size:27px}.sc-phone .gw .bar{gap:8px}
+.sc-phone #gm .seg button{font-size:16px;min-height:42px}
+.sc-phone .cgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.sc-phone #gm .fc.seen:not(.open)::after{font-size:15px}
+.sc-phone #gm .fc .fn{font-size:16px;letter-spacing:-.5px}
+.sc-phone .gw .board{max-width:none;gap:7px}
+.sc-phone .gw .qcard{padding:14px 12px;min-height:132px}.sc-phone .gw .qbig{font-size:46px}.sc-phone .gw .qhint{font-size:25px}
+.sc-phone .gw .qs{padding:20px 14px}.sc-phone .gw .wl{grid-template-columns:minmax(0,1fr)}.sc-phone .gw .wl li{font-size:18px}
+.sc-phone #s-puzzle .panel{padding:8px}.sc-phone #s-puzzle .ztarget{font-size:36px}.sc-phone #s-puzzle .saw svg{max-height:none}
+.sc-phone #s-puzzle .tot{font-size:16px;gap:6px}.sc-phone #s-puzzle .tot .form{font-size:29px}
+.sc-phone #gm .chip small{font-size:14px}.sc-phone #s-puzzle .row{justify-content:center}
+
+/* 기관계 스티커북: 인체와 스티커를 나란히 두어 밀지 않고 끌어 붙인다 */
+.sc-phone:has(#s-body){--pg:#fff3e8}
+.sc-phone #s-body .bw{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);grid-template-areas:"host host" "sys sys" "body stick" "stat stick" "row stick";grid-template-rows:auto auto auto auto 1fr;gap:7px}
+.sc-phone #s-body .host{grid-area:host;padding:4px 0 0}.sc-phone #s-body .host .ch{width:50px}
+.sc-phone #s-body .systems{grid-area:sys;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sc-phone #gm .sys{grid-template-columns:1fr;gap:0;padding:8px 2px 4px;text-align:center;border-radius:14px;box-shadow:inset 0 5px 0 var(--c)}
+.sc-phone #gm .sys :is(.dot,small){display:none}.sc-phone #gm .sys b{font-size:20px;line-height:1.2}.sc-phone #gm .sys i{font-size:16px}
+.sc-phone #s-body .bodyw{padding:3px;border-radius:18px}
+.sc-phone #s-body .stats{grid-area:stat;font-size:16px;gap:0 10px;justify-content:center}
+.sc-phone #s-body .side>.row{grid-area:row;justify-content:center;align-content:flex-start;gap:6px}.sc-phone #gm #s-body .btn{padding:6px 10px}
+.sc-phone #gm>#s-body{padding-bottom:8px!important}
+.sc-phone #s-body .stick{padding:5px;border-radius:16px;gap:4px}.sc-phone #s-body .sth{display:none}
+.sc-phone #s-body .stick>.tip{display:none}.sc-phone #s-body .fin{font-size:16px;padding:8px 2px}.sc-phone #s-body .fin .tip{font-size:16px}.sc-phone #s-body .fin b{font-size:23px}
+.sc-phone #s-body .sheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.sc-phone #gm .stk{padding:3px 0 2px;gap:0;border-radius:12px}.sc-phone #gm .stk svg{width:32px;height:32px}.sc-phone #gm .stk span{font-size:16px;line-height:1.25;letter-spacing:-.5px}
+
+/* 원소주소찾기: 주기율표 */
+.sc-phone:has(#s-pt){--pg:#e8fbf7}
+.sc-phone #gm #s-pt .mode{grid-template-columns:auto minmax(0,1fr) 24px;gap:2px 12px;padding:11px 14px}.sc-phone #gm #s-pt .mode small{grid-column:2/4;grid-row:2}.sc-phone #gm #s-pt .mode i{grid-row:1/3}.sc-phone #gm #s-pt .mode b{font-size:25px}
+.sc-phone #s-pt .ask{min-height:50px;padding:6px 10px;gap:0}.sc-phone #s-pt .ask .k{display:none}.sc-phone #s-pt .ask .q{font-size:22px;line-height:1.25;word-break:keep-all}
+.sc-phone #s-pt .pt{grid-template-columns:25px repeat(2,minmax(0,1fr)) 5px repeat(6,minmax(0,1fr));gap:2px;padding:4px 3px;border-radius:14px;margin:0 -5px}
+.sc-phone #s-pt .pt .hd{font-size:17px;padding:2px 0}.sc-phone #s-pt .pt .hd.corner{font-size:12px;letter-spacing:-.5px;line-height:1.1}
+.sc-phone #s-pt .pt .hd[style*="column:4"]{visibility:hidden}.sc-phone #s-pt .pt .gap{font-size:0;border-width:0 0 0 2px;border-radius:0;justify-self:center;width:2px}
+.sc-phone #gm .el{min-height:58px;border-radius:8px;padding:12px 0 0;justify-content:flex-start}
+.sc-phone #gm .el .z{position:absolute;left:3px;top:2px;padding:0;font-size:12px;line-height:1}.sc-phone #gm .el .s{font-size:22px}
+.sc-phone #gm .el .n{font-size:12.5px;letter-spacing:-.7px;line-height:1.05;white-space:normal;word-break:break-all;text-align:center;text-wrap:balance;max-width:3em}
+.sc-phone #s-pt .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sc-phone #s-pt .choices.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sc-phone #gm .ch2{font-size:21px;min-height:48px;padding:6px 4px}.sc-phone #gm .ch2.bx{font-size:24px}.sc-phone #gm .ch2.bx small{font-size:14px;letter-spacing:-.4px;word-break:keep-all}
+
+/* 화학빙고: 판을 채울 때는 판이 위에 붙어 있고 목록을 민다. 부를 때는 이름 → 판 → 부른 이름 */
+.sc-phone:has(#s-cb){--pg:#fff3e2}
+.sc-phone #s-cb .wrap{height:auto;gap:8px}
+.sc-phone #s-cb .top{gap:7px 8px;padding-top:6px}.sc-phone #s-cb .top h2{font-size:28px;flex:1}.sc-phone #s-cb .top .sp{display:none}.sc-phone #s-cb .top .lab{display:none}
+.sc-phone #s-cb .top #segK{order:3;flex:1 1 100%}.sc-phone #s-cb .top #segN{order:2}.sc-phone #s-cb .top #snd{order:1}.sc-phone #s-cb .top #newb{order:1}
+.sc-phone #s-cb .seg button{flex:1;padding:4px 10px;font-size:17px;min-height:44px}
+.sc-phone #s-cb .cbm{display:flex;flex-direction:column;gap:9px}.sc-phone #s-cb .bside{gap:8px;align-items:stretch}
+.sc-phone #s-cb .acts{gap:8px}.sc-phone #s-cb .lab{font-size:16px}
+.sc-phone #gm #s-cb .btn.nm{font-size:16px;padding:4px 12px}
+.sc-phone #s-cb .panel h3 small{font-size:16px;display:block;margin:3px 0 0}
+.sc-phone #s-cb .board{width:100%;max-width:none;gap:5px;padding:5px;border-radius:16px}
+.sc-phone #s-cb .pool{overflow:visible;max-height:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0}
+.sc-phone #gm .it{padding:6px 1px 5px;min-height:62px}.sc-phone #gm .it .chem{font-size:21px}.sc-phone #gm .it small{font-size:14.5px;letter-spacing:-.4px;word-break:keep-all}.sc-phone #gm .it.used::after{font-size:14px;content:"✓ 넣음"}
+.sc-phone #s-cb .cbm:has(.pool) .bside{position:sticky;top:0;z-index:12;background:var(--pg);padding:4px 0 6px;gap:6px}
+.sc-phone #s-cb .cbm:has(.pool) .board{aspect-ratio:var(--ar,1.7)}
+.sc-phone #s-cb .cbm:has(.pool) .bside{order:0}.sc-phone #s-cb .cbm:has(.pool) .panel{order:1}
+.sc-phone #s-cb .cbm:has(.pool) .acts{gap:6px}.sc-phone #gm #s-cb .cbm:has(.pool) .acts .btn{font-size:16px;padding:6px 10px;white-space:nowrap}
+.sc-phone #s-cb .wrap:has(#segC) :is(#segN,#segK){display:none}
+.sc-phone #s-cb .cbm:has(#segC) :is(.panel,.bside){display:contents}
+.sc-phone #s-cb .cbm:has(#segC)>.panel>h3:first-child{display:none}
+.sc-phone #s-cb .cbm:has(#segC) .call{order:1;flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:0 8px;padding:6px 12px;background:#fff;border:2px solid var(--line);border-radius:16px}
+.sc-phone #s-cb .call .cnt{flex-basis:100%;text-align:left;font-size:16px}.sc-phone #s-cb .call .now{font-size:33px;min-height:0;text-align:left}
+.sc-phone #s-cb .cbm:has(#segC) .tinfo{order:1}.sc-phone #s-cb .cbm:has(#segC) .msg{order:2;min-height:0}.sc-phone #s-cb .msg:empty{display:none}
+.sc-phone #s-cb .cbm:has(#segC) .binfo{order:3;gap:6px;justify-content:space-between}.sc-phone #s-cb .cbm:has(#segC) .binfo span+span{display:none}.sc-phone #s-cb .cbm:has(#segC) .board{order:4}
+.sc-phone #s-cb .cbm:has(#segC) .panel>h3:not(:first-child){order:5;font-size:20px!important}.sc-phone #s-cb .cbm:has(#segC) .hist{order:6}.sc-phone #s-cb .hist span{font-size:16px}
+.sc-phone #s-cb .cbm:has(#segC) .acts{order:7}.sc-phone #s-cb .cbm:has(#segC) #segC{order:8}
+.sc-phone #win .box{padding:22px 16px}.sc-phone #win .btn{font-size:17px;min-height:48px}
+
+/* 가로로 눕힌 휴대폰: 높이가 낮으므로 붙여 두는 것 없이 민다 */
+@media(max-height:500px){.sc-phone .host,.sc-phone #s-cas .rw .side,.sc-phone #s-cb .cbm:has(.pool) .bside{position:static}}
+/* 폭 350 이하 작은 휴대폰 */
+@media(max-width:350px){.sc-phone #s-esc .rhead h2{white-space:normal;font-size:24px}.sc-phone #s-cas .dials{gap:5px}.sc-phone #s-cas .dial span,.sc-phone #gm #s-cas .dial button{width:60px}
+.sc-phone #gm .stk span{font-size:14px;letter-spacing:-.8px}.sc-phone #s-cb .pool{grid-template-columns:repeat(3,minmax(0,1fr))}.sc-phone #gm .el .n{font-size:11px}.sc-phone .host .ch{width:46px}}
