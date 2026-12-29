@@ -64,6 +64,60 @@ function view(...k) { $.textContent = ""; $.append(...k.filter(Boolean)); }
 let toastT; function toast(t, bad) { document.querySelector(".toast")?.remove(); const e = h("div", { class: "toast" + (bad ? " bad" : ""), role: "status" }, t); document.body.append(e); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 3500); }
 async function post(o) { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 40000); try { const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o), signal: ac.signal }); return await r.json(); } finally { clearTimeout(t); } }
 
+/* ---------- 결과 시트로 보내기 (반 화면과 자동 모아 보내기가 함께 쓴다) ---------- */
+const hms = t => t ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(t) : "";
+const lastT = (a, p) => Math.max((p && p.t) || 0, ...Object.values(a || {}).map(v => v.t || 0));
+/* need: [{u, n, nm, a: 답, p: 진행}] · rnd: 놀이 회차(놀이가 아니면 0) */
+async function sendRows(l, c, ss, need, rnd) {
+  const cols = {}; need.forEach(x => Object.entries(x.a || {}).forEach(([k, v]) => { cols[k] = [v.l || k, v.o || 0]; })); if (need.some(x => x.nm)) cols.nm = ["이름", -1];
+  const r = await post({ a: "sync", token: bridge, g: l.g || 2, sheet: l.sheet, cols: Object.entries(cols).sort((a, b) => a[1][1] - b[1][1]).map(([k, v]) => [k, v[0]]), rows: need.map(x => ({ id: `${ss}-${c}-${x.u.slice(0, 10)}` + (rnd ? "-r" + rnd : ""), round: rnd ? rnd + "차" : "", date: `${ss.slice(0, 4)}-${ss.slice(4, 6)}-${ss.slice(6, 8)}${ss.slice(8)}`, cls: c, n: x.n, step: (x.p.step || 0) + 1, done: x.p.done || 0, time: hms(lastT(x.a, x.p)), ans: Object.assign(x.nm ? { nm: x.nm } : {}, Object.fromEntries(Object.entries(x.a || {}).map(([k, v]) => [k, v.v]))) })) });
+  if (!r.ok) throw new Error(r.error);
+  await update(R(`sync/${l.id}_${c}/${ss}`), Object.fromEntries(need.map(x => [x.u, lastT(x.a, x.p)])));
+}
+
+/* ---------- 빠진 기록 자동으로 모아 보내기 (2026-12-30) ----------
+   교사용 화면이 어디든 열려 있으면 모든 차시·모든 반에서 아직 시트로 보내지 않은 답을 찾아 보낸다.
+   로그인하면 지난 날짜(처음 14일, 그다음은 마지막으로 다 살펴본 날부터)도 한 번 훑고, 그 뒤 3분마다 지금 수업만 본다.
+   지금 보고 있는 반(boardKey)은 반 화면이 15초마다 직접 보내므로 건너뛴다. */
+const SW = { on: false, busy: false, timer: 0, txt: "", bad: false, past: "" }; let boardKey = "";
+const dayBack = (d, n) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) - n)).toISOString().slice(0, 10).replace(/-/g, "");
+function swSay(t, bad) { SW.txt = t; SW.bad = !!bad; document.querySelectorAll(".swp").forEach(e => { e.textContent = t; e.classList.toggle("bad", !!bad); }); }
+async function pool(list, n, f) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length && SW.on) await f(list[i++]); })); }
+async function sweep(manual) {
+  if (SW.busy || !SW.on) return; if (!bridge) { swSay("시트가 연결되지 않아 기록을 보내지 못해요.", true); return; }
+  SW.busy = true; const today = day(), full = manual || SW.past !== today; let sent = 0, fail = 0, auth = false;
+  try {
+    if (full) swSay("시트에 빠진 기록이 있는지 찾는 중…");
+    const jobs = [], keys = LESSONS.filter(l => !noSheet(l)).flatMap(l => [1, 2, 3, 4, 5, 6, 7].map(c => ({ l, c, key: `${l.id}_${c}` })));
+    const last = ls.get("swept") || "", from = last && !manual ? [dayBack(last, 1), dayBack(today, 35)].sort()[1] : dayBack(today, 14);
+    await pool(keys, 40, async k => {
+      const v = (await get(R("live/" + k.key))).val(); if (!v || !v.sid) return; const cur = String(v.sid), add = async ss => { const a = (await get(R(`ans/${k.key}/${ss}`))).val(); if (a) jobs.push({ ...k, ss, a, cur: ss === cur, round: +v.round || 1 }); return !!a; };
+      if (!full) { if (cur.slice(0, 8) === today) await add(cur); return; }
+      for (let d = cur.slice(0, 8); d >= from; d = dayBack(d, 1)) { // 같은 날 「새로 시작」을 하면 뒤에 b, c …가 붙는다
+        const top = d === cur.slice(0, 8) ? (cur[8] || "a").charCodeAt(0) - 97 : 1;
+        for (let i = 0, more = top; i <= more && i < 26; i++) { const ok = await add(d + (i ? String.fromCharCode(97 + i) : "")); if (ok && i === more && d !== cur.slice(0, 8)) more++; }
+      }
+    });
+    jobs.sort((a, b) => a.ss < b.ss ? -1 : a.ss > b.ss ? 1 : 0);
+    for (const j of jobs) {
+      if (!SW.on || auth) break; if (boardKey === j.key + "/" + j.ss) continue;
+      const base = p => R(`${p}/${j.key}/${j.ss}`), sy = (await get(base("sync"))).val() || {}, fresh = Object.keys(j.a).filter(u => lastT(j.a[u]) > (sy[u] || 0)); if (!fresh.length) continue;
+      const [rq, st, pr] = (await Promise.all([get(base("req")), get(base("st")), get(base("prog"))])).map(x => x.val() || {});
+      // 회차: 지금 수업은 live.round, 지난 수업은 초기화할 때 남긴 _r. 둘 다 모르는 옛 수업은 이미 보낸 줄을 덮어쓰지 않게 새 학생만 보낸다
+      const rnd = j.l.game ? (j.cur ? j.round : +sy._r || 1) : 0, sure = !j.l.game || j.cur || sy._r || j.ss >= "20261230";
+      const need = fresh.filter(u => st[u] === "ok" && rq[u] && (sure || !sy[u])).map(u => ({ u, n: rq[u].n, nm: rq[u].nm || "", a: j.a[u], p: pr[u] || {} }));
+      for (let i = 0; i < need.length; i += 60) { const part = need.slice(i, i + 60); try { await sendRows(j.l, j.c, j.ss, part, rnd); sent += part.length; if (full) swSay(`빠진 기록을 시트에 넣는 중… ${sent}명`); } catch (e) { fail += part.length; if (e.message === "auth") { auth = true; break; } } }
+    }
+    if (!SW.on) return;
+    if (auth) swSay("시트 연결을 다시 해 주세요. 기록을 보내지 못했어요.", true);
+    else if (fail) swSay(`${fail}명의 기록을 시트에 넣지 못했어요. 3분 뒤 다시 해요.`, true);
+    else { if (full) { SW.past = today; ls.set("swept", today); } swSay(sent ? `${hms(Date.now())} 시트에 ${sent}명의 기록을 넣었어요 ✓` : `${hms(Date.now())} 확인: 빠진 기록이 없어요 ✓`); }
+  } catch (e) { if (SW.on) swSay("기록을 확인하지 못했어요. 3분 뒤 다시 해요.", true); }
+  finally { SW.busy = false; }
+}
+function sweepOn() { SW.on = true; clearInterval(SW.timer); SW.timer = setInterval(() => sweep(), 180000); sweep(); }
+function sweepOff() { SW.on = false; SW.past = ""; clearInterval(SW.timer); }
+
 /* ---------- 로그인 ---------- */
 function login(first) {
   clear(); $.className = "tp"; crumb.textContent = ""; const pw = h("input", { type: "password", autocomplete: "current-password", placeholder: "교사 비밀번호 (8자 이상)", "aria-label": "교사 비밀번호" }), code = h("input", { type: "text", placeholder: "등록 코드", "aria-label": "등록 코드", autocomplete: "off" }), err = h("p", { class: "err", role: "alert" });
@@ -83,6 +137,7 @@ function login(first) {
   view(f);
 }
 async function enter() { try { if (!(await get(R("cfg/admins/" + fb.auth.currentUser.uid))).exists()) { await signOut(fb.auth); login(true); return; } bridge = (await get(R("cfg/bridge"))).val() || ""; } catch (e) { login(); return; }
+  sweepOn();
   // teacher.html?l=u4-7 (&c=반) 으로 열면 그 차시 화면으로 바로 간다
   const q = new URLSearchParams(location.search), L0 = LESSONS.find(x => x.id === q.get("l"));
   if (L0) lesson(L0, +q.get("c") || 0); else lessons();
@@ -105,7 +160,8 @@ function gameRanks() {
 /* ---------- 첫 화면: 단원별 모든 차시 ---------- */
 function lessons() {
   clear(); $.className = "tp scroll"; crumb.textContent = "차시 선택";
-  view(h("div", { class: "pgt" }, h("h1", {}, "오늘 수업할 차시를 골라 주세요"), h("span", { class: "sp" }), btn("QR·주소", qr), btn(bridge ? "시트 연결됨 ✓" : "시트 연결하기", pair, bridge ? "" : "warn"), btn("로그아웃", async () => { clear(); await signOut(fb.auth); login(); })),
+  view(h("div", { class: "pgt" }, h("h1", {}, "오늘 수업할 차시를 골라 주세요"), h("span", { class: "sp" }), btn("QR·주소", qr), btn(bridge ? "시트 연결됨 ✓" : "시트 연결하기", pair, bridge ? "" : "warn"), btn("로그아웃", async () => { sweepOff(); clear(); await signOut(fb.auth); login(); })),
+    h("div", { class: "swr" }, h("b", {}, "구글 시트"), h("span", { class: "swp" + (SW.bad ? " bad" : ""), role: "status" }, SW.txt), btn("빠진 기록 시트에 넣기", () => sweep(true))),
     gameRanks(),
     ...GRADES.flatMap(g => { const us = UNITS.filter(u => u.g === g && u.n && LESSONS.some(l => l.g === g && l.unit === u.n && !l.hidden)); return [h("h2", { class: "grade" }, g + "학년"), ...us.map(u => [u.n, u, g])]; }).concat([[0, unitOf(2, 0), 2]]).map(x => { if (!Array.isArray(x)) return x; const [n, u, g] = x, ls_ = LESSONS.filter(l => l.g === g && l.unit === n && !l.hidden); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${g}학년 ${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, DATA[l.id] ? `${noOf(l)} · ${stepsOf(l.id)}단계` : noOf(l)), h("b", {}, l.title), introOf(l.id) ? h("span", { class: "iq" }, introOf(l.id)) : null], () => lesson(l))))); }));
 }
@@ -162,7 +218,7 @@ function board(l, c, U) {
   const isToday = () => live && live.sid && live.sid.slice(0, 8) === day();
   subs.push(onValue(R(`live/${key}`), s => {
     const v = s.val(); live = v; const x = isToday() ? v.sid : null;
-    if (x !== sid) { sid = x; sub.forEach(f => f()); sub = []; req = {}; LIVE_NM = {}; st = {}; prog = {}; psh = {}; ans = {}; syn = {}; sel = null; if (sid) for (const [p, f] of [["req", v => { req = v; LIVE_NM = {}; Object.values(v).sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(r => { if (r && r.nm) LIVE_NM[r.n] = r.nm; }); auto(); }], ["st", v => { st = v; }], ["prog", v => { prog = v; }], ["push", v => { psh = v; }], ["ans", v => { ans = v; }], ["sync", v => { syn = v; }]]) sub.push(onValue(R(base(p)), y => { f(y.val() || {}); setTimeout(draw); }, () => {})); }
+    if (x !== sid) { sid = x; boardKey = x ? key + "/" + x : ""; sub.forEach(f => f()); sub = []; req = {}; LIVE_NM = {}; st = {}; prog = {}; psh = {}; ans = {}; syn = {}; sel = null; if (sid) for (const [p, f] of [["req", v => { req = v; LIVE_NM = {}; Object.values(v).sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(r => { if (r && r.nm) LIVE_NM[r.n] = r.nm; }); auto(); }], ["st", v => { st = v; }], ["prog", v => { prog = v; }], ["push", v => { psh = v; }], ["ans", v => { ans = v; }], ["sync", v => { syn = v; }]]) sub.push(onValue(R(base(p)), y => { f(y.val() || {}); setTimeout(draw); }, () => {})); }
     setTimeout(draw); // 캐시된 값은 바로 불려서 아래 정의보다 먼저 돌 수 있다
   }, () => {}));
   const timer = setInterval(() => sync(false), 15000);
@@ -239,7 +295,7 @@ function board(l, c, U) {
       for (let i = 0; syncing && i < 60; i++) await new Promise(r => setTimeout(r, 500));
       if ((await sync(true)) === false && !confirm("결과 시트에 저장하지 못했어요. 그래도 기록을 지울까요?")) return;
     }
-    await write(async () => { await set(R(`ans/${key}/${ss}`), null); await setLive({ reset: Date.now(), round: Math.min(99, ((isToday() && +live.round) || 1) + 1) }); toast(`${c}반 놀이 기록을 지웠어요. 학생들이 다시 기록할 수 있어요.`); });
+    await write(async () => { await set(R(`ans/${key}/${ss}`), null); const nr = Math.min(99, ((isToday() && +live.round) || 1) + 1); await setLive({ reset: Date.now(), round: nr }); await update(R(`sync/${key}/${ss}`), { _r: nr }); toast(`${c}반 놀이 기록을 지웠어요. 학생들이 다시 기록할 수 있어요.`); });
     setTimeout(() => { if (sid === ss) set(R(`ans/${key}/${ss}`), null).catch(() => {}); }, 4000); // 새로 열리기 전에 들어온 예전 기록도 지운다
   }
   function answers(ok) {
@@ -251,24 +307,22 @@ function board(l, c, U) {
   }
   async function sync(force) {
     if (noSheet(l) || !bridge || !sid || syncing) return null; const ss = sid, L = list().filter(x => x.s === "ok" && (!l.game || Object.keys(ans[x.u] || {}).length)), tm = x => Math.max(x.p.t || 0, ...Object.values(ans[x.u] || {}).map(v => v.t || 0)), need = L.filter(x => force || tm(x) > (syn[x.u] || 0)).slice(0, 60); if (!need.length) { if (force) toast("저장할 새 답이 없어요."); return null; }
-    syncing = true; const cols = {}; need.forEach(x => Object.entries(ans[x.u] || {}).forEach(([k, v]) => { cols[k] = [v.l || k, v.o || 0]; })); if (need.some(x => x.nm)) cols.nm = ["이름", -1];
+    syncing = true;
     try {
-      const f = t => t ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(t) : "";
-      const rnd = l.game ? Math.max(1, (isToday() && +live.round) || 1) : 0;
-      const r = await post({ a: "sync", token: bridge, g: l.g || 2, sheet: l.sheet, cols: Object.entries(cols).sort((a, b) => a[1][1] - b[1][1]).map(([k, v]) => [k, v[0]]), rows: need.map(x => ({ id: `${ss}-${c}-${x.u.slice(0, 10)}` + (rnd ? "-r" + rnd : ""), round: rnd ? rnd + "차" : "", date: `${ss.slice(0, 4)}-${ss.slice(4, 6)}-${ss.slice(6, 8)}${ss.slice(8)}`, cls: c, n: x.n, step: (x.p.step || 0) + 1, done: x.p.done || 0, time: f(tm(x)), ans: Object.assign(x.nm ? { nm: x.nm } : {}, Object.fromEntries(Object.entries(ans[x.u] || {}).map(([k, v]) => [k, v.v]))) })) });
-      if (!r.ok) throw new Error(r.error); await update(R(`sync/${key}/${ss}`), Object.fromEntries(need.map(x => [x.u, tm(x)]))); lastSync = `시트: ${f(Date.now())} 저장 ✓`; if (force) toast(`${need.length}명의 결과를 시트에 저장했어요.`);
+      const f = hms, rnd = l.game ? Math.max(1, (isToday() && +live.round) || 1) : 0;
+      await sendRows(l, c, ss, need.map(x => ({ u: x.u, n: x.n, nm: x.nm, a: ans[x.u] || {}, p: x.p })), rnd); lastSync = `시트: ${f(Date.now())} 저장 ✓`; if (force) toast(`${need.length}명의 결과를 시트에 저장했어요.`);
       syncing = false; if (!dead) draw(); return true;
     } catch (e) { lastSync = "시트: 저장하지 못함"; if (e.message === "auth") { toast("시트 연결을 다시 해 주세요.", true); } else if (force) toast("시트에 저장하지 못했어요. 잠시 뒤 자동으로 다시 해요.", true); }
     syncing = false; if (!dead) draw(); return false;
   }
   draw();
-  return () => { dead = true; clearInterval(timer); subs.forEach(f => f()); sub.forEach(f => f()); bw.classList.remove("wide"); };
+  return () => { dead = true; boardKey = ""; clearInterval(timer); subs.forEach(f => f()); sub.forEach(f => f()); bw.classList.remove("wide"); };
 }
 
 /* ---------- 시트 연결, QR ---------- */
 function pair() {
   const pw = h("input", { type: "password", placeholder: "기록 시트 비밀번호", "aria-label": "기록 시트 비밀번호" }), err = h("p", { class: "err" }), d = h("dialog", {}, h("form", {}, h("h2", {}, "구글 시트 연결"), h("p", {}, "기록 시트의 메뉴 [수업 도구 → 교사 비밀번호 정하기]에서 정한 비밀번호를 한 번만 적어 주세요."), pw, err, h("div", { class: "row" }, h("button", { class: "pri", type: "submit" }, "연결"), btn("닫기", () => d.close()))));
-  d.querySelector("form").onsubmit = async e => { e.preventDefault(); err.textContent = "연결하는 중…"; try { const b = new Uint8Array(32); crypto.getRandomValues(b); const t = [...b].map(x => x.toString(16).padStart(2, "0")).join(""), r = await post({ a: "pair", pw: pw.value, token: t }); if (!r.ok) { err.textContent = { wrong: "비밀번호가 맞지 않아요.", locked: "여러 번 틀려서 10분 동안 잠겼어요.", nopw: "시트에서 비밀번호를 먼저 정해 주세요." }[r.error] || "연결하지 못했어요."; return; } await set(R("cfg/bridge"), t); bridge = t; d.close(); toast("시트와 연결했어요."); if (crumb.textContent === "차시 선택") lessons(); } catch (x) { err.textContent = "서버에 연결하지 못했어요."; } };
+  d.querySelector("form").onsubmit = async e => { e.preventDefault(); err.textContent = "연결하는 중…"; try { const b = new Uint8Array(32); crypto.getRandomValues(b); const t = [...b].map(x => x.toString(16).padStart(2, "0")).join(""), r = await post({ a: "pair", pw: pw.value, token: t }); if (!r.ok) { err.textContent = { wrong: "비밀번호가 맞지 않아요.", locked: "여러 번 틀려서 10분 동안 잠겼어요.", nopw: "시트에서 비밀번호를 먼저 정해 주세요." }[r.error] || "연결하지 못했어요."; return; } await set(R("cfg/bridge"), t); bridge = t; d.close(); toast("시트와 연결했어요."); sweep(true); if (crumb.textContent === "차시 선택") lessons(); } catch (x) { err.textContent = "서버에 연결하지 못했어요."; } };
   document.body.append(d); d.onclose = () => d.remove(); d.showModal();
 }
 function qrBox(l) { return h("div", { class: "qrb" }, h("img", { src: `qr/${l ? l.id : "home"}.svg`, alt: "학생 접속 QR코드" }), h("div", {}, h("h2", {}, l ? l.title : "학생 처음 화면"), h("p", { class: "url" }, (l ? new URL(l.url, "https://flonnehong.github.io").href : HOME).replace("https://", "")), h("p", {}, "카메라로 찍으면 로그인 화면이 열려요."))); }
