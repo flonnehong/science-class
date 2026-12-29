@@ -98,6 +98,35 @@ export const SIMS7 = {
     side(box, left, info); say();
   },
 
+  /* 1-3 포화·불포화 (2026-12-29 선생님 요청): 교과서 18쪽 그림 1-5를 바탕에 두고 질산 칼륨 곡선 위의 점(ㄱ 포화)과 아래의 점(ㄴ 불포화)을 움직인다.
+     지도서 80·85쪽: 곡선상은 포화, 아래쪽은 불포화. 온도를 높이면 포화→불포화, 낮추거나 용질을 더 넣으면 불포화→포화. 과포화는 다루지 않는다.
+     좌표는 그림을 자른 자리(viewBox)에 맞춘 것이라 img/u1-3-graph.png를 바꾸면 X, Y도 고쳐야 한다 */
+  satgraph(box, task) {
+    const S = { 0: 13.6, 10: 21.5, 20: 31.6, 30: 45.5, 40: 63.9, 50: 85, 60: 110, 70: 138, 78.5: 166 }, X = t => 372 + t * 2.99, Y = g => 820 - g * 2.0625;
+    const HOME = { a: [60, 110], b: [60, 64] }, NAME = { a: "ㄱ", b: "ㄴ" };
+    const MOVE = { heat: ["a", 70, 110], add: ["b", 60, 110], cool: ["b", 40, 64] };
+    let cur = "", mv = "", raf = 0; const seen = new Set(), info = note(), left = h("div"), fig = h("div"), bar = ctl();
+    const P = Array.from({ length: 158 }, (_, i) => i / 2).map(t => X(t).toFixed(1) + " " + Y(lerp(S, t)).toFixed(1)).join("L");
+    fig.innerHTML = `<svg viewBox="301 475 384 387" style="display:block;width:100%;max-height:390px" role="img" aria-label="교과서 그림 1-5 용해도 곡선. 60 °C에서 점 ㄱ은 질산 칼륨 곡선에 놓여 있고(110 g), 점 ㄴ은 곡선 아래(64 g)에 있다"><image href="img/u1-3-graph.png" x="301" y="475" width="384" height="387"/><path d="M${P}" fill="none" stroke="#ff6b3d" stroke-width="7" opacity=".35"/><path data-tr fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="5 4"/>${["a", "b"].map(k => `<g data-pt="${k}" style="cursor:pointer"><circle r="20" fill="transparent"/><circle data-c r="8" fill="${k === "a" ? RD : BL}" stroke="#fff" stroke-width="2.5"/><text x="${k === "a" ? -15 : 15}" y="${k === "a" ? -9 : 23}" font-size="19" font-weight="700" text-anchor="middle" fill="${k === "a" ? RD : BL}" stroke="#fff" stroke-width="4" paint-order="stroke">${NAME[k]}</text></g>`).join("")}</svg>`;
+    const tr = fig.querySelector("[data-tr]"), pt = {}; fig.querySelectorAll("[data-pt]").forEach(g => { pt[g.dataset.pt] = g; g.onclick = () => pick(g.dataset.pt); });
+    const put = (k, t, g) => { pt[k].setAttribute("transform", `translate(${X(t)} ${Y(g)})`); };
+    const home = () => { cancelAnimationFrame(raf); put("a", ...HOME.a); put("b", ...HOME.b); tr.removeAttribute("d"); };
+    const pick = k => { cur = k; mv = ""; home(); seen.add(k); if (seen.size === 2) task("cmp"); say(); };
+    const go = m => { const [k, t1, g1] = MOVE[m], [t0, g0] = HOME[k]; cur = k; mv = m; home(); say(); task(m); let s0 = 0;
+      const f = now => { s0 = s0 || now; const q = Math.min(1, (now - s0) / 900), t = t0 + (t1 - t0) * q, g = g0 + (g1 - g0) * q; put(k, t, g); tr.setAttribute("d", `M${X(t0)} ${Y(g0)}L${X(t)} ${Y(g)}`); if (q < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); };
+    const TX = {
+      a: ["ㄱ은 포화 용액", "점이 <b>곡선에 딱 놓여</b> 있어요. 60 °C 물 100 g에 최대로 녹을 수 있는 양인 <b>110 g이 모두 녹아 있어요.</b> 이렇게 용질(녹는 물질)이 <b>최대로</b> 녹아 있는 용액이 <b>포화 용액</b>이에요."],
+      b: ["ㄴ은 불포화 용액", "점이 <b>곡선보다 아래쪽</b>에 있어요. 60 °C에서 110 g까지 녹을 수 있는데 <b>64 g만</b> 녹아 있어 더 녹을 수 있어요. 이렇게 포화 용액보다 용질이 <b>적게</b> 녹아 있는 용액이 <b>불포화 용액</b>이에요."],
+      heat: ["온도를 높이면: 포화 → 불포화", "녹아 있는 양은 110 g 그대로인데, 70 °C에서는 약 138 g까지 녹을 수 있어요. 점이 <b>곡선보다 아래쪽</b>에 놓이므로 <b>불포화 용액</b>이 돼요."],
+      add: ["용질을 더 녹이면: 불포화 → 포화", "온도는 60 °C 그대로 두고 질산 칼륨을 <b>46 g 더</b> 녹이면 모두 110 g이 돼요. 점이 위로 올라가 <b>곡선에 닿으면 포화 용액</b>이에요."],
+      cool: ["온도를 낮추면: 불포화 → 포화", "녹아 있는 양은 64 g 그대로예요. 온도를 낮추면 최대로 녹을 수 있는 양이 줄어 약 40 °C에서 점이 <b>곡선에 닿아 포화 용액</b>이 돼요."] };
+    const say = () => { const [t, x] = TX[mv || cur] || ["점 ㄱ, ㄴ을 하나씩 눌러 보세요", "두 용액은 모두 60 °C 물 100 g에 질산 칼륨을 녹인 거예요. 주황색으로 굵게 표시한 질산 칼륨 곡선과 점의 위치를 비교해 보세요."]; info.innerHTML = `<b class="t">${t}</b><p>${x}</p>`;
+      bar.textContent = ""; bar.append(bin("점 ㄱ", cur === "a", () => pick("a")), bin("점 ㄴ", cur === "b", () => pick("b")));
+      if (cur === "a") bar.append(btn("온도 높이기", () => go("heat"), "tg pri")); if (cur === "b") bar.append(btn("더 녹이기", () => go("add"), "tg pri"), btn("온도 낮추기", () => go("cool"), "tg pri")); };
+    left.append(fig, h("p", { class: "hint" }, "교과서 그림 1-5 용매가 물일 때 여러 가지 물질의 용해도 곡선 (점 ㄱ, ㄴ은 더한 것)")); home(); say();
+    side(box, left, h("div", {}, bar, info));
+  },
+
   /* 1-3 포화 용액과 불포화 용액: 물 100 g에 질산 칼륨을 10 g씩 넣기 (석출되는 양은 계산하지 않는다) */
   saturate(box, task) {
     const S = { 20: 31.6, 40: 63.9, 60: 110, 80: 169 }; let tp = 20, g = 0, wasSat = false; const info = note(), left = h("div");
