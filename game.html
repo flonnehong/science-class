@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="class.css">
 <link rel="stylesheet" href="game-phone.css">
 <style>
-/* 원소·이온 놀이터: 원소 카드 → 원소 빙고 → 이온 빙고 → 타임어택 4범위 → 이온 시소 퍼즐 (8단계). 기록은 core.js 가 반·번호로 저장한다 */
+/* 원소·이온 놀이터: 원소 카드 → 원소 빙고 → 이온식 카드 → 이온 빙고 → 타임어택(원소기호·이온) → 화학식 카드 → 타임어택(분자·화합물, 전체) → 이온 시소 퍼즐 (10단계). 기록은 core.js 가 반·번호로 저장한다 */
 :root{color-scheme:light;--panel:#fff;--ink:#3b1236;--soft:#86557c;--line:#f6bfd3;--pink:#ff4f8b;--pinkd:#d92d6f;--lav:#8b6cf0;--lemon:#ffd23f;--mint:#11a27a;--coral:#ff6b5e;--beam:#3b1236}
 *{box-sizing:border-box;min-width:0}
 body{background:#ffe6ef;color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;margin:0}
@@ -110,7 +110,11 @@ body{background:#ffe6ef;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
 .flip{animation:flip .3s ease}
 @keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
 .cnote{margin:0;color:var(--soft);font-weight:700}
-#gm #cgo[hidden],#bmode[hidden]{display:none}
+#gm .cgo[hidden],#bmode[hidden]{display:none}
+.decks{display:flex;flex-direction:column;gap:8px}
+.gh{margin:4px 0 0;font:400 21px/1.2 Jua,sans-serif;color:var(--ink)}.gh small{font:700 15px "Noto Sans KR",sans-serif;color:var(--soft)}
+#s-cards-ion .cgrid{grid-template-columns:repeat(8,minmax(0,1fr))}#gm #s-cards-ion .fc .fs{font-size:31px}#gm #s-cards-ion .fc.open .fs{font-size:23px}
+#s-cards-mol .cgrid{grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}#gm #s-cards-mol .fc{aspect-ratio:auto;height:70px}#gm #s-cards-mol .fc .fs{font-size:22px}#gm #s-cards-mol .fc.open .fs{font-size:19px}#gm #s-cards-mol .fc .fn{font-size:17px;line-height:1.08}
 @media(max-width:760px){.cgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #party{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(255,230,239,.72);padding:20px}
 #party[hidden]{display:none!important}
@@ -135,9 +139,9 @@ body{background:#ffe6ef;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
   <section id="s-cards"><div class="gw" data-keep><div class="hslot"></div><div class="gbody">
     <h2 class="gt">원소 카드</h2>
     <p class="cnote">원소 빙고에 나오는 원소 30개야. 원소 기호를 누르면 이름이 보여. 모든 카드를 한 번씩 눌러 봐!</p>
-    <div class="bar"><span class="stat">확인한 카드 <b id="cseen">0</b> / <span id="ctot">30</span></span><span><button class="btn" id="chide">모두 가리기</button> <button class="btn" id="cmix">섞기</button></span></div>
-    <div class="cgrid" id="cards"></div>
-    <div class="row"><button class="btn primary big" id="cgo" hidden>원소 빙고 하러 가기 ▶</button></div>
+    <div class="bar"><span class="stat">확인한 카드 <b class="cseen">0</b> / <span class="ctot">30</span></span><span><button class="btn chide">모두 가리기</button> <button class="btn cmix">섞기</button></span></div>
+    <div class="decks"></div>
+    <div class="row"><button class="btn primary big cgo" hidden>원소 빙고 하러 가기 ▶</button></div>
   </div></div></section>
 
   <section id="s-bingo-el"><div class="gw" data-keep><div class="hslot"></div><div class="bslot"><div class="gbody" id="bbody">
@@ -149,6 +153,13 @@ body{background:#ffe6ef;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
     <div class="bar"><span class="stat">빙고 <b id="blines">0</b> / <span id="bgoal">3</span>줄</span><span class="stat">틀린 횟수 <b id="bmiss">0</b></span><span class="stat">완성한 판 <b id="bdone">0</b></span></div>
     <div class="board" id="board"></div>
   </div></div></div></section>
+  <section id="s-cards-ion"><div class="gw" data-keep><div class="hslot"></div><div class="gbody">
+    <h2 class="gt">이온식 카드</h2>
+    <p class="cnote">이온 빙고에 나오는 이온 20개야. 이온식을 누르면 이름이 보여. 모든 카드를 한 번씩 눌러 봐!</p>
+    <div class="bar"><span class="stat">확인한 카드 <b class="cseen">0</b> / <span class="ctot">20</span></span><span><button class="btn chide">모두 가리기</button> <button class="btn cmix">섞기</button></span></div>
+    <div class="decks"></div>
+    <div class="row"><button class="btn primary big cgo" hidden>이온 빙고 하러 가기 ▶</button></div>
+  </div></div></section>
   <section id="s-bingo-ion"><div class="gw" data-keep><div class="hslot"></div><div class="bslot"></div></div></section>
 
   <section id="s-quiz-el"><div class="gw" data-keep><div class="hslot"></div><div class="qslot"><div class="gbody" id="qbody">
@@ -167,6 +178,13 @@ body{background:#ffe6ef;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
     <div class="panel res" id="qres" hidden></div>
   </div></div></div></section>
   <section id="s-quiz-ion"><div class="gw" data-keep><div class="hslot"></div><div class="qslot"></div></div></section>
+  <section id="s-cards-mol"><div class="gw" data-keep><div class="hslot"></div><div class="gbody">
+    <h2 class="gt">화학식 카드</h2>
+    <p class="cnote">타임어택에 나오는 화학식 46개야. 화학식을 누르면 이름이 보여. 모든 카드를 한 번씩 눌러 봐!</p>
+    <div class="bar"><span class="stat">확인한 카드 <b class="cseen">0</b> / <span class="ctot">46</span></span><span><button class="btn chide">모두 가리기</button> <button class="btn cmix">섞기</button></span></div>
+    <div class="decks"></div>
+    <div class="row"><button class="btn primary big cgo" hidden>타임어택 하러 가기 ▶</button></div>
+  </div></div></section>
   <section id="s-quiz-mol"><div class="gw" data-keep><div class="hslot"></div><div class="qslot"></div></div></section>
   <section id="s-quiz-all"><div class="gw" data-keep><div class="hslot"></div><div class="qslot"></div></div></section>
 
@@ -420,24 +438,37 @@ $('#zclear').onclick=()=>{if(Z.solved)return;SFX.tap();Object.assign(Z,{ca:null,
 $('#zhint').onclick=()=>{SFX.tap();$('#pal').classList.add('hint');const t=Z.t;say(`<span>이온 이름을 보여 줄게.</span><span class="call"><b>${t.an.n.replace(' 이온','')} → ${t.an.n}, ${t.ca.n.replace(' 이온','')} → ${t.ca.n}</b></span>`)};
 $('#zskip').onclick=()=>{SFX.tap();Z.k++;Z.streak=0;$('#zstreak').textContent=0;zNew()};
 
-/* ---------- 원소 카드 (첫 장): 기호를 누르면 이름, 모두 확인하면 원소 빙고로 ---------- */
-const C={seen:new Set(),order:[...EL.keys()]};
-const cardsDone=()=>C.seen.size>=EL.length;
-function cDraw(){$('#cards').innerHTML=C.order.map(i=>`<button class="fc${C.seen.has(i)?' seen':''}" data-i="${i}" aria-label="${EL[i].f}, 눌러서 이름 보기"><span class="fs">${chem(EL[i].f)}</span><span class="fn">${EL[i].n}</span></button>`).join('');cStat()}
-function cStat(){$('#cseen').textContent=C.seen.size;$('#ctot').textContent=EL.length;$('#cgo').hidden=!cardsDone()}
-$('#cards').onclick=e=>{const c=e.target.closest('.fc');if(!c)return;const i=+c.dataset.i,it=EL[i],first=!C.seen.has(i),was=cardsDone();
-  c.classList.toggle('open');c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');
-  if(!c.classList.contains('open')){SFX.tap();return}
-  C.seen.add(i);c.classList.add('seen');cStat();SFX.ok(C.seen.size%6);
-  if(cardsDone()&&!was){SFX.win();rain(90);changed();say(`<span class="ok">${chem(it.f)} = ${it.n}</span><span class="call"><b>30개를 모두 확인했어!</b> 이제 원소 빙고를 하러 가자.</span>`,'joy');party({title:'카드 완성!',sub:'원소 30개를 모두 확인했어요',ms:1500});return}
-  say(`<span class="ok">${chem(it.f)} = <b>${it.n}</b></span><span class="call">${it.h}</span>${first&&!cardsDone()?`<span class="call">${EL.length-C.seen.size}장 남았어!</span>`:''}`,'joy')};
-$('#chide').onclick=()=>{SFX.tap();$$('#cards .fc').forEach(c=>c.classList.remove('open'));say('<span>다 가렸어!</span><span class="call"><b>이름을 먼저 말해 보고</b> 눌러서 맞았는지 확인해 봐.</span>')};
-$('#cmix').onclick=()=>{SFX.tap();C.order=shuf(C.order);cDraw()};
-$('#cgo').onclick=()=>{SFX.tap();const n=document.querySelector('.sc-nav.main');if(n)n.click()};
-cDraw();
+/* ---------- 확인 카드 (원소 기호·이온식·화학식): 누르면 이름, 모두 확인하면 다음 놀이로 ---------- */
+const elName=f=>EL.find(e=>e.f===f).n;
+const atoms=f=>[...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m=>`${elName(m[1])} 원자 ${m[2]||1}개`);
+const ionHint=i=>{const n=Math.abs(i.c);return /\d|[A-Z].*[A-Z]/.test(i.f)?`${atoms(i.f).join('와 ')}로 이루어진 ${i.c>0?'양이온':'음이온'}이야. 전하는 ${i.c>0?'+':'−'}${n}!`:`${elName(i.f)} 원자가 전자 ${n}개를 ${i.c>0?'잃어서 생긴 양이온':'얻어서 생긴 음이온'}이야.`};
+const molHint=m=>m.ca?`${chem(m.ca.f,m.ca.q)}와 ${chem(m.an.f,m.an.q)}이 ${m.x} : ${m.y}의 개수비로 결합했어.`:m.f==='NaHCO3'?'베이킹파우더에 들어 있는 물질이야.':`${atoms(m.f).join(', ')}로 이루어져 있어.`;
+const isMol=m=>!m.ca&&m.f!=='NaHCO3';
+/* items: 카드 자료 · groups: [제목, 고르는 조건] (없으면 한 묶음) · what: 카드 앞면 이름 */
+function deck(id,{items,hint,groups=[['',()=>true]],what,done,go}){
+  const el=c=>$(`#s-${id} ${c}`),seen=new Set();let order=[...items.keys()];const N=items.length,full=()=>seen.size>=N;
+  const card=i=>`<button class="fc${seen.has(i)?' seen':''}" data-i="${i}" aria-label="${items[i].f}${items[i].q}, 눌러서 이름 보기"><span class="fs">${chem(items[i].f,items[i].q)}</span><span class="fn">${items[i].n}</span></button>`;
+  const stat=()=>{el('.cseen').textContent=seen.size;el('.ctot').textContent=N;el('.cgo').hidden=!full()};
+  const draw=()=>{el('.decks').innerHTML=groups.map(([t,f])=>{const L=order.filter(i=>f(items[i]));return (t?`<h3 class="gh">${t} <small>${L.length}장</small></h3>`:'')+`<div class="cgrid">${L.map(card).join('')}</div>`}).join('');stat()};
+  el('.decks').onclick=e=>{const c=e.target.closest('.fc');if(!c)return;const i=+c.dataset.i,it=items[i],first=!seen.has(i),was=full(),f=chem(it.f,it.q);
+    c.classList.toggle('open');c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');
+    if(!c.classList.contains('open')){SFX.tap();return}
+    seen.add(i);c.classList.add('seen');stat();SFX.ok(seen.size%6);
+    if(full()&&!was){SFX.win();rain(90);changed();say(`<span class="ok">${f} = ${it.n}</span><span class="call"><b>${N}개를 모두 확인했어!</b> 이제 ${go} 하러 가자.</span>`,'joy');party({title:'카드 완성!',sub:done,ms:1500});return}
+    say(`<span class="ok">${f} = <b>${it.n}</b></span><span class="call">${hint(it)}</span>${first&&!full()?`<span class="call">${N-seen.size}장 남았어!</span>`:''}`,'joy')};
+  el('.chide').onclick=()=>{SFX.tap();$$(`#s-${id} .fc`).forEach(c=>c.classList.remove('open'));say('<span>다 가렸어!</span><span class="call"><b>이름을 먼저 말해 보고</b> 눌러서 맞았는지 확인해 봐.</span>')};
+  el('.cmix').onclick=()=>{SFX.tap();order=shuf(order);draw()};
+  el('.cgo').onclick=()=>{SFX.tap();const n=document.querySelector('.sc-nav.main');if(n)n.click()};
+  draw();return{full,what,hi:()=>say(full()?`<span class="ok">카드를 모두 확인했어!</span><span class="call">헷갈리는 ${what}은 다시 눌러 봐.</span>`:`<span>${id==='cards'?'안녕! 나는 원소 요정 아토야.':'이번에는 '+what+'이야!'}</span><span class="call"><b>${what}을 눌러</b> 이름을 확인해 봐!</span>`)};
+}
+const DECKS={
+  'cards':deck('cards',{items:EL,hint:e=>e.h,what:'원소 기호',done:'원소 30개를 모두 확인했어요',go:'원소 빙고를'}),
+  'cards-ion':deck('cards-ion',{items:IONS,hint:ionHint,groups:[['양이온 (＋)',i=>i.c>0],['음이온 (－)',i=>i.c<0]],what:'이온식',done:'이온 20개를 모두 확인했어요',go:'이온 빙고를'}),
+  'cards-mol':deck('cards-mol',{items:POOL.mol,hint:molHint,groups:[['분자',isMol],['이온이 결합한 물질',m=>!isMol(m)]],what:'화학식',done:`화학식 ${POOL.mol.length}개를 모두 확인했어요`,go:'타임어택을'})
+};
 
 /* ---------- 단계(놀이) 바뀔 때 ---------- */
-const SECS=['cards','bingo-el','bingo-ion','quiz-el','quiz-ion','quiz-mol','quiz-all','puzzle'];let shown='';
+const SECS=['cards','bingo-el','cards-ion','bingo-ion','quiz-el','quiz-ion','cards-mol','quiz-mol','quiz-all','puzzle'];let shown='';
 function cur(){const i=$$('#gm>section').findIndex(s=>!s.classList.contains('sc-off'));return SECS[Math.max(0,i)]}
 function onShow(){
   const m=cur(),[kind,sub]=m.split('-'),slot=$(`#s-${m} .hslot`);if(slot&&!slot.contains($('#hostbox')))slot.append($('#hostbox'));
@@ -445,7 +476,7 @@ function onShow(){
   if(kind==='quiz'){const b=$(`#s-${m} .qslot`);if(!b.contains($('#qbody')))b.append($('#qbody'))}
   if(m===shown)return;const was=shown;shown=m;
   if(was.startsWith('quiz')&&Q.on)qReset();
-  if(m==='cards')say(cardsDone()?'<span class="ok">카드를 모두 확인했어!</span><span class="call">헷갈리는 원소는 다시 눌러 봐.</span>':'<span>안녕! 나는 원소 요정 아토야.</span><span class="call"><b>원소 기호를 눌러</b> 이름을 확인해 봐!</span>');
+  if(DECKS[m])DECKS[m].hi();
   if(kind==='bingo'){if(B.kind!==sub)setKind(sub);else callNow('')}
   if(kind==='quiz'){Q.cat=sub;qReset();say(`<span>60초 동안 <b>${QN[sub]}</b> 문제를 몇 개나 맞힐 수 있을까?</span><span class="call"><b>시작!</b>을 눌러 봐.</span>`)}
   if(m==='puzzle')zSay();
@@ -453,13 +484,13 @@ function onShow(){
 addEventListener('sc-page',onShow);
 setKind('el');zNew();
 
-const TITLES=['원소 카드','원소 빙고','이온 빙고','타임어택 · 원소기호','타임어택 · 이온','타임어택 · 분자·화합물','타임어택 · 전체','이온 시소 퍼즐'];
+const TITLES=['원소 카드','원소 빙고','이온식 카드','이온 빙고','타임어택 · 원소기호','타임어택 · 이온','화학식 카드','타임어택 · 분자·화합물','타임어택 · 전체','이온 시소 퍼즐'];
 const LID=new URLSearchParams(location.search).get('l')==='g3u1-0'?'g3u1-0':'u4-7'; // 3학년은 g3u1-0
 run({
   phone:true,
   lesson:LID,main:$('#gm'),titles:TITLES,prefix:'ato-',
-  done:i=>i===0?cardsDone():true,
-  need:i=>i===0?'원소 카드를 모두 한 번씩 눌러 보면 넘어갈 수 있어요.':'',
+  done:i=>DECKS[SECS[i]]?DECKS[SECS[i]].full():true,
+  need:i=>DECKS[SECS[i]]?`${TITLES[i]}를 모두 한 번씩 눌러 보면 넘어갈 수 있어요.`:'',
   collect:()=>FIELDS.map(([k,l,f])=>({k,l,v:f()?String(f()):''})),
   ready:c=>{if(!c.demo)restore(k=>c.saved(k))}
 });

@@ -131,6 +131,7 @@
 .sc-phone #gm .seg button{font-size:16px;min-height:42px}
 .sc-phone .cgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.sc-phone #gm .fc.seen:not(.open)::after{font-size:15px}
 .sc-phone #gm .fc .fn{font-size:16px;letter-spacing:-.5px}
+.sc-phone #s-cards-ion .cgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.sc-phone #gm #s-cards-ion .fc{aspect-ratio:1.15}.sc-phone #s-cards-mol .cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.sc-phone #gm #s-cards-mol .fc{height:72px}
 .sc-phone .gw .board{max-width:none;gap:7px}
 .sc-phone .gw .qcard{padding:14px 12px;min-height:132px}.sc-phone .gw .qbig{font-size:46px}.sc-phone .gw .qhint{font-size:25px}
 .sc-phone .gw .qs{padding:20px 14px}.sc-phone .gw .wl{grid-template-columns:minmax(0,1fr)}.sc-phone .gw .wl li{font-size:18px}
