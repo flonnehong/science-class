@@ -180,7 +180,7 @@ body{background:#ffe6ef;color:var(--ink);font-family:"Noto Sans KR",system-ui,sa
   <section id="s-quiz-ion"><div class="gw" data-keep><div class="hslot"></div><div class="qslot"></div></div></section>
   <section id="s-cards-mol"><div class="gw" data-keep><div class="hslot"></div><div class="gbody">
     <h2 class="gt">화학식 카드</h2>
-    <p class="cnote">타임어택에 나오는 화학식 46개야. 화학식을 누르면 이름이 보여. 모든 카드를 한 번씩 눌러 봐!</p>
+    <p class="cnote">타임어택에 나오는 화학식 46개야. 화학식을 누르면 이름이 보여. 헷갈리는 것만 눌러 보고 넘어가도 돼!</p>
     <div class="bar"><span class="stat">확인한 카드 <b class="cseen">0</b> / <span class="ctot">46</span></span><span><button class="btn chide">모두 가리기</button> <button class="btn cmix">섞기</button></span></div>
     <div class="decks"></div>
     <div class="row"><button class="btn primary big cgo" hidden>타임어택 하러 가기 ▶</button></div>
@@ -444,11 +444,11 @@ const atoms=f=>[...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m=>`${elName(m[1])} �
 const ionHint=i=>{const n=Math.abs(i.c);return /\d|[A-Z].*[A-Z]/.test(i.f)?`${atoms(i.f).join('와 ')}로 이루어진 ${i.c>0?'양이온':'음이온'}이야. 전하는 ${i.c>0?'+':'−'}${n}!`:`${elName(i.f)} 원자가 전자 ${n}개를 ${i.c>0?'잃어서 생긴 양이온':'얻어서 생긴 음이온'}이야.`};
 const molHint=m=>m.ca?`${chem(m.ca.f,m.ca.q)}와 ${chem(m.an.f,m.an.q)}이 ${m.x} : ${m.y}의 개수비로 결합했어.`:m.f==='NaHCO3'?'베이킹파우더에 들어 있는 물질이야.':`${atoms(m.f).join(', ')}로 이루어져 있어.`;
 const isMol=m=>!m.ca&&m.f!=='NaHCO3';
-/* items: 카드 자료 · groups: [제목, 고르는 조건] (없으면 한 묶음) · what: 카드 앞면 이름 */
-function deck(id,{items,hint,groups=[['',()=>true]],what,done,go}){
+/* free: 다 누르지 않아도 넘어갈 수 있음 · items: 카드 자료 · groups: [제목, 고르는 조건] (없으면 한 묶음) · what: 카드 앞면 이름 */
+function deck(id,{items,hint,groups=[['',()=>true]],what,done,go,free=false}){
   const el=c=>$(`#s-${id} ${c}`),seen=new Set();let order=[...items.keys()];const N=items.length,full=()=>seen.size>=N;
   const card=i=>`<button class="fc${seen.has(i)?' seen':''}" data-i="${i}" aria-label="${items[i].f}${items[i].q}, 눌러서 이름 보기"><span class="fs">${chem(items[i].f,items[i].q)}</span><span class="fn">${items[i].n}</span></button>`;
-  const stat=()=>{el('.cseen').textContent=seen.size;el('.ctot').textContent=N;el('.cgo').hidden=!full()};
+  const stat=()=>{el('.cseen').textContent=seen.size;el('.ctot').textContent=N;el('.cgo').hidden=!free&&!full()};
   const draw=()=>{el('.decks').innerHTML=groups.map(([t,f])=>{const L=order.filter(i=>f(items[i]));return (t?`<h3 class="gh">${t} <small>${L.length}장</small></h3>`:'')+`<div class="cgrid">${L.map(card).join('')}</div>`}).join('');stat()};
   el('.decks').onclick=e=>{const c=e.target.closest('.fc');if(!c)return;const i=+c.dataset.i,it=items[i],first=!seen.has(i),was=full(),f=chem(it.f,it.q);
     c.classList.toggle('open');c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');
@@ -459,12 +459,12 @@ function deck(id,{items,hint,groups=[['',()=>true]],what,done,go}){
   el('.chide').onclick=()=>{SFX.tap();$$(`#s-${id} .fc`).forEach(c=>c.classList.remove('open'));say('<span>다 가렸어!</span><span class="call"><b>이름을 먼저 말해 보고</b> 눌러서 맞았는지 확인해 봐.</span>')};
   el('.cmix').onclick=()=>{SFX.tap();order=shuf(order);draw()};
   el('.cgo').onclick=()=>{SFX.tap();const n=document.querySelector('.sc-nav.main');if(n)n.click()};
-  draw();return{full,what,hi:()=>say(full()?`<span class="ok">카드를 모두 확인했어!</span><span class="call">헷갈리는 ${what}은 다시 눌러 봐.</span>`:`<span>${id==='cards'?'안녕! 나는 원소 요정 아토야.':'이번에는 '+what+'이야!'}</span><span class="call"><b>${what}을 눌러</b> 이름을 확인해 봐!</span>`)};
+  draw();return{full,ok:()=>free||full(),what,hi:()=>say(full()?`<span class="ok">카드를 모두 확인했어!</span><span class="call">헷갈리는 ${what}은 다시 눌러 봐.</span>`:`<span>${id==='cards'?'안녕! 나는 원소 요정 아토야.':'이번에는 '+what+'이야!'}</span><span class="call"><b>${what}을 눌러</b> 이름을 확인해 봐!</span>`)};
 }
 const DECKS={
   'cards':deck('cards',{items:EL,hint:e=>e.h,what:'원소 기호',done:'원소 30개를 모두 확인했어요',go:'원소 빙고를'}),
   'cards-ion':deck('cards-ion',{items:IONS,hint:ionHint,groups:[['양이온 (＋)',i=>i.c>0],['음이온 (－)',i=>i.c<0]],what:'이온식',done:'이온 20개를 모두 확인했어요',go:'이온 빙고를'}),
-  'cards-mol':deck('cards-mol',{items:POOL.mol,hint:molHint,groups:[['분자',isMol],['이온이 결합한 물질',m=>!isMol(m)]],what:'화학식',done:`화학식 ${POOL.mol.length}개를 모두 확인했어요`,go:'타임어택을'})
+  'cards-mol':deck('cards-mol',{items:POOL.mol,hint:molHint,groups:[['분자',isMol],['이온이 결합한 물질',m=>!isMol(m)]],what:'화학식',free:true,done:`화학식 ${POOL.mol.length}개를 모두 확인했어요`,go:'타임어택을'})
 };
 
 /* ---------- 단계(놀이) 바뀔 때 ---------- */
@@ -489,7 +489,7 @@ const LID=new URLSearchParams(location.search).get('l')==='g3u1-0'?'g3u1-0':'u4-
 run({
   phone:true,
   lesson:LID,main:$('#gm'),titles:TITLES,prefix:'ato-',
-  done:i=>DECKS[SECS[i]]?DECKS[SECS[i]].full():true,
+  done:i=>DECKS[SECS[i]]?DECKS[SECS[i]].ok():true,
   need:i=>DECKS[SECS[i]]?`${TITLES[i]}를 모두 한 번씩 눌러 보면 넘어갈 수 있어요.`:'',
   collect:()=>FIELDS.map(([k,l,f])=>({k,l,v:f()?String(f()):''})),
   ready:c=>{if(!c.demo)restore(k=>c.saved(k))}
