@@ -152,7 +152,8 @@ function gameRanks() {
     const L = LESSONS.filter(l => l.game && l.g === g).sort((a, b) => a.unit - b.unit); // 단원 차례로
     box.textContent = "";
     box.append(h("div", { class: "ghd" }, h("h2", {}, "놀이 랭킹"), h("div", { class: "tabs", role: "group", "aria-label": "학년 고르기" }, G.map(x => { const b = btn(`${x}학년`, () => { g = x; try { localStorage.setItem("tp-rank-grade", x); } catch (e) {} paint(); box.querySelector(".tabs .on").focus(); }, x === g ? "on" : ""); b.setAttribute("aria-pressed", x === g); return b; }))),
-      h("div", { class: "ggrid" }, L.map(l => btn([h("b", {}, "🏆 " + l.title), h("small", {}, `${l.g}학년 ${l.unit}단원 놀이 · 반별 순위 보기`)], () => lesson(l), "gbtn"))));
+      h("div", { class: "ggrid" }, L.filter(l => !l.grp).map(l => btn([h("b", {}, "🏆 " + l.title), h("small", {}, `${l.g}학년 ${l.unit}단원 놀이 · 반별 순위 보기`)], () => lesson(l), "gbtn")),
+        [...new Set(L.map(l => l.grp).filter(Boolean))].map(n => { const M = L.filter(l => l.grp === n); return btn([h("b", {}, "🏆 " + n), h("small", {}, `${g}학년 ${M[0].unit}~${M[M.length - 1].unit}단원 · 들어가서 단원 고르기`)], () => lesson(M.find(l => l.id === ls.get("tgrp")) || M[0]), "gbtn"); })));
   };
   paint(); return box;
 }
@@ -163,12 +164,12 @@ function lessons() {
   view(h("div", { class: "pgt" }, h("h1", {}, "오늘 수업할 차시를 골라 주세요"), h("span", { class: "sp" }), btn("QR·주소", qr), btn(bridge ? "시트 연결됨 ✓" : "시트 연결하기", pair, bridge ? "" : "warn"), btn("로그아웃", async () => { sweepOff(); clear(); await signOut(fb.auth); login(); })),
     h("div", { class: "swr" }, h("b", {}, "구글 시트"), h("span", { class: "swp" + (SW.bad ? " bad" : ""), role: "status" }, SW.txt), btn("빠진 기록 시트에 넣기", () => sweep(true))),
     gameRanks(),
-    ...GRADES.flatMap(g => { const us = UNITS.filter(u => u.g === g && u.n && LESSONS.some(l => l.g === g && l.unit === u.n && !l.hidden)); return [h("h2", { class: "grade" }, g + "학년"), ...us.map(u => [u.n, u, g])]; }).concat([[0, unitOf(2, 0), 2]]).map(x => { if (!Array.isArray(x)) return x; const [n, u, g] = x, ls_ = LESSONS.filter(l => l.g === g && l.unit === n && !l.hidden); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${g}학년 ${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, DATA[l.id] ? `${noOf(l)} · ${stepsOf(l.id)}단계` : noOf(l)), h("b", {}, l.title), introOf(l.id) ? h("span", { class: "iq" }, introOf(l.id)) : null], () => lesson(l))))); }));
+    ...GRADES.flatMap(g => { const us = UNITS.filter(u => u.g === g && u.n && LESSONS.some(l => l.g === g && l.unit === u.n && !l.hidden)); return [h("h2", { class: "grade" }, g + "학년"), ...us.map(u => [u.n, u, g])]; }).concat([[0, unitOf(2, 0), 2]]).map(x => { if (!Array.isArray(x)) return x; const [n, u, g] = x, ls_ = LESSONS.filter(l => l.g === g && l.unit === n && !l.hidden && !l.grp); return h("section", { class: "unit", style: `--c:${u.c}` }, h("h2", {}, n ? `${g}학년 ${n}단원 · ${u.t}` : u.t), h("div", { class: "lgrid" }, ls_.map(l => btn([h("small", {}, DATA[l.id] ? `${noOf(l)} · ${stepsOf(l.id)}단계` : noOf(l)), h("b", {}, l.title), introOf(l.id) ? h("span", { class: "iq" }, introOf(l.id)) : null], () => lesson(l))))); }));
 }
 
 /* ---------- 차시 화면 ---------- */
 function lesson(l, c0) {
-  clear(); $.className = "tp"; crumb.textContent = l.title; CUR_G = l.g || 2; LIVE_NM = {};
+  clear(); $.className = "tp"; crumb.textContent = l.title; CUR_G = l.g || 2; LIVE_NM = {}; if (l.grp) ls.set("tgrp", l.id);
   const st = {}, N = stepsOf(l.id), TT = titlesOf(l.id); let c = 0, kill = null, picked = false;
   const clsBox = h("div", { class: "cls" }), stu = h("div", { class: "stu" }), det = h("div", { class: "det" });
   const frame = h("iframe", { title: "학생 화면 미리 보기", tabindex: "-1" }), fw = h("div", { class: "fw" }, frame), pinfo = h("span", { class: "pinfo" });
@@ -177,7 +178,7 @@ function lesson(l, c0) {
   const peek = h("div", { class: "peek" }, h("div", { class: "ph" }, h("b", {}, "학생 화면"), gsel, pinfo, h("span", { class: "sp" }), bigBtn, gm ? null : btn("닫기", () => setPeek(false))), fw);
   const low = h("div", { class: "low" }, det, peek), bw = h("div", { class: "bw" + (gm ? " gm" : "") }, clsBox, stu, low);
   const peekBtn = btn("", () => setPeek(!bw.classList.contains("pk")), "pri");
-  view(h("div", { class: "pgt" }, btn("◀ 차시 선택", lessons), h("span", { class: "chip" }, `${l.g !== 2 ? l.g + "학년 " : ""}${l.unit ? l.unit + "단원 " : ""}${noOf(l)}`), h("h1", {}, l.title), h("span", { class: "sp" }), gm ? null : peekBtn), bw);
+  view(h("div", { class: "pgt" }, btn("◀ 차시 선택", lessons), h("span", { class: "chip" }, `${l.g !== 2 ? l.g + "학년 " : ""}${l.unit ? l.unit + "단원 " : ""}${noOf(l)}`), h("h1", {}, l.title), l.grp ? h("div", { class: "seg", role: "group", "aria-label": "단원 고르기" }, LESSONS.filter(x => x.grp === l.grp && x.g === l.g).map(x => btn(x.unit + "단원", () => { if (x !== l) lesson(x, c); }, x === l ? "on" : ""))) : null, h("span", { class: "sp" }), gm ? null : peekBtn), bw);
   // 학생 화면: 너비 1200px 화면을 줄여서 보여 준다 (미리 보기라 저장되지 않음)
   let src = "", want = 0, who0 = "";
   function fitFrame() { const w = fw.clientWidth, hh = fw.clientHeight; if (!w || !hh) return;

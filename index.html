@@ -41,7 +41,8 @@ function draw() {
   $("grades").textContent = ""; GRADES.forEach(x => $("grades").append(h("button", { type: "button", class: x === g ? "on" : "", onclick: () => { g = x; cur = x === 2 ? 7 : (unitsOf(x)[0] || {}).n; draw(); } }, x + "학년")));
   const us = unitsOf(g); if (!us.some(u => u.n === cur)) cur = (us[0] || {}).n;
   $("tabs").textContent = ""; us.forEach(u => $("tabs").append(h("button", { type: "button", class: u.n === cur ? "on" : "", onclick: () => { cur = u.n; draw(); } }, u.n ? `${u.n}단원 ${u.t}` : u.t)));
-  const ls_ = LESSONS.filter(l => l.g === g && l.unit === cur && !l.hidden), u = us.find(x => x.n === cur) || {}; $("g").style.setProperty("--c", u.c); $("g").textContent = "";
+  if (g === 2) $("tabs").append(h("button", { type: "button", onclick: () => { location.href = "choseong.html"; } }, "초성퀴즈"));
+  const ls_ = LESSONS.filter(l => l.g === g && l.unit === cur && !l.hidden && !l.grp), u = us.find(x => x.n === cur) || {}; $("g").style.setProperty("--c", u.c); $("g").textContent = "";
   ls_.forEach(l => $("g").append(h("a", { href: l.url }, h("small", {}, /^\d+$/.test(l.no) ? l.no + "차시" : l.no), h("b", {}, l.title))));
 }
 draw();
