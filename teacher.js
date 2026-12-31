@@ -55,7 +55,7 @@ const noOf = l => /^\d+$/.test(l.no) ? l.no + "차시" : l.no;
 /* 차시 버튼에 보여 줄 도입 질문 (① 궁금해!의 제목) */
 const introOf = id => { const s = DATA[id] && DATA[id][0]; const b = s && s.b.find(x => x.k === "h"); return b ? b.t : ""; };
 const fb = connect("teacher"), R = p => ref(fb.db, p), $ = h("main", { class: "tp" }); let offs = [], bridge = "";
-const font = fontControl(v => document.documentElement.style.setProperty("--fs", v), "tfont"); document.documentElement.style.setProperty("--fs", font.value);
+const font = fontControl(v => { document.documentElement.style.setProperty("--fs", v); fitBig(); }, "tfont"); document.documentElement.style.setProperty("--fs", font.value);
 const crumb = h("div", { class: "crumb" });
 document.body.append(h("header", { class: "tbar" }, h("b", {}, "통합 교사용"), crumb, h("span", { class: "sp" }), font.el, clock(h("time", { class: "sc-clock", "aria-label": "지금 시각" }))), $);
 const btn = (t, f, c) => h("button", { type: "button", class: c, onclick: f }, t);
@@ -202,13 +202,21 @@ function lesson(l, c0) {
   if (c0 >= 1 && c0 <= 7) choose(c0);
 }
 
+/* 보통 화면: 명단 글자만 줄여서 반 전체가 스크롤 없이 보이게 (11px보다 작게는 안 함) */
+function fitList() {
+  const el = document.querySelector(".rk:not(.big)"), ul = el && el.querySelector(".rkb"); if (!ul) return;
+  ul.style.fontSize = ""; const px = parseFloat(getComputedStyle(ul).fontSize);
+  for (let f = 1; el.scrollHeight > el.clientHeight + 1 && (f - .04) * px * 1.1 >= 11;) { f -= .04; ul.style.fontSize = f.toFixed(2) + "em"; }
+}
 /* 크게 보기: 스크롤 없이 한 화면에 다 들어가도록 단추·명단 글자를 함께 줄인다 (작아지면 한 줄에 더 많이 들어감) */
 function fitBig() {
+  fitList();
   const el = document.querySelector(".rk.big"); if (!el) return;
   let f = 1.35; el.style.fontSize = "";
   while (el.scrollHeight > el.clientHeight + 1 && f > .6) { f -= .05; el.style.fontSize = f.toFixed(2) + "em"; }
 }
 addEventListener("resize", () => fitBig());
+if (document.fonts) document.fonts.addEventListener("loadingdone", () => fitBig());
 /* ---------- 한 반의 현황 ---------- */
 function board(l, c, U) {
   const { stu, det, bw, N, TT, peekTo, choose } = U, key = `${l.id}_${c}`, subs = [];

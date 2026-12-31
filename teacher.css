@@ -86,6 +86,10 @@ dialog{border:0;border-radius:28px;padding:24px;max-width:94vw;max-height:94vh;c
 .rkb .rr.no{background:none;color:#a7a3c2}.rkb li.nr{background:#faf9fe}.rkb li.nr b{color:#8a86a8}
 .rk.big .rkb{max-width:none;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr))}.rk.big .rkb li{padding:.45em .7em}
 
+/* 보통 화면: 단추 줄과 명단을 촘촘하게 (명단 글자 크기는 teacher.js fitList가 맞춤) */
+.rk:not(.big){gap:.35em}.rk:not(.big) .row{font-size:.8em;gap:.35em}.rk:not(.big) .rkt{font-size:1.1em}
+.rk:not(.big) .rkb{gap:.3em;max-width:none;grid-template-columns:repeat(auto-fill,minmax(10.2em,1fr))}.rk:not(.big) .rkb li{padding:.15em .5em;line-height:1.35}
+
 /* 이름 명단 창 */
 .rosd form{width:min(460px,86vw)}.rosd textarea{font:inherit;font-size:1rem;border:2px solid #ebe8f7;border-radius:12px;padding:10px;resize:vertical}.rosd .seg{flex-wrap:wrap;justify-content:center}.rosd p{margin:0}
 .rosl{border:2px solid #ebe8f7;border-radius:12px;padding:10px}.rosl h3{margin:0 0 6px;font-size:1.05rem}.rosl ol{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7em,1fr));gap:4px 10px}.rosl li{display:flex;gap:6px;white-space:nowrap}.rosl i{font-style:normal;color:#58547a;min-width:2.6em}.rosl b.no{color:#9a96b8;font-weight:400}
